@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Watchlist</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#fdf8f6" />
+  <meta name="theme_color" content="#f9f4f6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <style>
@@ -28,6 +28,34 @@
       --border: #ebe0e6;
       --shadow: 0 4px 16px rgba(47, 40, 50, 0.06);
       --radius: 18px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes sheetIn {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes backdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     * {
@@ -40,7 +68,31 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 92px; /* spazio per bottom nav */
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    .ico {
+      width: 18px;
+      height: 18px;
+      display: block;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ico-lg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .ico-fab {
+      width: 26px;
+      height: 26px;
+      stroke-width: 2.3;
     }
 
     /* Top App Bar */
@@ -49,14 +101,15 @@
       top: 0;
       z-index: 20;
       background: rgba(249, 244, 246, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      transition: background-color 0.25s ease;
     }
 
     .app-bar-left {
@@ -99,11 +152,23 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1.1rem;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:hover {
+      background: var(--accent-soft);
+      border-color: #dec7d4;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    #openSettingsBtn:hover .ico {
+      transform: rotate(35deg);
+      transition: transform 0.35s var(--ease-spring);
+    }
 
     .container {
       max-width: 680px;
@@ -115,16 +180,26 @@
     .active-space-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: var(--accent-soft);
       color: #5d3850;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       margin-bottom: 12px;
       cursor: pointer;
-      border: none;
+      border: 1px solid #e7d3df;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .active-space-pill:hover {
+      background: #ebd8e4;
+      box-shadow: 0 3px 10px rgba(166, 108, 144, 0.14);
+    }
+
+    .active-space-pill:active {
+      transform: scale(0.96);
     }
 
     /* Card Lista Titoli */
@@ -140,6 +215,14 @@
       border-radius: var(--radius);
       padding: 14px 16px;
       box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.32s var(--ease-spring) both;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+
+    .card.item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(47, 40, 50, 0.09);
+      border-color: #e1cfda;
     }
 
     .item {
@@ -174,6 +257,7 @@
       border-radius: 999px;
       font-weight: 600;
       letter-spacing: 0.01em;
+      transition: transform 0.18s var(--ease-spring);
     }
 
     .b-type { background: var(--accent-soft); color: #5f3e52; }
@@ -188,13 +272,25 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 1.05rem;
-      padding: 4px 6px;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 10px;
       cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
     }
 
-    .del-btn:hover { background: var(--danger-bg); color: var(--danger-text); }
+    .del-btn:hover {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      transform: scale(1.06);
+    }
+
+    .del-btn:active {
+      transform: scale(0.92);
+    }
 
     /* Pulsanti standard */
     .btn {
@@ -206,19 +302,40 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #faf5f8;
+      border-color: #dec9d6;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-primary:active { background: var(--accent-dark); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(166, 108, 144, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { background: #985e82; border-color: #985e82; }
+    .btn-primary:active:not(:disabled) { background: var(--accent-dark); }
     .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #f0c2ca; }
+    .btn-danger:hover:not(:disabled) { background: #fbd6dc; }
     .btn-block { width: 100%; }
 
     /* Floating Action Button (+) */
     .fab {
       position: fixed;
       right: 20px;
-      bottom: 84px;
+      bottom: 86px;
       z-index: 30;
       width: 58px;
       height: 58px;
@@ -226,16 +343,23 @@
       border: none;
       background: var(--accent);
       color: #fff;
-      font-size: 1.9rem;
-      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 22px rgba(166, 108, 144, 0.45);
+      box-shadow: 0 10px 24px rgba(166, 108, 144, 0.42);
       cursor: pointer;
+      transition: transform 0.26s var(--ease-spring), background-color 0.2s ease, box-shadow 0.26s ease;
     }
 
-    .fab:active { transform: scale(0.94); }
+    .fab:hover {
+      transform: translateY(-3px) scale(1.04);
+      background: #985e82;
+      box-shadow: 0 14px 28px rgba(166, 108, 144, 0.5);
+    }
+
+    .fab:active {
+      transform: scale(0.92);
+    }
 
     /* Bottom Navigation Bar */
     .bottom-nav {
@@ -245,8 +369,8 @@
       right: 0;
       z-index: 25;
       background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
@@ -263,16 +387,26 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 4px 10px;
-      border-radius: 12px;
+      padding: 5px 10px;
+      border-radius: 14px;
       cursor: pointer;
       min-width: 60px;
+      transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, color 0.2s ease;
     }
 
-    .nav-item span.nav-ico { font-size: 1.15rem; }
+    .nav-item:hover {
+      color: var(--text);
+      background: rgba(242, 228, 236, 0.45);
+    }
+
+    .nav-item:active {
+      transform: scale(0.93);
+    }
+
     .nav-item.active {
       color: var(--accent-dark);
       background: var(--accent-soft);
+      transform: translateY(-1px);
     }
 
     /* Modale / Bottom Sheet */
@@ -280,11 +414,13 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(31, 25, 34, 0.42);
+      background: rgba(31, 25, 34, 0.44);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       padding: 12px;
+      animation: backdropIn 0.2s ease;
     }
 
     .modal-backdrop.open { display: flex; }
@@ -297,11 +433,12 @@
       background: var(--card);
       width: 100%;
       max-width: 480px;
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 18px;
       max-height: 88vh;
       overflow-y: auto;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
+      animation: sheetIn 0.3s var(--ease-spring) both;
     }
 
     .sheet-header {
@@ -337,6 +474,13 @@
       background: #fdfbfc;
       color: var(--text);
       font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(166, 108, 144, 0.16);
     }
 
     .grid-2 {
@@ -374,6 +518,13 @@
 
     .muted { color: var(--muted); font-size: 0.88rem; }
     code { background: #f0e8ec; padding: 2px 6px; border-radius: 6px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -385,42 +536,83 @@
       <div class="app-subtitle" id="userSubtitle">Accedi con Google per sincronizzare</div>
     </div>
     <div class="app-bar-actions">
-      <button class="icon-btn" id="openSettingsBtn" type="button" title="Spazi e Dati" style="display:none;">⚙️</button>
+      <button class="icon-btn" id="openSettingsBtn" type="button" title="Spazi e Dati" aria-label="Spazi e Dati" style="display:none;">
+        <svg class="ico ico-lg" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
       <button class="btn btn-primary" id="authBtn" type="button" style="padding:8px 12px; font-size:0.85rem;">Accedi</button>
     </div>
   </header>
 
   <main class="container">
     <button class="active-space-pill" id="activeSpacePill" type="button" style="display:none;">
-      <span id="activeSpacePillText">Spazio Privato</span> ▾
+      <svg class="ico" style="width:15px; height:15px;" viewBox="0 0 24 24">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      <span id="activeSpacePillText">Spazio Privato</span>
+      <svg class="ico" style="width:14px; height:14px;" viewBox="0 0 24 24">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
     </button>
 
     <div class="list" id="list"></div>
   </main>
 
   <!-- Floating Action Button (+) -->
-  <button class="fab" id="openAddBtn" type="button" title="Aggiungi titolo" style="display:none;">+</button>
+  <button class="fab" id="openAddBtn" type="button" title="Aggiungi titolo" aria-label="Aggiungi titolo" style="display:none;">
+    <svg class="ico ico-fab" viewBox="0 0 24 24">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+  </button>
 
   <!-- Bottom Navigation Bar -->
   <nav class="bottom-nav" aria-label="Filtri">
     <button class="nav-item active" data-filter="all" type="button">
-      <span class="nav-ico">📋</span>
+      <svg class="ico" viewBox="0 0 24 24">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
+        <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
+        <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
+      </svg>
       <span>Tutti</span>
     </button>
     <button class="nav-item" data-filter="movie" type="button">
-      <span class="nav-ico">🎬</span>
+      <svg class="ico" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+        <line x1="7" y1="4" x2="7" y2="20"></line>
+        <line x1="17" y1="4" x2="17" y2="20"></line>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+      </svg>
       <span>Film</span>
     </button>
     <button class="nav-item" data-filter="series" type="button">
-      <span class="nav-ico">📺</span>
+      <svg class="ico" viewBox="0 0 24 24">
+        <rect x="2" y="7" width="20" height="13" rx="2"></rect>
+        <polyline points="17 2 12 7 7 2"></polyline>
+      </svg>
       <span>Serie</span>
     </button>
     <button class="nav-item" data-filter="collection" type="button">
-      <span class="nav-ico">✅</span>
+      <svg class="ico" viewBox="0 0 24 24">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
       <span>Collezione</span>
     </button>
     <button class="nav-item" data-filter="general" type="button">
-      <span class="nav-ico">🌐</span>
+      <svg class="ico" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
       <span>Generali</span>
     </button>
   </nav>
@@ -433,7 +625,12 @@
     <div class="sheet">
       <div class="sheet-header">
         <h2 class="sheet-title">Nuovo titolo</h2>
-        <button class="icon-btn" id="closeAddBtn" type="button">✕</button>
+        <button class="icon-btn" id="closeAddBtn" type="button" aria-label="Chiudi">
+          <svg class="ico" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div class="field">
         <label for="titleInput">Titolo</label>
@@ -484,7 +681,12 @@
     <div class="sheet">
       <div class="sheet-header">
         <h2 class="sheet-title">Spazi e Dati</h2>
-        <button class="icon-btn" id="closeSettingsBtn" type="button">✕</button>
+        <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="Chiudi">
+          <svg class="ico" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="field">
@@ -514,12 +716,35 @@
       <div class="field">
         <label>Gestione dati JSON</label>
         <div class="row-actions">
-          <button class="btn" id="importJsonBtn" type="button">Importa JSON</button>
-          <button class="btn" id="exportJsonBtn" type="button">Esporta JSON</button>
+          <button class="btn" id="importJsonBtn" type="button">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Importa JSON</span>
+          </button>
+          <button class="btn" id="exportJsonBtn" type="button">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Esporta JSON</span>
+          </button>
         </div>
       </div>
 
-      <button class="btn btn-danger btn-block" id="deleteAllBtn" type="button">Elimina tutto dallo spazio attivo</button>
+      <button class="btn btn-danger btn-block" id="deleteAllBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+        <span>Elimina tutto dallo spazio attivo</span>
+      </button>
     </div>
   </div>
 
@@ -666,18 +891,18 @@
         return;
       }
       if (spaceMode === "private") {
-        activeSpacePillText.textContent = "🔒 Spazio Privato";
+        activeSpacePillText.textContent = "Spazio Privato";
         spaceInfoBox.innerHTML = `<span>Stai usando il tuo <strong>Spazio Privato</strong> (visibile solo al tuo account).</span>`;
       } else if (activeSharedId) {
         const currentSp = sharedSpaces.find(s => s.id === activeSharedId);
         const name = currentSp?.name || activeSharedId;
-        activeSpacePillText.textContent = `👥 ${name}`;
+        activeSpacePillText.textContent = name;
         spaceInfoBox.innerHTML = `
           <span>Stanza: <strong>${escapeHtml(name)}</strong><br/>ID: <code>${escapeHtml(activeSharedId)}</code></span>
           <button class="btn" type="button" style="padding:6px 10px; font-size:0.78rem;" onclick="copyRoomId('${escapeHtml(activeSharedId)}')">Copia ID</button>
         `;
       } else {
-        activeSpacePillText.textContent = "👥 Nessuna stanza";
+        activeSpacePillText.textContent = "Nessuna stanza";
         spaceInfoBox.innerHTML = `<span>Nessuna stanza attiva. Clicca <strong>+ Nuova stanza</strong> o <strong>Entra con ID</strong>.</span>`;
       }
     }
@@ -688,7 +913,7 @@
         return;
       }
       if (spaceMode === "shared" && !activeSharedId) {
-        listEl.innerHTML = '<div class="card muted" style="text-align:center; padding:28px 16px;">Apri ⚙️ Spazi e Dati per creare o entrare in una stanza condivisa.</div>';
+        listEl.innerHTML = '<div class="card muted" style="text-align:center; padding:28px 16px;">Apri le impostazioni in alto a destra per creare o entrare in una stanza condivisa.</div>';
         return;
       }
 
@@ -703,7 +928,7 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => {
+      listEl.innerHTML = filtered.map((item, idx) => {
         const st = statusLabels[item.status] || statusLabels.pending;
         const typeLabel = item.mediaType === "series" ? "Serie TV" : "Film";
         const whereBadge = item.where
@@ -715,8 +940,9 @@
         const priorityBadge = item.priority
           ? `<span class="badge b-priority">${escapeHtml(item.priority)}</span>`
           : "";
+        const delay = Math.min(idx * 22, 220);
         return `
-          <div class="card item">
+          <div class="card item" style="animation-delay:${delay}ms;">
             <div class="item-main">
               <div class="item-title">${escapeHtml(item.title)}</div>
               <div class="meta">
@@ -727,7 +953,14 @@
                 ${whereBadge}
               </div>
             </div>
-            <button class="del-btn" type="button" title="Elimina" onclick="deleteWatchItem('${item.id}')">🗑</button>
+            <button class="del-btn" type="button" title="Elimina" aria-label="Elimina" onclick="deleteWatchItem('${item.id}')">
+              <svg class="ico" viewBox="0 0 24 24">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+              </svg>
+            </button>
           </div>
         `;
       }).join("");
@@ -844,7 +1077,7 @@
             created++;
           }
           processed++;
-          importJsonBtn.textContent = `${processed}/${parsed.length}...`;
+          importJsonBtn.querySelector("span").textContent = `${processed}/${parsed.length}...`;
         }
 
         alert(`Fatto!\nNuovi aggiunti: ${created}\nAggiornati: ${updated}`);
@@ -855,7 +1088,7 @@
         importJsonBtn.disabled = false;
         exportJsonBtn.disabled = false;
         deleteAllBtn.disabled = false;
-        importJsonBtn.textContent = "Importa JSON";
+        importJsonBtn.querySelector("span").textContent = "Importa JSON";
       }
     });
 
@@ -925,7 +1158,7 @@
         for (const docSnap of snap.docs) {
           await deleteDoc(docSnap.ref);
           deleted++;
-          deleteAllBtn.textContent = `Eliminazione (${deleted}/${snap.size})...`;
+          deleteAllBtn.querySelector("span").textContent = `Eliminazione (${deleted}/${snap.size})...`;
         }
         alert(`Eliminati ${deleted} titoli.`);
       } catch (err) {
@@ -935,7 +1168,7 @@
         importJsonBtn.disabled = false;
         exportJsonBtn.disabled = false;
         deleteAllBtn.disabled = false;
-        deleteAllBtn.textContent = "Elimina tutto dallo spazio attivo";
+        deleteAllBtn.querySelector("span").textContent = "Elimina tutto dallo spazio attivo";
       }
     });
 
