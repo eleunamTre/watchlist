@@ -5,28 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Watchlist</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme_color" content="#f9f4f6" />
+  <meta name="theme_color" content="#e8d5e0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <style>
     :root {
-      --bg: #f9f4f6;
+      --bg: #fdf8f6;
       --card: #ffffff;
-      --text: #2f2832;
-      --muted: #786d7d;
-      --accent: #a66c90;
-      --accent-dark: #875072;
+      --text: #3d3540;
+      --muted: #7c7180;
+      --accent: #b88fa8;
+      --accent-dark: #976b86;
       --accent-soft: #f2e4ec;
       --ok-bg: #dff2e7;
-      --ok-text: #255a3d;
+      --ok-text: #2a5f42;
       --gen-bg: #e2ecf8;
-      --gen-text: #274873;
-      --pend-bg: #f8e9d8;
-      --pend-text: #7c4d1f;
-      --danger-bg: #fde7ea;
-      --danger-text: #922337;
-      --border: #ebe0e6;
-      --shadow: 0 4px 16px rgba(47, 40, 50, 0.06);
+      --gen-text: #2c4f7c;
+      --pend-bg: #f6e7d8;
+      --pend-text: #7a4f25;
+      --danger-bg: #fae4e8;
+      --danger-text: #8d2b3d;
+      --border: #ede3e8;
+      --shadow: 0 4px 16px rgba(61, 53, 64, 0.06);
       --radius: 18px;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -66,10 +66,14 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at top right, rgba(232, 213, 224, 0.45), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(226, 236, 248, 0.35), transparent 45%),
+        var(--bg);
       color: var(--text);
       padding-bottom: 96px;
       overflow-x: hidden;
+      min-height: 100vh;
     }
 
     .ico {
@@ -100,7 +104,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(249, 244, 246, 0.88);
+      background: rgba(253, 248, 246, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -124,6 +128,7 @@
       margin: 0;
       line-height: 1.1;
       letter-spacing: -0.02em;
+      color: var(--text);
     }
 
     .app-subtitle {
@@ -152,13 +157,13 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 2px 6px rgba(61, 53, 64, 0.04);
       transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .icon-btn:hover {
       background: var(--accent-soft);
-      border-color: #dec7d4;
+      border-color: var(--accent);
     }
 
     .icon-btn:active {
@@ -182,20 +187,21 @@
       align-items: center;
       gap: 7px;
       background: var(--accent-soft);
-      color: #5d3850;
+      color: #5f3e52;
       font-size: 0.8rem;
       font-weight: 700;
       padding: 7px 13px;
       border-radius: 999px;
       margin-bottom: 12px;
       cursor: pointer;
-      border: 1px solid #e7d3df;
+      border: 1px solid #e3ceda;
       transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .active-space-pill:hover {
-      background: #ebd8e4;
-      box-shadow: 0 3px 10px rgba(166, 108, 144, 0.14);
+      background: #ead7e3;
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(184, 143, 168, 0.2);
     }
 
     .active-space-pill:active {
@@ -221,8 +227,8 @@
 
     .card.item:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(47, 40, 50, 0.09);
-      border-color: #e1cfda;
+      box-shadow: 0 8px 22px rgba(61, 53, 64, 0.09);
+      border-color: #dec9d4;
     }
 
     .item {
@@ -264,9 +270,9 @@
     .b-collection { background: var(--ok-bg); color: var(--ok-text); }
     .b-general { background: var(--gen-bg); color: var(--gen-text); }
     .b-pending { background: var(--pend-bg); color: var(--pend-text); }
-    .b-where { background: #f3eef1; color: #5b505d; }
-    .b-quality { background: #eaf0f7; color: #36506b; }
-    .b-priority { background: #f7f0e2; color: #705420; }
+    .b-where { background: #f3eef1; color: #5f3e52; }
+    .b-quality { background: var(--gen-bg); color: var(--gen-text); }
+    .b-priority { background: var(--pend-bg); color: var(--pend-text); }
 
     .del-btn {
       border: none;
@@ -310,8 +316,8 @@
     }
 
     .btn:hover:not(:disabled) {
-      background: #faf5f8;
-      border-color: #dec9d6;
+      background: #f8f2f6;
+      border-color: var(--accent);
     }
 
     .btn:active:not(:disabled) {
@@ -323,12 +329,12 @@
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
-      box-shadow: 0 4px 12px rgba(166, 108, 144, 0.24);
+      box-shadow: 0 4px 12px rgba(184, 143, 168, 0.3);
     }
-    .btn-primary:hover:not(:disabled) { background: #985e82; border-color: #985e82; }
-    .btn-primary:active:not(:disabled) { background: var(--accent-dark); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #f0c2ca; }
-    .btn-danger:hover:not(:disabled) { background: #fbd6dc; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-primary:active:not(:disabled) { background: #855a74; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #ecc5cd; }
+    .btn-danger:hover:not(:disabled) { background: #f7d6dd; }
     .btn-block { width: 100%; }
 
     /* Floating Action Button (+) */
@@ -346,15 +352,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 24px rgba(166, 108, 144, 0.42);
+      box-shadow: 0 10px 24px rgba(184, 143, 168, 0.45);
       cursor: pointer;
       transition: transform 0.26s var(--ease-spring), background-color 0.2s ease, box-shadow 0.26s ease;
     }
 
     .fab:hover {
       transform: translateY(-3px) scale(1.04);
-      background: #985e82;
-      box-shadow: 0 14px 28px rgba(166, 108, 144, 0.5);
+      background: var(--accent-dark);
+      box-shadow: 0 14px 28px rgba(184, 143, 168, 0.55);
     }
 
     .fab:active {
@@ -396,7 +402,7 @@
 
     .nav-item:hover {
       color: var(--text);
-      background: rgba(242, 228, 236, 0.45);
+      background: rgba(242, 228, 236, 0.5);
     }
 
     .nav-item:active {
@@ -404,7 +410,7 @@
     }
 
     .nav-item.active {
-      color: var(--accent-dark);
+      color: #5f3e52;
       background: var(--accent-soft);
       transform: translateY(-1px);
     }
@@ -414,7 +420,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(31, 25, 34, 0.44);
+      background: rgba(61, 53, 64, 0.36);
       backdrop-filter: blur(3px);
       display: none;
       align-items: flex-end;
@@ -437,7 +443,8 @@
       padding: 18px;
       max-height: 88vh;
       overflow-y: auto;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 44px rgba(61, 53, 64, 0.2);
       animation: sheetIn 0.3s var(--ease-spring) both;
     }
 
@@ -471,7 +478,7 @@
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: #fdfbfc;
+      background: #fdf8f6;
       color: var(--text);
       font-size: 0.95rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -480,7 +487,7 @@
     input:focus, select:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(166, 108, 144, 0.16);
+      box-shadow: 0 0 0 3px rgba(184, 143, 168, 0.22);
     }
 
     .grid-2 {
@@ -517,7 +524,7 @@
     }
 
     .muted { color: var(--muted); font-size: 0.88rem; }
-    code { background: #f0e8ec; padding: 2px 6px; border-radius: 6px; }
+    code { background: #f2ecee; padding: 2px 6px; border-radius: 6px; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1264,6 +1271,15 @@
         render();
       }
     });
+
+    // Registrazione Service Worker PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("/watchlist/sw.js", { scope: "/watchlist/" })
+          .catch((err) => console.error("Errore registrazione SW:", err));
+      });
+    }
 
     render();
   </script>
