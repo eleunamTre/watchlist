@@ -924,10 +924,13 @@
             <option value="720p">720p</option>
           </select>
         </div>
-        <select class="input-dark" id="typeInput" aria-label="Tipo" style="margin-top:8px;">
-          <option value="movie">Film</option>
-          <option value="series">Serie TV</option>
-        </select>
+        <div class="row-2">
+          <select class="input-dark" id="typeInput" aria-label="Tipo">
+            <option value="movie">Film</option>
+            <option value="series">Serie TV</option>
+          </select>
+          <input class="input-dark" id="yearInput" type="text" inputmode="numeric" maxlength="4" placeholder="Anno" aria-label="Anno di uscita" />
+        </div>
         <button class="add-cta" id="addBtn" type="button">+ Aggiungi</button>
       </div>
 
@@ -1063,6 +1066,17 @@
 
       <label class="field-lbl" for="editTitle">Titolo</label>
       <input class="input-dark" id="editTitle" type="text" />
+
+      <div class="row-2">
+        <div>
+          <label class="field-lbl" for="editYear">Anno</label>
+          <input class="input-dark" id="editYear" type="text" inputmode="numeric" maxlength="4" />
+        </div>
+        <div>
+          <label class="field-lbl" for="editDirector">Regista</label>
+          <input class="input-dark" id="editDirector" type="text" />
+        </div>
+      </div>
 
       <div class="row-2">
         <div>
@@ -1329,6 +1343,11 @@
       });
     }
 
+    function cleanYear(value) {
+      const y = String(value || "").trim();
+      return /^(18|19|20)\d\d$/.test(y) ? y : "";
+    }
+
     function cleanRating(value) {
       const n = Number(value);
       return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
@@ -1353,6 +1372,10 @@
             ${keys.map((k, e) => `<button class="ep-btn${editHave.has(k) ? " on" : ""}" type="button" data-ep="${k}" aria-pressed="${editHave.has(k)}">${e + 1}</button>`).join("")}
           </div>`;
       }).join("");
+    }
+
+    function titleKey(x) {
+      return normTitle(x.title) + "|" + cleanYear(x.year);
     }
 
     function normTitle(str) {
@@ -1578,7 +1601,7 @@
       if (!term) return true;
       const hay = [
         item.mediaType === "series" ? "serie" : "film",
-        item.title, item.where, item.notes, item.quality, item.priority
+        item.title, item.year, item.director, item.where, item.notes, item.quality, item.priority
       ].filter(Boolean).join(" ").toLowerCase();
       return hay.includes(term);
     }
@@ -1636,7 +1659,7 @@
             ${done ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
           </button>
           <div class="movie-body" role="button" tabindex="0" style="cursor:pointer;" onclick="openEdit('${item.id}')">
-            <div class="movie-title">${esc(item.title)}</div>
+            <div class="movie-title">${esc(item.title)}${cleanYear(item.year) ? ` <span class="muted">(${cleanYear(item.year)})</span>` : ""}</div>
             <div class="badges">
               ${typeBadge}
               ${doneBadge}
@@ -1757,6 +1780,8 @@
       document.getElementById("editWhere").value = item.where || "";
       document.getElementById("editNotes").value = item.notes || "";
       document.getElementById("editAvailable").checked = isItemAvailable(item);
+      document.getElementById("editYear").value = cleanYear(item.year);
+      document.getElementById("editDirector").value = item.director || "";
       document.getElementById("editRating").value = cleanRating(item.rating) || "";
       document.getElementById("editWith").value = item.withWho || "";
       const seasons = cleanSeasons(item.seasons);
@@ -1783,7 +1808,7 @@
       renderEpisodes();
     });
     document.getElementById("googleBtn").addEventListener("click", () => {
-      const q = document.getElementById("editTitle").value + (document.getElementById("editType").value === "series" ? " serie tv" : " film");
+      const q = document.getElementById("editTitle").value + (document.getElementById("editType").value === "series" ? " serie tv " : " film ") + cleanYear(document.getElementById("editYear").value);
       window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank", "noopener");
     });
 
@@ -1808,6 +1833,8 @@
 
       const seasons = cleanSeasons(document.getElementById("editSeasons").value);
       await updateDoc(doc(colRef, editingId), {
+        year: cleanYear(document.getElementById("editYear").value),
+        director: document.getElementById("editDirector").value.trim(),
         rating: cleanRating(document.getElementById("editRating").value),
         withWho: document.getElementById("editWith").value.trim(),
         seasons,
@@ -1847,6 +1874,7 @@
       await addDoc(colRef, {
         title,
         mediaType: document.getElementById("typeInput").value,
+        year: cleanYear(document.getElementById("yearInput").value),
         status: "pending",
         available: false,
         priority: document.getElementById("priorityInput").value,
@@ -1858,6 +1886,7 @@
       });
 
       document.getElementById("titleInput").value = "";
+      document.getElementById("yearInput").value = "";
       document.getElementById("priorityInput").value = "";
       document.getElementById("qualityInput").value = "";
     });
@@ -1993,7 +2022,7 @@
         const mapByTitle = new Map();
         if (existingSnap) {
           existingSnap.docs.forEach(d => {
-            const k = normTitle(d.data()?.title);
+            const k = titleKey(d.data() || {});
             if (k && !mapByTitle.has(k)) mapByTitle.set(k, d.ref);
           });
         }
@@ -2013,13 +2042,15 @@
             notes: String(row.notes || "").trim(),
             updatedAt: serverTimestamp()
           };
+          if (cleanYear(row.year)) payload.year = cleanYear(row.year);
+          if (row.director) payload.director = String(row.director).trim();
           if (row.rating) payload.rating = cleanRating(row.rating);
           if (row.withWho) payload.withWho = String(row.withWho).trim();
           if (row.seasons) {
             payload.seasons = cleanSeasons(row.seasons);
             payload.have = cleanHave(row.have, payload.seasons);
           }
-          const found = overwrite ? mapByTitle.get(normTitle(title)) : null;
+          const found = overwrite ? mapByTitle.get(titleKey(row)) : null;
           if (found) {
             await updateDoc(found, payload);
             updated++;
@@ -2050,6 +2081,8 @@
           quality: x.quality || "",
           where: x.where || "",
           notes: x.notes || "",
+          year: x.year || "",
+          director: x.director || "",
           rating: x.rating || 0,
           withWho: x.withWho || "",
           seasons: x.seasons || [],
