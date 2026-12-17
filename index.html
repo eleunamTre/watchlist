@@ -818,7 +818,7 @@
 
         <div class="btn-row">
           <button class="action-btn" id="createRoomBtn" type="button">+ Nuova stanza</button>
-          <button class="action-btn" id="joinRoomBtn" type="button">Entra con ID</button>
+          <button class="action-btn" id="joinRoomBtn" type="button">Entra con invito</button>
         </div>
       </div>
 
@@ -943,7 +943,7 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDoc,
-      getDocs, query, where, orderBy, onSnapshot, arrayUnion, serverTimestamp
+      getDocs, query, where, orderBy, onSnapshot, arrayUnion, arrayRemove, deleteField, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1152,16 +1152,86 @@
       savePrefs();
       renderSpaceControls();
       updateOwnerUI();
+
+      for (const sp of sharedSpaces) {
+        if (sp.memberNames?.[currentUser.uid]) continue;
+        updateDoc(doc(db, "sharedSpaces", sp.id), { [`memberNames.${currentUser.uid}`]: myName() })
+          .catch(err => console.error(err));
+      }
     }
 
-    window.copyId = async function(id) {
+    function myName() {
+      return currentUser.displayName || currentUser.email || "Utente";
+    }
+
+    function newInviteCode() {
+      return Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
+    }
+
+    function isOwner(sp) {
+      return (sp.ownerId || sp.members?.[0]) === currentUser.uid;
+    }
+
+    async function copyText(text) {
       try {
-        await navigator.clipboard.writeText(id);
-        alert("ID stanza copiato!");
+        await navigator.clipboard.writeText(text);
+        alert("Invito copiato!");
       } catch {
-        prompt("Copia ID stanza:", id);
+        prompt("Copia l'invito:", text);
       }
-    };
+    }
+
+    // Modifica la stanza, poi ricarica dati e interfaccia
+    async function updateRoom(id, changes) {
+      try {
+        await updateDoc(doc(db, "sharedSpaces", id), changes);
+      } catch (err) {
+        console.error(err);
+        alert("Operazione non riuscita.");
+      }
+      await loadSpaces();
+    }
+
+    function renderRoomAdmin(sp) {
+      const box = document.getElementById("roomAdmin");
+      if (!box || !isOwner(sp)) return;
+      const code = sp.inviteCode;
+      const others = (sp.members || []).filter(uid => uid !== currentUser.uid);
+
+      box.innerHTML = `
+        <div class="setting-line" style="margin-top:6px;">
+          <span>Inviti: <strong>${code ? "attivi" : "disattivati"}</strong></span>
+          ${code ? `<button class="action-btn" type="button" data-act="copy">Copia invito</button>` : ""}
+        </div>
+        <div class="setting-line">
+          <button class="action-btn" type="button" data-act="new">${code ? "Rigenera codice" : "Genera codice"}</button>
+          ${code ? `<button class="action-btn" type="button" data-act="off">Disattiva inviti</button>` : ""}
+        </div>
+        <div class="field-lbl" style="margin-top:6px;">Membri oltre a te: ${others.length}</div>
+        ${others.map(uid => `
+          <div class="setting-line">
+            <span>${esc(sp.memberNames?.[uid] || "Senza nome (" + uid.slice(0, 6) + ")")}</span>
+            <button class="action-btn" type="button" data-act="kick" data-uid="${esc(uid)}">Rimuovi</button>
+          </div>`).join("")}
+      `;
+
+      box.querySelectorAll("button[data-act]").forEach(btn => btn.addEventListener("click", async () => {
+        const { act, uid } = btn.dataset;
+        if (act === "copy") return copyText(`${sp.id}:${code}`);
+        if (act === "new") {
+          if (code && !confirm("Il vecchio invito smetterà di funzionare. Continuare?")) return;
+          return updateRoom(sp.id, { inviteCode: newInviteCode() });
+        }
+        if (act === "off") return updateRoom(sp.id, { inviteCode: null });
+        if (act === "kick") {
+          if (!confirm("Rimuovere questo membro dalla stanza?")) return;
+          const changes = { members: arrayRemove(uid), [`memberNames.${uid}`]: deleteField() };
+          // Cambia anche il codice, così chi è stato rimosso non può rientrare
+          if (code) changes.inviteCode = newInviteCode();
+          return updateRoom(sp.id, changes);
+        }
+      }));
+    }
 
     function renderSpaceControls() {
       modePrivateBtn.classList.toggle("primary", spaceMode === "private");
@@ -1182,23 +1252,22 @@
         sharedRoomBox.innerHTML = `
           <label class="field-lbl" for="roomSelector">Stanza condivisa attiva (Home fissa)</label>
           <select class="input-dark" id="roomSelector">${optionsHtml}</select>
-          <div class="setting-line" style="margin-top:6px;">
-            <span>ID: <code>${esc(activeSharedId)}</code></span>
-            <button class="action-btn" type="button" onclick="copyId('${esc(activeSharedId)}')">Copia ID</button>
-          </div>
           <div class="muted">Stanza: <strong>${esc(currentSp?.name || activeSharedId)}</strong></div>
+          <div id="roomAdmin"></div>
         `;
+        if (currentSp) renderRoomAdmin(currentSp);
         const sel = document.getElementById("roomSelector");
         if (sel) {
           sel.addEventListener("change", (e) => {
             activeSharedId = e.target.value;
             savePrefs();
+            renderSpaceControls();
             updateOwnerUI();
             subscribeItems();
           });
         }
       } else {
-        sharedRoomBox.innerHTML = `<div class="muted">Nessuna stanza condivisa trovata. Crea o entra con ID.</div>`;
+        sharedRoomBox.innerHTML = `<div class="muted">Nessuna stanza condivisa trovata. Crea o entra con un invito.</div>`;
       }
     }
 
@@ -1288,7 +1357,7 @@
       }
 
       if (spaceMode === "shared" && !activeSharedId) {
-        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Vai su <strong>Impostazioni</strong> per creare una stanza condivisa o entrare con un ID.</div>`;
+        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Vai su <strong>Impostazioni</strong> per creare una stanza condivisa o entrare con un invito.</div>`;
         availList.innerHTML = queueList.innerHTML;
         updateStats();
         return;
@@ -1474,6 +1543,7 @@
         const tab = btn.dataset.tab;
         document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
+        if (tab === "settings" && currentUser) loadSpaces();
         Object.entries(views).forEach(([k, el]) => {
           el.style.display = k === tab ? "block" : "none";
         });
@@ -1507,6 +1577,8 @@
         name: name.trim(),
         ownerId: currentUser.uid,
         members: [currentUser.uid],
+        memberNames: { [currentUser.uid]: myName() },
+        inviteCode: newInviteCode(),
         createdAt: serverTimestamp()
       });
       activeSharedId = ref.id;
@@ -1514,16 +1586,26 @@
       savePrefs();
       await loadSpaces();
       subscribeItems();
-      alert(`Stanza creata! ID: ${ref.id}`);
+      alert("Stanza creata! Copia l'invito dalle Impostazioni.");
     });
     document.getElementById("joinRoomBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const id = prompt("Incolla ID stanza:");
-      if (!id || !id.trim()) return;
-      const clean = id.trim();
-      const snap = await getDoc(doc(db, "sharedSpaces", clean));
-      if (!snap.exists()) return alert("Stanza non trovata.");
-      await setDoc(doc(db, "sharedSpaces", clean), { members: arrayUnion(currentUser.uid) }, { merge: true });
+      const invite = prompt("Incolla l'invito:");
+      if (!invite || !invite.trim()) return;
+      const [clean, code] = invite.trim().split(":");
+      if (!isSafeId(clean) || !code) return alert("Invito non valido.");
+      if (!sharedSpaces.some(s => s.id === clean)) {
+        try {
+          await updateDoc(doc(db, "sharedSpaces", clean), {
+            members: arrayUnion(currentUser.uid),
+            joinCode: code,
+            [`memberNames.${currentUser.uid}`]: myName()
+          });
+        } catch (err) {
+          console.error(err);
+          return alert("Invito non valido o revocato.");
+        }
+      }
       activeSharedId = clean;
       spaceMode = "shared";
       savePrefs();
