@@ -937,6 +937,55 @@
     .season-row small { color: var(--muted); font-size: 0.9rem; }
     .season-row i { grid-column: 1 / -1; height: 5px; border-radius: 9px; background: linear-gradient(90deg, var(--strong) var(--p), var(--tonal-2) var(--p)); }
     .season .ep-grid { padding-bottom: 12px; }
+    /* Dettagli: testata colorata, riquadri, niente barra di scorrimento */
+    #editModal .modal-card { scrollbar-width: none; }
+    #editModal .modal-card::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+    html { scrollbar-width: none; }
+    #editModal .modal-head { justify-content: space-between; padding-bottom: 10px; }
+    .google-btn {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px;
+      background: var(--tonal-3); color: var(--text); font: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer;
+    }
+    .hero {
+      border-radius: 36px; padding: 28px 18px 20px;
+      background: linear-gradient(160deg, var(--tonal-3), var(--tonal-1));
+    }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 16px; border-radius: 20px; background: var(--tonal-2); cursor: text; }
+    .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .tile > span { color: var(--muted); font-size: 0.76rem; font-weight: 700; }
+    .tile:focus-within { outline: 2px solid var(--accent); }
+    #editModal .tile .row-input { width: 100%; flex: none; text-align: left; justify-content: flex-start; min-height: 30px; font-size: 1.05rem; }
+    #editModal .tile select.row-input { justify-content: space-between; }
+    #editModal .tile .row-input:focus-visible { outline: none; }
+    .season { border: none; border-radius: 24px; background: var(--tonal-1); padding: 0 16px; margin-top: 8px; }
+    .season.open { padding-bottom: 4px; }
+    .stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; color: var(--muted); }
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .stepper button { width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--tonal-3); color: var(--text); font-size: 1.4rem; font-weight: 800; cursor: pointer; }
+    .stepper input { width: 56px; border: none; background: none; color: var(--text); font: inherit; font-size: 1.2rem; font-weight: 800; text-align: center; outline: none; appearance: textfield; -moz-appearance: textfield; }
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    #editNotes { border-radius: 20px; background: var(--tonal-2); padding: 14px 16px; min-height: 80px; margin-top: 8px; }
+    #editModal .modal-actions { padding-top: 12px; margin-top: 20px; }
+    #saveEditBtn { flex: 1; margin-left: 10px; min-height: 52px; font-size: 1rem; }
+    /* Apertura e chiusura */
+    #editModal.open .modal-card { animation: sheetIn 0.38s var(--ease) both; }
+    #editModal.closing { pointer-events: none; animation: sheetFade 0.22s ease forwards; }
+    #editModal.closing .modal-card { animation: sheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards; }
+    .season.unfold > :not(.season-row) { animation: viewIn 0.25s ease backwards; }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(48px) scale(0.97); } }
+    @keyframes sheetOut { to { opacity: 0; transform: translateY(48px) scale(0.97); } }
+    @keyframes sheetFade { to { opacity: 0; } }
+    /* Il colore parte dal bordo alto e sfuma verso il basso */
+    #editModal .modal-card, [data-mode="light"] body #editModal .modal-card {
+      background: linear-gradient(to bottom, var(--tonal-3) 0, var(--tonal-3) 60px, transparent 380px) local no-repeat, var(--bg-top);
+    }
+    #editModal .hero { background: none; border-radius: 0; padding: 8px 0 20px; }
+    #editModal .modal-head { background: transparent; transition: background-color 0.2s ease; }
+    #editModal .modal-head.scrolled { background: var(--bg-top); }
+    #editModal .google-btn, #closeEditBtn { background: color-mix(in srgb, var(--surface) 65%, transparent); }
+    #editModal .done-chip span { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+    #editModal .done-chip input:checked + span { background: var(--strong); }
   </style>
 </head>
 <body>
@@ -1122,6 +1171,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <button class="edit-btn" id="closeEditBtn" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
+        <button class="google-btn" id="googleBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>Cerca su Google</button>
       </div>
 
       <header class="hero">
@@ -1148,34 +1198,34 @@
 
       <section>
         <h4 class="sec-title">Informazioni</h4>
-        <label class="info-row"><span>Anno</span><input class="row-input" id="editYear" type="text" placeholder="—" inputmode="numeric" maxlength="4" /></label>
-        <label class="info-row"><span>Regista</span><input class="row-input" id="editDirector" type="text" placeholder="—" /></label>
-        <label class="info-row"><span>Tipo</span><select class="input-dark row-input" id="editType">
+        <div class="tiles">
+        <label class="tile"><span>Anno</span><input class="row-input" id="editYear" type="text" placeholder="—" inputmode="numeric" maxlength="4" /></label>
+        <label class="tile"><span>Regista</span><input class="row-input" id="editDirector" type="text" placeholder="—" /></label>
+        <label class="tile"><span>Tipo</span><select class="input-dark row-input" id="editType">
 <option value="movie">Film</option>
             <option value="series">Serie TV</option>
 </select></label>
-        <label class="info-row"><span>Piattaforma</span><input class="row-input" id="editWhere" type="text" placeholder="—" /></label>
-        <label class="info-row"><span>Qualità</span><select class="input-dark row-input" id="editQuality">
+        <label class="tile"><span>Piattaforma</span><input class="row-input" id="editWhere" type="text" placeholder="—" /></label>
+        <label class="tile"><span>Qualità</span><select class="input-dark row-input" id="editQuality">
 <option value="">Non specificata</option>
             <option value="4K">4K</option>
             <option value="1080p">1080p</option>
             <option value="720p">720p</option>
 </select></label>
-        <label class="info-row"><span>Priorità</span><select class="input-dark row-input" id="editPriority">
+        <label class="tile"><span>Priorità</span><select class="input-dark row-input" id="editPriority">
 <option value="">Nessuna</option>
             <option value="ALTA">ALTA</option>
             <option value="MEDIA">MEDIA</option>
             <option value="BASSA">BASSA</option>
 </select></label>
-        <label class="info-row"><span>Visto con</span><input class="row-input" id="editWith" type="text" placeholder="—" /></label>
+        <label class="tile"><span>Visto con</span><input class="row-input" id="editWith" type="text" placeholder="—" /></label>
+        </div>
       </section>
 
       <section>
         <h4 class="sec-title">Note</h4>
         <textarea id="editNotes" rows="2" placeholder="Aggiungi una nota"></textarea>
       </section>
-
-      <button class="link-btn" id="googleBtn" type="button">Cerca su Google ↗</button>
 
       <div class="modal-actions">
         <button class="action-btn danger" id="deleteSingleBtn" type="button" style="width:auto; margin-top:0;">Elimina</button>
@@ -1420,7 +1470,14 @@
               <i style="--p:${count ? owned / count * 100 : 0}%"></i>
             </button>
             ${open ? `
-              <label class="info-row"><span>Episodi totali</span><input class="row-input" id="seasonCount" type="number" inputmode="numeric" min="0" max="200" value="${count || ""}" placeholder="—" /></label>
+              <div class="stepper-row">
+                <span>Episodi totali</span>
+                <div class="stepper">
+                  <button type="button" data-act="minus" aria-label="Un episodio in meno">−</button>
+                  <input id="seasonCount" type="number" inputmode="numeric" min="0" max="200" value="${count || ""}" placeholder="0" aria-label="Episodi totali" />
+                  <button type="button" data-act="plus" aria-label="Un episodio in più">+</button>
+                </div>
+              </div>
               <div id="epArea">${epAreaHtml()}</div>
               ${editList.length > 1 && n === editList.length ? `<button class="link-btn" type="button" data-act="remove">Rimuovi stagione</button>` : ""}
             ` : ""}
@@ -1856,9 +1913,17 @@
       editList = seasons.length ? [...seasons] : [0];
       editHave = new Set(cleanHave(item.have, seasons));
       // si apre sulla prima stagione non completa
-      editSeason = editList.findIndex((n, i) => [...editHave].filter(k => k.startsWith(`${i + 1}x`)).length < n) + 1 || 1;
+      // aperta solo la stagione iniziata e non finita; le altre restano compatte (0 = tutte chiuse)
+      editSeason = editList.length === 1 ? 1 : editList.findIndex((n, i) => {
+        const have = seasonKeys(i + 1).filter(k => editHave.has(k)).length;
+        return have > 0 && have < n;
+      }) + 1;
       renderEpisodes();
+      clearTimeout(closeTimer);
+      editModal.classList.remove("closing");
       editModal.classList.add("open");
+      editModal.querySelector(".modal-head").classList.remove("scrolled");
+      setStatusColor("var(--tonal-3)");
       editModal.querySelector(".modal-card").scrollTop = 0;
       document.body.style.overflow = "hidden";
       history.pushState({ sheet: true }, "");
@@ -1883,6 +1948,8 @@
         editSeason = editSeason === Number(pick) ? 0 : Number(pick);
       } else if (ep) {
         editHave.has(ep) ? editHave.delete(ep) : editHave.add(ep);
+      } else if (act === "minus" || act === "plus") {
+        editList[editSeason - 1] = Math.min(Math.max(editList[editSeason - 1] + (act === "plus" ? 1 : -1), 0), 200);
       } else if (act === "add") {
         editList.push(0);
         editSeason = editList.length;
@@ -1896,6 +1963,7 @@
         keys.forEach(k => all ? editHave.delete(k) : editHave.add(k));
       }
       renderEpisodes();
+      if (pick) document.querySelector(".season.open")?.classList.add("unfold");
     });
     ["editYear", "editDirector", "editQuality"].forEach(id =>
       document.getElementById(id).addEventListener("input", paintHero));
@@ -1913,11 +1981,38 @@
       window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank", "noopener");
     });
 
+    let closeTimer;
     function hideSheet() {
       editingId = null;
-      editModal.classList.remove("open");
+      if (!editModal.classList.contains("open")) return;
+      // si anima l'uscita, poi si nasconde
+      editModal.classList.add("closing");
+      resetStatusColor();
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => editModal.classList.remove("open", "closing"), 220);
       document.body.style.overflow = "";
     }
+    // Colore della barra di stato: quello in cima alla pagina dettagli
+    function setStatusColor(cssColor) {
+      const ctx = document.createElement("canvas").getContext("2d");
+      const probe = document.createElement("i");
+      probe.style.color = cssColor;
+      document.body.appendChild(probe);
+      ctx.fillStyle = getComputedStyle(probe).color;
+      probe.remove();
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      document.getElementById("themeColorMeta").setAttribute("content", "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join(""));
+    }
+    function resetStatusColor() {
+      const { mode, accent } = document.documentElement.dataset;
+      document.getElementById("themeColorMeta").setAttribute("content", (mode === "dark" ? darkMeta : lightMeta)[accent]);
+    }
+    editModal.querySelector(".modal-card").addEventListener("scroll", (e) => {
+      const scrolled = e.target.scrollTop > 8;
+      editModal.querySelector(".modal-head").classList.toggle("scrolled", scrolled);
+      setStatusColor(scrolled ? "var(--bg-top)" : "var(--tonal-3)");
+    });
     function closeSheet() {
       hideSheet();
       if (history.state?.sheet) history.back();
