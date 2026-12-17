@@ -5,67 +5,114 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Lista Film</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" id="themeColorMeta" content="#10251c" />
+  <meta name="theme-color" id="themeColorMeta" content="#fdf8f6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <style>
     :root {
+      --bg-top: #fdf8f6;
+      --bg-bottom: #f6eff2;
+      --surface: #ffffff;
+      --surface-2: #f8f2f5;
+      --input-bg: #fdf8f6;
+      --border: #e6d7df;
+      --text: #352b38;
+      --muted: #76697a;
+      --accent: #b88fa8;
+      --accent-soft: rgba(184, 143, 168, 0.2);
+      --accent-ink: #ffffff;
+      --add-btn-bg: #b88fa8;
+      --add-btn-ink: #ffffff;
+      --high-prio: #d95d7a;
+      --med-prio: #d99b38;
+      --low-prio: #658db8;
+      --ok-prio: #46a872;
+      --danger: #d44d63;
+      --danger-soft: rgba(212, 77, 99, 0.14);
+      --card-shadow: 0 6px 18px rgba(53, 43, 56, 0.06);
+      --radius: 18px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-mode="dark"] {
       --bg-top: #10261d;
       --bg-bottom: #0b1410;
       --surface: #17231e;
       --surface-2: #1e2d26;
+      --input-bg: rgba(14, 22, 18, 0.85);
       --border: rgba(166, 214, 188, 0.16);
       --text: #eef5f1;
       --muted: #9eb3a8;
       --accent: #52c985;
       --accent-soft: rgba(82, 201, 133, 0.18);
       --accent-ink: #092114;
+      --add-btn-bg: #8ee5ad;
+      --add-btn-ink: #0b2215;
       --high-prio: #e06c88;
       --med-prio: #e5b567;
       --low-prio: #7ea1c4;
       --ok-prio: #52c985;
       --danger: #e26d7d;
       --danger-soft: rgba(226, 109, 125, 0.18);
-      --radius: 18px;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
     }
 
-    /* Accenti pastello selezionabili in Impostazioni */
-    [data-accent="menta"] {
-      --bg-top: #10261d;
-      --accent: #52c985;
-      --accent-soft: rgba(82, 201, 133, 0.18);
-      --accent-ink: #092114;
+    [data-mode="light"][data-accent="malva"] {
+      --bg-top: #fdf8f6; --bg-bottom: #f6eff2; --accent: #b88fa8;
+      --accent-soft: rgba(184, 143, 168, 0.2); --accent-ink: #ffffff;
+      --add-btn-bg: #b88fa8; --add-btn-ink: #ffffff;
     }
-    [data-accent="lavanda"] {
-      --bg-top: #1a1629;
-      --accent: #a695f5;
-      --accent-soft: rgba(166, 149, 245, 0.18);
-      --accent-ink: #16112b;
+    [data-mode="light"][data-accent="menta"] {
+      --bg-top: #f4faf6; --bg-bottom: #eaf4ee; --accent: #4aa874;
+      --accent-soft: rgba(74, 168, 116, 0.18); --accent-ink: #ffffff;
+      --add-btn-bg: #4aa874; --add-btn-ink: #ffffff;
     }
-    [data-accent="pesca"] {
-      --bg-top: #261913;
-      --accent: #f29d6b;
-      --accent-soft: rgba(242, 157, 107, 0.18);
-      --accent-ink: #241107;
+    [data-mode="light"][data-accent="lavanda"] {
+      --bg-top: #f7f5fc; --bg-bottom: #eeeaf7; --accent: #8b78c9;
+      --accent-soft: rgba(139, 120, 201, 0.18); --accent-ink: #ffffff;
+      --add-btn-bg: #8b78c9; --add-btn-ink: #ffffff;
     }
-    [data-accent="rosa"] {
-      --bg-top: #26141d;
-      --accent: #f078a8;
-      --accent-soft: rgba(240, 120, 168, 0.18);
-      --accent-ink: #260b16;
+    [data-mode="light"][data-accent="pesca"] {
+      --bg-top: #fcf6f2; --bg-bottom: #f7ece4; --accent: #d48257;
+      --accent-soft: rgba(212, 130, 87, 0.18); --accent-ink: #ffffff;
+      --add-btn-bg: #d48257; --add-btn-ink: #ffffff;
     }
-    [data-accent="azzurro"] {
-      --bg-top: #10202e;
-      --accent: #6cb4ee;
-      --accent-soft: rgba(108, 180, 238, 0.18);
-      --accent-ink: #081b2b;
+    [data-mode="light"][data-accent="rosa"] {
+      --bg-top: #fdf5f8; --bg-bottom: #f8e9ef; --accent: #d46c98;
+      --accent-soft: rgba(212, 108, 152, 0.18); --accent-ink: #ffffff;
+      --add-btn-bg: #d46c98; --add-btn-ink: #ffffff;
     }
-    [data-accent="limone"] {
-      --bg-top: #242110;
-      --accent: #ebd059;
-      --accent-soft: rgba(235, 208, 89, 0.18);
-      --accent-ink: #241f06;
+    [data-mode="light"][data-accent="azzurro"] {
+      --bg-top: #f4f8fc; --bg-bottom: #e8f0f8; --accent: #5b93c7;
+      --accent-soft: rgba(91, 147, 199, 0.18); --accent-ink: #ffffff;
+      --add-btn-bg: #5b93c7; --add-btn-ink: #ffffff;
+    }
+
+    [data-mode="dark"][data-accent="menta"],
+    [data-mode="dark"][data-accent="malva"] {
+      --bg-top: #10261d; --accent: #52c985;
+      --accent-soft: rgba(82, 201, 133, 0.18); --accent-ink: #092114;
+      --add-btn-bg: #8ee5ad; --add-btn-ink: #0b2215;
+    }
+    [data-mode="dark"][data-accent="lavanda"] {
+      --bg-top: #1a1629; --accent: #a695f5;
+      --accent-soft: rgba(166, 149, 245, 0.18); --accent-ink: #16112b;
+      --add-btn-bg: #b8a9ff; --add-btn-ink: #16112b;
+    }
+    [data-mode="dark"][data-accent="pesca"] {
+      --bg-top: #261913; --accent: #f29d6b;
+      --accent-soft: rgba(242, 157, 107, 0.18); --accent-ink: #241107;
+      --add-btn-bg: #f7b086; --add-btn-ink: #241107;
+    }
+    [data-mode="dark"][data-accent="rosa"] {
+      --bg-top: #26141d; --accent: #f078a8;
+      --accent-soft: rgba(240, 120, 168, 0.18); --accent-ink: #260b16;
+      --add-btn-bg: #f592ba; --add-btn-ink: #260b16;
+    }
+    [data-mode="dark"][data-accent="azzurro"] {
+      --bg-top: #10202e; --accent: #6cb4ee;
+      --accent-soft: rgba(108, 180, 238, 0.18); --accent-ink: #081b2b;
+      --add-btn-bg: #8ac5f5; --add-btn-ink: #081b2b;
     }
 
     @keyframes cardEnter {
@@ -88,8 +135,9 @@
       min-height: 100vh;
       color: var(--text);
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 340px, var(--bg-bottom) 100%);
-      padding-bottom: 92px;
+      padding-bottom: 108px;
       overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .ico {
@@ -103,7 +151,7 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .ico-nav { width: 21px; height: 21px; }
+    .ico-nav { width: 20px; height: 20px; }
 
     .wrap {
       max-width: 680px;
@@ -111,7 +159,6 @@
       padding: 14px 14px 20px;
     }
 
-    /* Header in stile app */
     .top-header {
       display: flex;
       justify-content: space-between;
@@ -136,8 +183,8 @@
 
     .count-pill {
       background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border: 1px solid var(--border);
       font-size: 0.82rem;
       font-weight: 800;
       padding: 3px 10px;
@@ -151,35 +198,35 @@
     }
 
     .refresh-btn {
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.88rem;
+      padding: 8px 13px;
+      font-size: 0.86rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       cursor: pointer;
+      box-shadow: var(--card-shadow);
       transition: transform 0.2s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
     }
     .refresh-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
     .refresh-btn:active { transform: scale(0.96); }
 
-    /* Box aggiunta rapida */
     .quick-add-box {
-      background: linear-gradient(145deg, rgba(29, 44, 37, 0.92), rgba(20, 31, 26, 0.96));
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 14px;
       margin-bottom: 14px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--card-shadow);
     }
 
     .input-dark {
       width: 100%;
-      background: rgba(14, 22, 18, 0.85);
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -187,7 +234,7 @@
       font-size: 0.95rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .input-dark::placeholder { color: #7e9288; }
+    .input-dark::placeholder { color: var(--muted); opacity: 0.8; }
     .input-dark:focus {
       outline: none;
       border-color: var(--accent);
@@ -204,21 +251,20 @@
     .add-cta {
       width: 100%;
       margin-top: 12px;
-      background: #8ee5ad;
-      color: #0b2215;
+      background: var(--add-btn-bg);
+      color: var(--add-btn-ink);
       border: none;
       border-radius: 14px;
       padding: 12px 16px;
       font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(142, 229, 173, 0.22);
+      box-shadow: 0 6px 16px var(--accent-soft);
       transition: transform 0.2s var(--ease), filter 0.2s ease;
     }
     .add-cta:hover { filter: brightness(1.04); }
     .add-cta:active { transform: scale(0.98); }
 
-    /* Barra ricerca + chip filtro */
     .search-row {
       display: flex;
       gap: 10px;
@@ -228,7 +274,7 @@
     .search-row .input-dark { flex: 1; }
 
     .chip-btn {
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -237,6 +283,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: var(--card-shadow);
       transition: transform 0.18s var(--ease), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
     .chip-btn:active { transform: scale(0.96); }
@@ -250,10 +297,33 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 14px;
     }
+    .chips-left {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .sort-select {
+      width: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+    }
+    .sort-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
 
-    /* Card titoli: colore semantico a sinistra che sfuma gradualmente verso l'accento attivo */
     .cards {
       display: flex;
       flex-direction: column;
@@ -270,37 +340,24 @@
       background:
         linear-gradient(
           95deg,
-          color-mix(in srgb, var(--tone-color) 36%, transparent) 0%,
-          color-mix(in srgb, var(--tone-color) 15%, transparent) 26%,
-          color-mix(in srgb, var(--accent) 18%, var(--surface)) 70%,
+          color-mix(in srgb, var(--tone-color) 34%, transparent) 0%,
+          color-mix(in srgb, var(--tone-color) 14%, transparent) 26%,
+          color-mix(in srgb, var(--accent) 16%, var(--surface)) 70%,
           var(--surface) 100%
         );
-      border: 1px solid color-mix(in srgb, var(--tone-color) 30%, var(--border));
+      border: 1px solid color-mix(in srgb, var(--tone-color) 32%, var(--border));
       border-radius: var(--radius);
       padding: 14px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      box-shadow: var(--card-shadow);
       animation: cardEnter 0.28s var(--ease) both;
       transition: transform 0.22s var(--ease), opacity 0.22s ease, border-color 0.22s ease, background 0.3s ease;
     }
 
-    .movie-card.tone-red {
-      --tone-color: var(--high-prio);
-    }
+    .movie-card.tone-red { --tone-color: var(--high-prio); }
+    .movie-card.tone-yellow { --tone-color: var(--med-prio); }
+    .movie-card.tone-green { --tone-color: var(--ok-prio); }
+    .movie-card.tone-blue { --tone-color: var(--low-prio); opacity: 0.78; }
 
-    .movie-card.tone-yellow {
-      --tone-color: var(--med-prio);
-    }
-
-    .movie-card.tone-green {
-      --tone-color: var(--ok-prio);
-    }
-
-    .movie-card.tone-blue {
-      --tone-color: var(--low-prio);
-      opacity: 0.76;
-    }
-
-    /* Card spuntata / disponibile (faded + testo barrato) */
     .movie-card.is-done {
       --tone-color: var(--ok-prio);
       opacity: 0.84;
@@ -308,7 +365,7 @@
     .movie-card.is-done .movie-title {
       text-decoration: line-through;
       text-decoration-thickness: 2px;
-      color: #d7e7de;
+      color: var(--muted);
     }
 
     .movie-card:hover {
@@ -321,9 +378,9 @@
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      border: 2px solid rgba(238, 245, 241, 0.75);
-      background: rgba(238, 245, 241, 0.92);
-      color: #0d2418;
+      border: 2px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent-ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -338,25 +395,9 @@
       color: var(--accent-ink);
     }
 
-    .movie-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .movie-title {
-      font-size: 1.04rem;
-      font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 7px;
-      word-break: break-word;
-    }
-
-    .badges {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .movie-body { flex: 1; min-width: 0; }
+    .movie-title { font-size: 1.04rem; font-weight: 800; line-height: 1.25; margin-bottom: 7px; word-break: break-word; }
+    .badges { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
 
     .pill {
       font-size: 0.72rem;
@@ -365,17 +406,17 @@
       border-radius: 999px;
       letter-spacing: 0.03em;
     }
-    .pill-alta { background: rgba(176, 61, 88, 0.45); color: #ff9cb3; }
-    .pill-media { background: rgba(180, 134, 58, 0.35); color: #f5ca7b; }
-    .pill-bassa { background: rgba(88, 122, 158, 0.35); color: #a5c6ea; }
-    .pill-qual { background: rgba(58, 92, 112, 0.55); color: #a9d4ec; }
-    .pill-done { background: rgba(45, 138, 86, 0.45); color: #7ef0ac; }
-    .pill-info { background: rgba(255, 255, 255, 0.09); color: var(--muted); font-weight: 600; }
+    .pill-alta { background: rgba(217, 93, 122, 0.2); color: var(--high-prio); }
+    .pill-media { background: rgba(217, 155, 56, 0.22); color: var(--med-prio); }
+    .pill-bassa { background: rgba(101, 141, 184, 0.22); color: var(--low-prio); }
+    .pill-qual { background: var(--accent-soft); color: var(--text); }
+    .pill-done { background: rgba(70, 168, 114, 0.22); color: var(--ok-prio); }
+    .pill-info { background: var(--surface-2); color: var(--muted); font-weight: 600; border: 1px solid var(--border); }
 
     .edit-btn {
-      background: #27342e;
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px 14px;
       font-size: 0.85rem;
@@ -387,7 +428,6 @@
     .edit-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
     .edit-btn:active { transform: scale(0.95); }
 
-    /* Statistiche */
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -399,11 +439,12 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 16px;
+      box-shadow: var(--card-shadow);
     }
     .stat-box-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
     .stat-box-val { font-size: 2rem; font-weight: 800; margin-top: 8px; line-height: 1; }
-    .val-green { color: #52c985; }
-    .val-pink { color: #e96c8c; }
+    .val-green { color: var(--ok-prio); }
+    .val-pink { color: var(--high-prio); }
 
     .panel {
       background: var(--surface);
@@ -411,6 +452,7 @@
       border-radius: 20px;
       padding: 16px;
       margin-bottom: 14px;
+      box-shadow: var(--card-shadow);
     }
     .panel-title { font-size: 1.02rem; font-weight: 800; margin: 0 0 12px; }
 
@@ -419,13 +461,18 @@
       justify-content: space-between;
       align-items: center;
       padding: 12px 2px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--border);
       font-size: 0.95rem;
     }
     .qual-row:last-child { border-bottom: none; padding-bottom: 2px; }
     .qual-num { font-weight: 800; }
 
-    /* Impostazioni */
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
     .accent-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -451,12 +498,7 @@
       border-color: var(--accent);
       background: var(--accent-soft);
     }
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
 
     .setting-line {
       display: flex;
@@ -486,51 +528,64 @@
     }
     .action-btn:hover { border-color: var(--accent); }
     .action-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .action-btn.danger { background: var(--danger-soft); color: #ff9aa8; border-color: rgba(226, 109, 125, 0.35); width: 100%; margin-top: 10px; }
+    .action-btn.danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); width: 100%; margin-top: 10px; }
 
-    /* Bottom nav 4 tab */
-    .bottom-nav {
+    /* Bottom nav flottante a pillola */
+    .floating-nav-wrap {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 0;
+      bottom: calc(12px + env(safe-area-inset-bottom));
       z-index: 30;
-      background: rgba(15, 22, 19, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 520px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      padding: 6px 8px;
+      gap: 4px;
     }
 
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 6px 4px;
-      border-radius: 14px;
+      gap: 3px;
+      padding: 7px 6px;
+      border-radius: 999px;
       cursor: pointer;
       transition: color 0.2s ease, background-color 0.2s ease, transform 0.18s var(--ease);
     }
     .tab-btn:active { transform: scale(0.94); }
     .tab-btn.active {
-      color: var(--accent);
-      background: var(--accent-soft);
+      color: var(--accent-ink);
+      background: var(--accent);
+      box-shadow: 0 4px 12px var(--accent-soft);
     }
 
-    /* Modale modifica / info aggiuntive / elimina */
     .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -546,15 +601,10 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 18px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
       animation: modalPop 0.24s var(--ease) both;
     }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-title { margin: 0; font-size: 1.08rem; font-weight: 800; }
 
     .field-lbl {
@@ -565,20 +615,14 @@
       margin: 10px 0 4px;
     }
 
-    .modal-actions {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 16px;
-    }
+    .modal-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
 
     .muted { color: var(--muted); font-size: 0.88rem; }
-    code { background: rgba(255, 255, 255, 0.09); padding: 2px 6px; border-radius: 6px; }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- Top Header -->
     <header class="top-header">
       <div>
         <div class="brand-row">
@@ -627,13 +671,21 @@
       </div>
 
       <div class="search-row">
-        <input class="input-dark" id="searchQueueInput" type="search" placeholder="Cerca titolo..." />
+        <input class="input-dark" id="searchQueueInput" type="search" placeholder="Cerca titolo, piattaforma o note..." />
         <button class="chip-btn" id="hideDoneBtn" type="button">Nascondi disponibili</button>
       </div>
 
       <div class="chips-strip">
-        <button class="chip-btn" id="only4kBtn" type="button">Solo 4K</button>
-        <button class="chip-btn" id="onlyAltaBtn" type="button">Solo ALTA</button>
+        <div class="chips-left">
+          <button class="chip-btn" id="only4kBtn" type="button">Solo 4K</button>
+          <button class="chip-btn" id="onlyAltaBtn" type="button">Solo ALTA</button>
+        </div>
+        <select class="sort-select" id="sortSelect" aria-label="Ordina per">
+          <option value="priority">Ordina: Priorità</option>
+          <option value="recent">Ordina: Più recenti</option>
+          <option value="title">Ordina: Titolo (A-Z)</option>
+          <option value="status">Ordina: Disponibilità</option>
+        </select>
       </div>
 
       <div class="cards" id="queueList"></div>
@@ -680,15 +732,21 @@
     <!-- VISTA 4: IMPOSTAZIONI -->
     <section id="viewSettings" style="display:none;">
       <div class="panel">
-        <h2 class="panel-title">Accento pastello</h2>
+        <h2 class="panel-title">Tema e accento</h2>
         <div class="muted">Salvato su questo dispositivo</div>
+
+        <div class="mode-row" style="margin-top:10px;">
+          <button class="action-btn primary" id="modeLightBtn" type="button">Tema Chiaro</button>
+          <button class="action-btn" id="modeDarkBtn" type="button">Tema Scuro</button>
+        </div>
+
         <div class="accent-grid">
-          <button class="accent-choice active" data-accent-choice="lavanda" type="button"><span class="dot" style="background:#a695f5;"></span>Lavanda</button>
+          <button class="accent-choice active" data-accent-choice="malva" type="button"><span class="dot" style="background:#b88fa8;"></span>Malva</button>
           <button class="accent-choice" data-accent-choice="menta" type="button"><span class="dot" style="background:#52c985;"></span>Menta</button>
+          <button class="accent-choice" data-accent-choice="lavanda" type="button"><span class="dot" style="background:#a695f5;"></span>Lavanda</button>
           <button class="accent-choice" data-accent-choice="pesca" type="button"><span class="dot" style="background:#f29d6b;"></span>Pesca</button>
           <button class="accent-choice" data-accent-choice="rosa" type="button"><span class="dot" style="background:#f078a8;"></span>Rosa</button>
           <button class="accent-choice" data-accent-choice="azzurro" type="button"><span class="dot" style="background:#6cb4ee;"></span>Azzurro</button>
-          <button class="accent-choice" data-accent-choice="limone" type="button"><span class="dot" style="background:#ebd059;"></span>Limone</button>
         </div>
       </div>
 
@@ -790,42 +848,44 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Navigazione principale">
-    <button class="tab-btn active" data-tab="queue" type="button">
-      <svg class="ico ico-nav" viewBox="0 0 24 24">
-        <line x1="8" y1="6" x2="21" y2="6"></line>
-        <line x1="8" y1="12" x2="21" y2="12"></line>
-        <line x1="8" y1="18" x2="21" y2="18"></line>
-        <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
-        <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
-        <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
-      </svg>
-      <span>In coda</span>
-    </button>
-    <button class="tab-btn" data-tab="available" type="button">
-      <svg class="ico ico-nav" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"></circle>
-        <polyline points="8.5 12.5 11 15 15.5 9.5"></polyline>
-      </svg>
-      <span>Disponibili</span>
-    </button>
-    <button class="tab-btn" data-tab="stats" type="button">
-      <svg class="ico ico-nav" viewBox="0 0 24 24">
-        <line x1="18" y1="20" x2="18" y2="10"></line>
-        <line x1="12" y1="20" x2="12" y2="4"></line>
-        <line x1="6" y1="20" x2="6" y2="14"></line>
-      </svg>
-      <span>Statistiche</span>
-    </button>
-    <button class="tab-btn" data-tab="settings" type="button">
-      <svg class="ico ico-nav" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-      </svg>
-      <span>Impostazioni</span>
-    </button>
-  </nav>
+  <!-- Bottom Navigation flottante a pillola -->
+  <div class="floating-nav-wrap">
+    <nav class="bottom-nav" aria-label="Navigazione principale">
+      <button class="tab-btn active" data-tab="queue" type="button">
+        <svg class="ico ico-nav" viewBox="0 0 24 24">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
+          <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
+          <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
+        </svg>
+        <span>In coda</span>
+      </button>
+      <button class="tab-btn" data-tab="available" type="button">
+        <svg class="ico ico-nav" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="8.5 12.5 11 15 15.5 9.5"></polyline>
+        </svg>
+        <span>Disponibili</span>
+      </button>
+      <button class="tab-btn" data-tab="stats" type="button">
+        <svg class="ico ico-nav" viewBox="0 0 24 24">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Statistiche</span>
+      </button>
+      <button class="tab-btn" data-tab="settings" type="button">
+        <svg class="ico ico-nav" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Impostazioni</span>
+      </button>
+    </nav>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -864,31 +924,64 @@
     let hideDone = false;
     let only4k = false;
     let onlyAlta = false;
+    let currentSort = localStorage.getItem("lf-sort") || "priority";
 
-    const accentMeta = {
-      menta: "#10261d",
-      lavanda: "#1a1629",
-      pesca: "#261913",
-      rosa: "#26141d",
-      azzurro: "#10202e",
-      limone: "#242110"
+    const lightMeta = {
+      malva: "#fdf8f6", menta: "#f4faf6", lavanda: "#f7f5fc",
+      pesca: "#fcf6f2", rosa: "#fdf5f8", azzurro: "#f4f8fc"
+    };
+    const darkMeta = {
+      malva: "#10261d", menta: "#10261d", lavanda: "#1a1629",
+      pesca: "#261913", rosa: "#26141d", azzurro: "#10202e"
     };
 
-    function applyAccent(name) {
-      const valid = Object.keys(accentMeta);
-      const chosen = valid.includes(name) ? name : "menta";
-      document.documentElement.setAttribute("data-accent", chosen);
-      localStorage.setItem("lf-accent", chosen);
+    const modeLightBtn = document.getElementById("modeLightBtn");
+    const modeDarkBtn = document.getElementById("modeDarkBtn");
+
+    function applyAppearance(mode, accent) {
+      const m = mode === "dark" ? "dark" : "light";
+      const validAccents = Object.keys(lightMeta);
+      const a = validAccents.includes(accent) ? accent : "malva";
+
+      document.documentElement.setAttribute("data-mode", m);
+      document.documentElement.setAttribute("data-accent", a);
+      localStorage.setItem("lf-mode", m);
+      localStorage.setItem("lf-accent", a);
+
+      modeLightBtn.classList.toggle("primary", m === "light");
+      modeDarkBtn.classList.toggle("primary", m === "dark");
+
       const meta = document.getElementById("themeColorMeta");
-      if (meta) meta.setAttribute("content", accentMeta[chosen]);
+      if (meta) meta.setAttribute("content", m === "dark" ? darkMeta[a] : lightMeta[a]);
+
       document.querySelectorAll(".accent-choice[data-accent-choice]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.accentChoice === chosen);
+        btn.classList.toggle("active", btn.dataset.accentChoice === a);
       });
     }
-    applyAccent(localStorage.getItem("lf-accent") || "menta");
 
+    applyAppearance(
+      localStorage.getItem("lf-mode") || "light",
+      localStorage.getItem("lf-accent") || "malva"
+    );
+
+    modeLightBtn.addEventListener("click", () => {
+      applyAppearance("light", localStorage.getItem("lf-accent") || "malva");
+    });
+    modeDarkBtn.addEventListener("click", () => {
+      applyAppearance("dark", localStorage.getItem("lf-accent") || "menta");
+    });
     document.querySelectorAll(".accent-choice[data-accent-choice]").forEach(btn => {
-      btn.addEventListener("click", () => applyAccent(btn.dataset.accentChoice));
+      btn.addEventListener("click", () => {
+        applyAppearance(localStorage.getItem("lf-mode") || "light", btn.dataset.accentChoice);
+      });
+    });
+
+    const sortSelect = document.getElementById("sortSelect");
+    sortSelect.value = currentSort;
+    sortSelect.addEventListener("change", (e) => {
+      currentSort = e.target.value;
+      localStorage.setItem("lf-sort", currentSort);
+      renderAll();
     });
 
     const countPill = document.getElementById("countPill");
@@ -1021,6 +1114,37 @@
       return item.status === "collection" || Boolean(item.available);
     }
 
+    function matchesSearch(item, rawTerm) {
+      const term = String(rawTerm || "").trim().toLowerCase();
+      if (!term) return true;
+      const hay = [
+        item.title, item.where, item.notes, item.quality, item.priority
+      ].filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(term);
+    }
+
+    function sortList(arr) {
+      const prioRank = { ALTA: 0, MEDIA: 1, BASSA: 2 };
+      return [...arr].sort((a, b) => {
+        if (currentSort === "title") {
+          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
+        }
+        if (currentSort === "status") {
+          const dA = isItemAvailable(a) ? 1 : 0;
+          const dB = isItemAvailable(b) ? 1 : 0;
+          if (dA !== dB) return dA - dB;
+          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
+        }
+        if (currentSort === "priority") {
+          const pA = prioRank[String(a.priority || "").trim().toUpperCase()] ?? 3;
+          const pB = prioRank[String(b.priority || "").trim().toUpperCase()] ?? 3;
+          if (pA !== pB) return pA - pB;
+          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
+        }
+        return 0;
+      });
+    }
+
     function buildCardHtml(item, idx) {
       const done = isItemAvailable(item);
       const prio = String(item.priority || "").trim().toUpperCase();
@@ -1029,13 +1153,9 @@
       const notes = String(item.notes || "").trim();
 
       let toneClass = "tone-blue";
-      if (done) {
-        toneClass = "tone-green";
-      } else if (prio === "ALTA") {
-        toneClass = "tone-red";
-      } else if (prio === "MEDIA") {
-        toneClass = "tone-yellow";
-      }
+      if (done) toneClass = "tone-green";
+      else if (prio === "ALTA") toneClass = "tone-red";
+      else if (prio === "MEDIA") toneClass = "tone-yellow";
 
       const prioBadge = prio ? `<span class="pill pill-${prio.toLowerCase()}">${esc(prio)}</span>` : "";
       const qualBadge = qual ? `<span class="pill pill-qual">${esc(qual)}</span>` : "";
@@ -1081,25 +1201,23 @@
         return;
       }
 
-      const qTerm = searchQueue.trim().toLowerCase();
-      const filteredQueue = items.filter(it => {
+      const filteredQueue = sortList(items.filter(it => {
         if (hideDone && isItemAvailable(it)) return false;
         if (only4k && String(it.quality || "").trim().toUpperCase() !== "4K") return false;
         if (onlyAlta && String(it.priority || "").trim().toUpperCase() !== "ALTA") return false;
-        if (qTerm && !String(it.title || "").toLowerCase().includes(qTerm)) return false;
+        if (!matchesSearch(it, searchQueue)) return false;
         return true;
-      });
+      }));
 
       queueList.innerHTML = filteredQueue.length
         ? filteredQueue.map((it, i) => buildCardHtml(it, i)).join("")
         : `<div class="panel muted" style="text-align:center;">Nessun titolo corrisponde ai filtri.</div>`;
 
-      const aTerm = searchAvail.trim().toLowerCase();
-      const filteredAvail = items.filter(it => {
+      const filteredAvail = sortList(items.filter(it => {
         if (!isItemAvailable(it)) return false;
-        if (aTerm && !String(it.title || "").toLowerCase().includes(aTerm)) return false;
+        if (!matchesSearch(it, searchAvail)) return false;
         return true;
-      });
+      }));
 
       availList.innerHTML = filteredAvail.length
         ? filteredAvail.map((it, i) => buildCardHtml(it, i)).join("")
