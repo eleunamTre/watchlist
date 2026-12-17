@@ -5,7 +5,6 @@
   "scope": "/watchlist/",
   "display": "standalone",
   "background_color": "#f9f4f6",
-  "theme_color": "#f9f4f6",
   "icons": [
     {
       "src": "icon.svg",

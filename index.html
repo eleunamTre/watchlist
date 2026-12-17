@@ -385,7 +385,6 @@
       border-radius: var(--radius);
       padding: 14px;
       box-shadow: var(--card-shadow);
-      animation: cardEnter 0.28s var(--ease) both;
       transition: transform 0.22s var(--ease), opacity 0.22s ease, border-color 0.22s ease, background 0.3s ease;
     }
 
@@ -667,6 +666,27 @@
 
     .muted { color: var(--muted); font-size: 0.88rem; }
     code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+
+    /* Animazioni */
+    .movie-card.anim-enter { animation: cardEnter 0.32s var(--ease) backwards; }
+    .movie-card.anim-toggled .check-box { animation: checkPop 0.45s var(--ease); }
+    .movie-card.anim-toggled.is-done .check-box polyline {
+      stroke-dasharray: 24;
+      animation: checkDraw 0.35s ease 0.08s backwards;
+    }
+    #viewQueue, #viewAvailable, #viewStats, #viewSettings { animation: viewIn 0.22s ease; }
+    .modal-bg.open { animation: fadeIn 0.2s ease; }
+    @keyframes checkPop { 40% { transform: scale(1.28); } }
+    @keyframes checkDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes fadeIn { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -795,7 +815,8 @@
         <div class="muted">Salvato su questo dispositivo</div>
 
         <div class="mode-row" style="margin-top:10px;">
-          <button class="action-btn primary" id="modeLightBtn" type="button">Tema Chiaro</button>
+          <button class="action-btn" id="modeAutoBtn" type="button" style="grid-column:1/-1;">Automatico (segue il telefono)</button>
+          <button class="action-btn" id="modeLightBtn" type="button">Tema Chiaro</button>
           <button class="action-btn" id="modeDarkBtn" type="button">Tema Scuro</button>
         </div>
 
@@ -980,6 +1001,8 @@
     let hideDone = false;
     let only4k = false;
     let onlyAlta = false;
+    const seenIds = new Set(); // schede già mostrate: non si rianimano
+    let toggledId = null;
     let typeFilter = null; // "movie", "series" oppure nessun filtro
     let currentSort = localStorage.getItem("lf-sort") || "priority";
 
@@ -994,19 +1017,23 @@
 
     const modeLightBtn = document.getElementById("modeLightBtn");
     const modeDarkBtn = document.getElementById("modeDarkBtn");
+    const modeAutoBtn = document.getElementById("modeAutoBtn");
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
     function applyAppearance(mode, accent) {
-      const m = mode === "dark" ? "dark" : "light";
+      const choice = mode === "dark" || mode === "light" ? mode : "auto";
+      const m = choice === "auto" ? (systemDark.matches ? "dark" : "light") : choice;
       const validAccents = Object.keys(lightMeta);
       const a = validAccents.includes(accent) ? accent : "malva";
 
       document.documentElement.setAttribute("data-mode", m);
       document.documentElement.setAttribute("data-accent", a);
-      localStorage.setItem("lf-mode", m);
+      localStorage.setItem("lf-mode", choice);
       localStorage.setItem("lf-accent", a);
 
-      modeLightBtn.classList.toggle("primary", m === "light");
-      modeDarkBtn.classList.toggle("primary", m === "dark");
+      modeAutoBtn.classList.toggle("primary", choice === "auto");
+      modeLightBtn.classList.toggle("primary", choice === "light");
+      modeDarkBtn.classList.toggle("primary", choice === "dark");
 
       const meta = document.getElementById("themeColorMeta");
       if (meta) meta.setAttribute("content", m === "dark" ? darkMeta[a] : lightMeta[a]);
@@ -1017,10 +1044,17 @@
     }
 
     applyAppearance(
-      localStorage.getItem("lf-mode") || "light",
+      localStorage.getItem("lf-mode") || "auto",
       localStorage.getItem("lf-accent") || "malva"
     );
 
+    modeAutoBtn.addEventListener("click", () => {
+      applyAppearance("auto", localStorage.getItem("lf-accent") || "malva");
+    });
+    // Il telefono cambia tema mentre l'app è aperta
+    systemDark.addEventListener("change", () => {
+      applyAppearance(localStorage.getItem("lf-mode") || "auto", localStorage.getItem("lf-accent") || "malva");
+    });
     modeLightBtn.addEventListener("click", () => {
       applyAppearance("light", localStorage.getItem("lf-accent") || "malva");
     });
@@ -1029,7 +1063,7 @@
     });
     document.querySelectorAll(".accent-choice[data-accent-choice]").forEach(btn => {
       btn.addEventListener("click", () => {
-        applyAppearance(localStorage.getItem("lf-mode") || "light", btn.dataset.accentChoice);
+        applyAppearance(localStorage.getItem("lf-mode") || "auto", btn.dataset.accentChoice);
       });
     });
 
@@ -1126,6 +1160,7 @@
         unsubscribeItems = null;
       }
       items = [];
+      seenIds.clear();
       renderAll();
 
       const colRef = getItemsRef();
@@ -1335,7 +1370,7 @@
       const extraBadge = extraText ? `<span class="pill pill-info">${esc(extraText)}</span>` : "";
 
       return `
-        <div class="movie-card ${toneClass} ${done ? "is-done" : ""}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
+        <div class="movie-card ${toneClass} ${done ? "is-done" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
           <button class="check-box" type="button" aria-label="Segna disponibile" onclick="toggleDone('${item.id}', ${!done})">
             ${done ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
           </button>
@@ -1354,12 +1389,21 @@
       `;
     }
 
+    // Ridisegna solo se cambia qualcosa di visibile, per non interrompere le animazioni
+    function setCards(el, html) {
+      const key = html.replace(/ anim-(enter|toggled)/g, "");
+      if (el.lastKey === key) return;
+      el.lastKey = key;
+      el.innerHTML = html;
+    }
+
     function renderAll() {
       const total = items.length;
       const availCount = items.filter(isItemAvailable).length;
       countPill.textContent = `${total}/${total}`;
 
       if (!currentUser) {
+        queueList.lastKey = availList.lastKey = null;
         queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Accedi con Google per caricare e sincronizzare la tua lista.</div>`;
         availList.innerHTML = `<div class="panel muted" style="text-align:center;">Accedi con Google per vedere i titoli disponibili.</div>`;
         updateStats();
@@ -1367,6 +1411,7 @@
       }
 
       if (spaceMode === "shared" && !activeSharedId) {
+        queueList.lastKey = availList.lastKey = null;
         queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Vai su <strong>Impostazioni</strong> per creare una stanza condivisa o entrare con un invito.</div>`;
         availList.innerHTML = queueList.innerHTML;
         updateStats();
@@ -1382,9 +1427,9 @@
         return true;
       }));
 
-      queueList.innerHTML = filteredQueue.length
+      setCards(queueList, filteredQueue.length
         ? filteredQueue.map((it, i) => buildCardHtml(it, i)).join("")
-        : `<div class="panel muted" style="text-align:center;">Nessun titolo corrisponde ai filtri.</div>`;
+        : `<div class="panel muted" style="text-align:center;">Nessun titolo corrisponde ai filtri.</div>`);
 
       const filteredAvail = sortList(items.filter(it => {
         if (!isItemAvailable(it)) return false;
@@ -1392,11 +1437,13 @@
         return true;
       }));
 
-      availList.innerHTML = filteredAvail.length
+      setCards(availList, filteredAvail.length
         ? filteredAvail.map((it, i) => buildCardHtml(it, i)).join("")
-        : `<div class="panel muted" style="text-align:center;">Nessun titolo segnato come disponibile (${availCount} totali).</div>`;
+        : `<div class="panel muted" style="text-align:center;">Nessun titolo segnato come disponibile (${availCount} totali).</div>`);
 
       updateStats();
+      items.forEach(it => seenIds.add(it.id));
+      toggledId = null;
     }
 
     function updateStats() {
@@ -1428,6 +1475,7 @@
     window.toggleDone = async function(id, nextDone) {
       const colRef = getItemsRef();
       if (!colRef) return;
+      toggledId = id;
       await updateDoc(doc(colRef, id), {
         available: nextDone,
         status: nextDone ? "collection" : "pending",
