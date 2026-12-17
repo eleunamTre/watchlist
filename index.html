@@ -59,7 +59,6 @@
       --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239eb3a8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     }
 
-    /* Accenti pastello in modalità chiara */
     [data-mode="light"][data-accent="malva"] {
       --bg-top: #fdf8f6; --bg-bottom: #f6eff2; --accent: #b88fa8;
       --accent-soft: rgba(184, 143, 168, 0.2); --accent-ink: #ffffff;
@@ -91,7 +90,6 @@
       --add-btn-bg: #5b93c7; --add-btn-ink: #ffffff;
     }
 
-    /* Accenti pastello in modalità scura */
     [data-mode="dark"][data-accent="malva"] {
       --bg-top: #1f1522; --bg-bottom: #110c13;
       --surface: #211824; --surface-2: #2b202f;
@@ -577,7 +575,6 @@
     .action-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .action-btn.danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); width: 100%; margin-top: 10px; }
 
-    /* Bottom nav flottante a pillola */
     .floating-nav-wrap {
       position: fixed;
       left: 0;
@@ -803,8 +800,8 @@
       <div class="panel">
         <h2 class="panel-title">Sincronizzazione condivisa</h2>
         <div class="setting-line">
-          <span>Auto-aggiornamento (ogni 20s)</span>
-          <input id="autoRefreshChk" type="checkbox" checked style="width:20px; height:20px; accent-color:var(--accent);" />
+          <span>Stato sincronizzazione</span>
+          <span class="muted">Tempo reale (Firebase)</span>
         </div>
         <div class="setting-line">
           <span>Account connesso</span>
@@ -1442,13 +1439,6 @@
       subscribeItems();
       syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
     });
-
-    const autoRefreshChk = document.getElementById("autoRefreshChk");
-    setInterval(() => {
-      if (currentUser && autoRefreshChk.checked && getItemsRef()) {
-        syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
-      }
-    }, 20000);
 
     modePrivateBtn.addEventListener("click", () => {
       spaceMode = "private";
