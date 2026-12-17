@@ -756,10 +756,15 @@
     /* Lista */
     .cards { gap: 8px; }
     .movie-card {
-      background: color-mix(in srgb, var(--tone-color) 16%, var(--surface));
+      background: linear-gradient(95deg,
+        color-mix(in srgb, var(--tone-color) 34%, var(--surface)) 0%,
+        color-mix(in srgb, var(--tone-color) 14%, var(--surface)) 28%,
+        var(--tonal-2) 72%,
+        var(--tonal-2) 100%);
       border-color: transparent; border-radius: 24px; box-shadow: none; padding: 16px;
     }
     .movie-card:hover { border-color: transparent; }
+    .movie-card .edit-btn { background: color-mix(in srgb, var(--surface) 70%, transparent); }
     .check-box { width: 32px; height: 32px; border-radius: 10px;
       transition: border-radius 0.35s var(--spring), background-color 0.2s ease; }
     .movie-card.is-done .check-box { border-radius: 50%; }
