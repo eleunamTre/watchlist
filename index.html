@@ -571,7 +571,8 @@
       justify-content: center;
       cursor: pointer;
     }
-    .action-btn:hover { border-color: var(--accent); }
+    .action-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .action-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .action-btn.danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); width: 100%; margin-top: 10px; }
 
@@ -822,12 +823,13 @@
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Archivio JSON & Pulizia</h2>
+        <h2 class="panel-title">Archivio JSON e pulizia</h2>
         <div class="btn-row">
           <button class="action-btn" id="importJsonBtn" type="button">Importa JSON</button>
           <button class="action-btn" id="exportJsonBtn" type="button">Esporta JSON</button>
         </div>
         <button class="action-btn danger" id="deleteAllBtn" type="button">Elimina tutti i titoli dallo spazio attivo</button>
+        <div class="muted" id="ownerHint" style="margin-top:8px;"></div>
       </div>
     </section>
   </div>
@@ -1040,6 +1042,8 @@
     const sharedRoomBox = document.getElementById("sharedRoomBox");
     const modePrivateBtn = document.getElementById("modePrivateBtn");
     const modeSharedBtn = document.getElementById("modeSharedBtn");
+    const deleteAllBtn = document.getElementById("deleteAllBtn");
+    const ownerHint = document.getElementById("ownerHint");
     const editModal = document.getElementById("editModal");
 
     function esc(str) {
@@ -1055,6 +1059,40 @@
     function formatTimeNow() {
       const now = new Date();
       return now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function canDeleteAll() {
+      if (!currentUser) return false;
+      if (spaceMode === "private") return true;
+      if (!activeSharedId) return false;
+      const sp = sharedSpaces.find(s => s.id === activeSharedId);
+      if (!sp) return false;
+      // Se ownerId non è stato salvato su una stanza vecchia, fallback sul primo membro
+      const owner = sp.ownerId || (Array.isArray(sp.members) ? sp.members[0] : null);
+      return owner === currentUser.uid;
+    }
+
+    function updateOwnerUI() {
+      if (!currentUser) {
+        deleteAllBtn.disabled = true;
+        ownerHint.textContent = "Accedi per gestire i dati dello spazio.";
+        return;
+      }
+      if (spaceMode === "private") {
+        deleteAllBtn.disabled = false;
+        ownerHint.textContent = "Sei il proprietario del tuo Spazio Privato.";
+        return;
+      }
+      if (!activeSharedId) {
+        deleteAllBtn.disabled = true;
+        ownerHint.textContent = "Nessuna stanza condivisa attiva.";
+        return;
+      }
+      const allowed = canDeleteAll();
+      deleteAllBtn.disabled = !allowed;
+      ownerHint.textContent = allowed
+        ? "Sei il proprietario di questa stanza: puoi svuotarla."
+        : "Solo il creatore della stanza può eliminare tutti i titoli.";
     }
 
     function getItemsRef() {
@@ -1108,6 +1146,7 @@
       }
       savePrefs();
       renderSpaceControls();
+      updateOwnerUI();
     }
 
     window.copyId = async function(id) {
@@ -1149,6 +1188,7 @@
           sel.addEventListener("change", (e) => {
             activeSharedId = e.target.value;
             savePrefs();
+            updateOwnerUI();
             subscribeItems();
           });
         }
@@ -1444,6 +1484,7 @@
       spaceMode = "private";
       savePrefs();
       renderSpaceControls();
+      updateOwnerUI();
       subscribeItems();
     });
     modeSharedBtn.addEventListener("click", async () => {
@@ -1458,6 +1499,7 @@
       if (!name || !name.trim()) return;
       const ref = await addDoc(collection(db, "sharedSpaces"), {
         name: name.trim(),
+        ownerId: currentUser.uid,
         members: [currentUser.uid],
         createdAt: serverTimestamp()
       });
@@ -1567,7 +1609,9 @@
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById("deleteAllBtn").addEventListener("click", async () => {
+    deleteAllBtn.addEventListener("click", async () => {
+      if (!currentUser) return alert("Accedi prima con Google.");
+      if (!canDeleteAll()) return alert("Solo il creatore della stanza può eliminare tutti i titoli.");
       const colRef = getItemsRef();
       if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
       if (!confirm("Vuoi eliminare TUTTI i titoli dallo spazio attivo?")) return;
@@ -1599,6 +1643,7 @@
         accountEmailLbl.textContent = "Non connesso";
         syncSub.textContent = "Accedi per sincronizzare";
         renderSpaceControls();
+        updateOwnerUI();
         renderAll();
       }
     });
@@ -1612,6 +1657,7 @@
     }
 
     renderSpaceControls();
+    updateOwnerUI();
     renderAll();
   </script>
 </body>
