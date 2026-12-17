@@ -715,12 +715,23 @@
             <option value="720p">720p</option>
           </select>
         </div>
+        <select class="input-dark" id="typeInput" aria-label="Tipo" style="margin-top:8px;">
+          <option value="movie">Film</option>
+          <option value="series">Serie TV</option>
+        </select>
         <button class="add-cta" id="addBtn" type="button">+ Aggiungi</button>
       </div>
 
       <div class="search-row">
         <input class="input-dark" id="searchQueueInput" type="search" placeholder="Cerca film o serie..." />
         <button class="chip-btn" id="hideDoneBtn" type="button">Nascondi disponibili</button>
+      </div>
+
+      <div class="chips-strip">
+        <div class="chips-left">
+          <button class="chip-btn" id="onlyMovieBtn" type="button">Solo film</button>
+          <button class="chip-btn" id="onlySeriesBtn" type="button">Solo serie</button>
+        </div>
       </div>
 
       <div class="chips-strip">
@@ -800,10 +811,6 @@
 
       <div class="panel">
         <h2 class="panel-title">Sincronizzazione condivisa</h2>
-        <div class="setting-line">
-          <span>Stato sincronizzazione</span>
-          <span class="muted">Tempo reale (Firebase)</span>
-        </div>
         <div class="setting-line">
           <span>Account connesso</span>
           <span class="muted" id="accountEmailLbl">Non connesso</span>
@@ -973,6 +980,7 @@
     let hideDone = false;
     let only4k = false;
     let onlyAlta = false;
+    let typeFilter = null; // "movie", "series" oppure nessun filtro
     let currentSort = localStorage.getItem("lf-sort") || "priority";
 
     const lightMeta = {
@@ -1278,6 +1286,7 @@
       const term = String(rawTerm || "").trim().toLowerCase();
       if (!term) return true;
       const hay = [
+        item.mediaType === "series" ? "serie" : "film",
         item.title, item.where, item.notes, item.quality, item.priority
       ].filter(Boolean).join(" ").toLowerCase();
       return hay.includes(term);
@@ -1319,6 +1328,7 @@
       else if (prio === "MEDIA") toneClass = "tone-yellow";
 
       const prioBadge = prio ? `<span class="pill pill-${prio.toLowerCase()}">${esc(prio)}</span>` : "";
+      const typeBadge = `<span class="pill pill-qual">${item.mediaType === "series" ? "SERIE" : "FILM"}</span>`;
       const qualBadge = qual ? `<span class="pill pill-qual">${esc(qual)}</span>` : "";
       const doneBadge = done ? `<span class="pill pill-done">DISPONIBILE</span>` : "";
       const extraText = [where ? `Dove: ${where}` : "", notes].filter(Boolean).join(" • ");
@@ -1332,6 +1342,7 @@
           <div class="movie-body">
             <div class="movie-title">${esc(item.title)}</div>
             <div class="badges">
+              ${typeBadge}
               ${doneBadge}
               ${prioBadge}
               ${qualBadge}
@@ -1364,6 +1375,7 @@
 
       const filteredQueue = sortList(items.filter(it => {
         if (hideDone && isItemAvailable(it)) return false;
+        if (typeFilter && (it.mediaType === "series" ? "series" : "movie") !== typeFilter) return false;
         if (only4k && String(it.quality || "").trim().toUpperCase() !== "4K") return false;
         if (onlyAlta && String(it.priority || "").trim().toUpperCase() !== "ALTA") return false;
         if (!matchesSearch(it, searchQueue)) return false;
@@ -1491,7 +1503,7 @@
 
       await addDoc(colRef, {
         title,
-        mediaType: "movie",
+        mediaType: document.getElementById("typeInput").value,
         status: "pending",
         available: false,
         priority: document.getElementById("priorityInput").value,
@@ -1520,6 +1532,12 @@
       e.target.classList.toggle("active", hideDone);
       renderAll();
     });
+    const typeButtons = { movie: document.getElementById("onlyMovieBtn"), series: document.getElementById("onlySeriesBtn") };
+    Object.entries(typeButtons).forEach(([type, btn]) => btn.addEventListener("click", () => {
+      typeFilter = typeFilter === type ? null : type;
+      Object.entries(typeButtons).forEach(([t, b]) => b.classList.toggle("active", t === typeFilter));
+      renderAll();
+    }));
     document.getElementById("only4kBtn").addEventListener("click", (e) => {
       only4k = !only4k;
       e.target.classList.toggle("active", only4k);
