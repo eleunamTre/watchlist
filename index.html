@@ -888,7 +888,7 @@
       position: sticky; top: 0; z-index: 2; justify-content: flex-start; gap: 12px; margin: 0;
       padding: calc(12px + env(safe-area-inset-top)) 0 10px; background: var(--bg-top);
     }
-    #closeEditBtn { order: -1; width: 44px; padding: 0; font-size: 1.3rem; }
+    #closeEditBtn { order: -1; width: 44px; height: 44px; padding: 0; }
     #editModal .modal-actions {
       position: sticky; bottom: 0; margin-top: auto; background: var(--bg-top);
       padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
@@ -916,7 +916,7 @@
           <h1 class="brand-title">Lista Film</h1>
           <span class="count-pill" id="countPill">0/0</span>
         </div>
-        <div class="sync-sub" id="syncSub">Accedi per sincronizzare</div>
+        <div class="sync-sub" id="syncSub">Non connesso</div>
       </div>
 
       <div style="display:flex; gap:8px; align-items:center;">
@@ -934,7 +934,7 @@
     <!-- VISTA 1: IN CODA -->
     <section id="viewQueue">
       <div class="quick-add-box" id="quickAddBox">
-        <input class="input-dark" id="titleInput" type="text" placeholder="Titolo del film o serie..." />
+        <input class="input-dark" id="titleInput" type="text" placeholder="Titolo" />
         <div class="row-2">
           <select class="input-dark" id="priorityInput" aria-label="Priorità">
             <option value="">Priorità</option>
@@ -960,8 +960,8 @@
       </div>
 
       <div class="search-row">
-        <input class="input-dark" id="searchQueueInput" type="search" placeholder="Cerca film o serie..." />
-        <button class="chip-btn" id="hideDoneBtn" type="button">Nascondi disponibili</button>
+        <input class="input-dark" id="searchQueueInput" type="search" placeholder="Cerca" />
+        <button class="chip-btn" id="hideDoneBtn" type="button">Da recuperare</button>
       </div>
 
       <div class="chips-strip">
@@ -990,7 +990,7 @@
     <!-- VISTA 2: DISPONIBILI -->
     <section id="viewAvailable" style="display:none;">
       <div class="search-row">
-        <input class="input-dark" id="searchAvailInput" type="search" placeholder="Cerca tra i disponibili..." />
+        <input class="input-dark" id="searchAvailInput" type="search" placeholder="Cerca" />
       </div>
       <div class="cards" id="availList"></div>
     </section>
@@ -1017,7 +1017,7 @@
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Ripartizione qualità</h2>
+        <h2 class="panel-title">Qualità</h2>
         <div class="qual-row"><span>4K</span><span class="qual-num" id="q4k">0</span></div>
         <div class="qual-row"><span>1080p</span><span class="qual-num" id="q1080">0</span></div>
         <div class="qual-row"><span>720p</span><span class="qual-num" id="q720">0</span></div>
@@ -1028,13 +1028,13 @@
     <!-- VISTA 4: IMPOSTAZIONI -->
     <section id="viewSettings" style="display:none;">
       <div class="panel">
-        <h2 class="panel-title">Tema e accento</h2>
-        <div class="muted">Salvato su questo dispositivo</div>
+        <h2 class="panel-title">Aspetto</h2>
+        
 
         <div class="mode-row" style="margin-top:10px;">
-          <button class="action-btn" id="modeAutoBtn" type="button" style="grid-column:1/-1;">Automatico (segue il telefono)</button>
-          <button class="action-btn" id="modeLightBtn" type="button">Tema Chiaro</button>
-          <button class="action-btn" id="modeDarkBtn" type="button">Tema Scuro</button>
+          <button class="action-btn" id="modeAutoBtn" type="button" style="grid-column:1/-1;">Automatico</button>
+          <button class="action-btn" id="modeLightBtn" type="button">Chiaro</button>
+          <button class="action-btn" id="modeDarkBtn" type="button">Scuro</button>
         </div>
 
         <div class="accent-grid">
@@ -1048,15 +1048,15 @@
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Sincronizzazione condivisa</h2>
+        <h2 class="panel-title">Condivisione</h2>
         <div class="setting-line">
-          <span>Account connesso</span>
+          <span>Account</span>
           <span class="muted" id="accountEmailLbl">Non connesso</span>
         </div>
 
         <div class="btn-row">
-          <button class="action-btn" id="modePrivateBtn" type="button">Spazio Privato</button>
-          <button class="action-btn primary" id="modeSharedBtn" type="button">Spazio Condiviso</button>
+          <button class="action-btn" id="modePrivateBtn" type="button">Privato</button>
+          <button class="action-btn primary" id="modeSharedBtn" type="button">Condiviso</button>
         </div>
 
         <div id="sharedRoomBox" style="margin-top:10px;"></div>
@@ -1068,12 +1068,12 @@
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Archivio JSON e pulizia</h2>
+        <h2 class="panel-title">Dati</h2>
         <div class="btn-row">
           <button class="action-btn" id="importJsonBtn" type="button">Importa JSON</button>
           <button class="action-btn" id="exportJsonBtn" type="button">Esporta JSON</button>
         </div>
-        <button class="action-btn danger" id="deleteAllBtn" type="button">Elimina tutti i titoli dallo spazio attivo</button>
+        <button class="action-btn danger" id="deleteAllBtn" type="button">Svuota lista</button>
         <div class="muted" id="ownerHint" style="margin-top:8px;"></div>
       </div>
     </section>
@@ -1085,17 +1085,15 @@
   <div class="modal-bg" id="editModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 class="modal-title">Scheda</h3>
-        <button class="edit-btn" id="closeEditBtn" type="button" aria-label="Indietro">←</button>
+        <h3 class="modal-title">Dettagli</h3>
+        <button class="edit-btn" id="closeEditBtn" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
       </div>
 
       <label class="field-lbl" for="editTitle">Titolo</label>
       <input class="input-dark" id="editTitle" type="text" />
 
       <div id="episodesBox">
-        <label class="field-lbl" for="editSeasons">Episodi per stagione</label>
-        <input class="input-dark" id="editSeasons" type="text" inputmode="text" placeholder="Es. 8, 8, 10" />
-        <div class="muted" style="margin-top:4px;">Un numero per stagione, separati da virgola. Poi scegli la stagione e tocca gli episodi che hai.</div>
+        <label class="field-lbl">Stagioni</label>
         <div id="episodeList"></div>
       </div>
 
@@ -1140,13 +1138,13 @@
           </select>
         </div>
         <div>
-          <label class="field-lbl" for="editWhere">Dove / Piattaforma</label>
-          <input class="input-dark" id="editWhere" type="text" placeholder="Es. Netflix, Jellyfin..." />
+          <label class="field-lbl" for="editWhere">Piattaforma</label>
+          <input class="input-dark" id="editWhere" type="text" placeholder="Netflix, Jellyfin…" />
         </div>
       </div>
 
-      <label class="field-lbl" for="editNotes">Informazioni aggiuntive / Note</label>
-      <input class="input-dark" id="editNotes" type="text" placeholder="Es. Stagioni, doppiaggio, regista, anno..." />
+      <label class="field-lbl" for="editNotes">Note</label>
+      <input class="input-dark" id="editNotes" type="text" placeholder="Aggiungi una nota" />
 
       <div class="row-2">
         <div>
@@ -1169,13 +1167,13 @@
       <button class="action-btn" id="googleBtn" type="button" style="width:100%; margin-top:12px;">Cerca su Google</button>
 
       <div class="setting-line" style="margin-top:8px;">
-        <span>Segna come disponibile / già visto</span>
+        <span>Completato</span>
         <input id="editAvailable" type="checkbox" style="width:20px; height:20px; accent-color:var(--accent);" />
       </div>
 
       <div class="modal-actions">
         <button class="action-btn danger" id="deleteSingleBtn" type="button" style="width:auto; margin-top:0;">Elimina</button>
-        <button class="action-btn primary" id="saveEditBtn" type="button">Salva modifiche</button>
+        <button class="action-btn primary" id="saveEditBtn" type="button">Salva</button>
       </div>
     </div>
   </div>
@@ -1357,7 +1355,9 @@
     // Numero di episodi per stagione (i dati arrivano anche da altri membri: si ripuliscono)
     function cleanSeasons(value) {
       const list = Array.isArray(value) ? value : String(value || "").split(/[^0-9]+/);
-      return list.map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 40).map(n => Math.min(n, 200));
+      const out = list.slice(0, 40).map(v => Math.min(Math.max(Math.trunc(Number(v)) || 0, 0), 200));
+      while (out.length && !out[out.length - 1]) out.pop();
+      return out;
     }
 
     // Episodi posseduti, come "stagione x episodio", solo se esistono davvero
@@ -1380,24 +1380,39 @@
 
     let editHave = new Set();
     let editSeason = 1;
+    let editList = [0]; // episodi di ogni stagione nella scheda aperta
+
+    function seasonKeys(n) {
+      return Array.from({ length: editList[n - 1] || 0 }, (_, e) => `${n}x${e + 1}`);
+    }
 
     function renderEpisodes() {
       const isSeries = document.getElementById("editType").value === "series";
       document.getElementById("episodesBox").style.display = isSeries ? "block" : "none";
-      const seasons = cleanSeasons(document.getElementById("editSeasons").value);
-      const list = document.getElementById("episodeList");
-      if (!seasons.length) { list.innerHTML = ""; return; }
-      editSeason = Math.min(editSeason, seasons.length);
-      const keysOf = n => Array.from({ length: seasons[n - 1] }, (_, e) => `${n}x${e + 1}`);
-      const ownedOf = n => keysOf(n).filter(k => editHave.has(k)).length;
-      const keys = keysOf(editSeason);
-      list.innerHTML = `
+      editSeason = Math.min(Math.max(editSeason, 1), editList.length);
+      const count = editList[editSeason - 1];
+      const keys = seasonKeys(editSeason);
+      const owned = keys.filter(k => editHave.has(k)).length;
+
+      document.getElementById("episodeList").innerHTML = `
         <div class="season-tabs">
-          ${seasons.map((count, i) => `<button class="season-tab${editSeason === i + 1 ? " on" : ""}" type="button" data-pick="${i + 1}" aria-pressed="${editSeason === i + 1}">Stagione ${i + 1}<small>${ownedOf(i + 1)}/${count}</small></button>`).join("")}
+          ${editList.map((n, i) => `<button class="season-tab${editSeason === i + 1 ? " on" : ""}" type="button" data-pick="${i + 1}" aria-pressed="${editSeason === i + 1}">Stagione ${i + 1}<small>${seasonKeys(i + 1).filter(k => editHave.has(k)).length}/${n}</small></button>`).join("")}
+          ${editList.length < 40 ? `<button class="season-tab" type="button" data-act="add">+<small>stagione</small></button>` : ""}
         </div>
+        <label class="field-lbl" for="seasonCount">Episodi totali</label>
+        <input class="input-dark" id="seasonCount" type="number" inputmode="numeric" min="0" max="200" value="${count || ""}" placeholder="Es. 10" />
+        <div id="epArea">${epAreaHtml()}</div>
+        ${editList.length > 1 && editSeason === editList.length ? `<button class="action-btn" type="button" data-act="remove" style="width:100%; margin-top:12px;">Rimuovi stagione ${editSeason}</button>` : ""}`;
+    }
+
+    function epAreaHtml() {
+      const keys = seasonKeys(editSeason);
+      if (!keys.length) return "";
+      const owned = keys.filter(k => editHave.has(k)).length;
+      return `
         <div class="season-head">
-          <strong>Stagione ${editSeason}</strong>
-          <button class="action-btn" type="button" data-season="${editSeason}">${ownedOf(editSeason) === keys.length ? "Togli tutti" : "Tutti"}</button>
+          <span class="muted">${owned}/${keys.length} spuntati</span>
+          <button class="action-btn" type="button" data-act="all">${owned === keys.length ? "Nessuno" : "Tutti"}</button>
         </div>
         <div class="ep-grid">
           ${keys.map((k, e) => `<button class="ep-btn${editHave.has(k) ? " on" : ""}" type="button" data-ep="${k}" aria-pressed="${editHave.has(k)}">${e + 1}</button>`).join("")}
@@ -1431,24 +1446,24 @@
     function updateOwnerUI() {
       if (!currentUser) {
         deleteAllBtn.disabled = true;
-        ownerHint.textContent = "Accedi per gestire i dati dello spazio.";
+        ownerHint.textContent = "Accesso richiesto";
         return;
       }
       if (spaceMode === "private") {
         deleteAllBtn.disabled = false;
-        ownerHint.textContent = "Sei il proprietario del tuo Spazio Privato.";
+        ownerHint.textContent = "";
         return;
       }
       if (!activeSharedId) {
         deleteAllBtn.disabled = true;
-        ownerHint.textContent = "Nessuna stanza condivisa attiva.";
+        ownerHint.textContent = "Nessuna stanza";
         return;
       }
       const allowed = canDeleteAll();
       deleteAllBtn.disabled = !allowed;
       ownerHint.textContent = allowed
-        ? "Sei il proprietario di questa stanza: puoi svuotarla."
-        : "Solo il creatore della stanza può eliminare tutti i titoli.";
+        ? ""
+        : "Solo il creatore può svuotare la lista";
     }
 
     function getItemsRef() {
@@ -1478,7 +1493,7 @@
       const q = query(colRef, orderBy("createdAt", "desc"));
       unsubscribeItems = onSnapshot(q, (snap) => {
         items = snap.docs.filter(d => isSafeId(d.id)).map(d => ({ ...d.data(), id: d.id }));
-        if (currentUser) syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
+        if (currentUser) syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
         renderAll();
       }, (err) => {
         console.error(err);
@@ -1590,11 +1605,11 @@
       modeSharedBtn.classList.toggle("primary", spaceMode === "shared");
 
       if (!currentUser) {
-        sharedRoomBox.innerHTML = `<div class="muted">Accedi per gestire stanze condivise.</div>`;
+        sharedRoomBox.innerHTML = `<div class="muted">Accesso richiesto</div>`;
         return;
       }
       if (spaceMode === "private") {
-        sharedRoomBox.innerHTML = `<div class="muted">Spazio attivo: <strong>Privato</strong></div>`;
+        sharedRoomBox.innerHTML = `<div class="muted">Lista <strong>privata</strong></div>`;
       } else if (activeSharedId) {
         const currentSp = sharedSpaces.find(s => s.id === activeSharedId);
         const optionsHtml = sharedSpaces.map(sp =>
@@ -1602,7 +1617,7 @@
         ).join("");
 
         sharedRoomBox.innerHTML = `
-          <label class="field-lbl" for="roomSelector">Stanza condivisa attiva (Home fissa)</label>
+          <label class="field-lbl" for="roomSelector">Stanza</label>
           <select class="input-dark" id="roomSelector">${optionsHtml}</select>
           <div id="roomAdmin"></div>
         `;
@@ -1618,7 +1633,7 @@
           });
         }
       } else {
-        sharedRoomBox.innerHTML = `<div class="muted">Nessuna stanza condivisa trovata. Crea o entra con un invito.</div>`;
+        sharedRoomBox.innerHTML = `<div class="muted">Nessuna stanza</div>`;
       }
     }
 
@@ -1720,15 +1735,15 @@
 
       if (!currentUser) {
         queueList.lastKey = availList.lastKey = null;
-        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Accedi con Google per caricare e sincronizzare la tua lista.</div>`;
-        availList.innerHTML = `<div class="panel muted" style="text-align:center;">Accedi con Google per vedere i titoli disponibili.</div>`;
+        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Accedi con Google per iniziare</div>`;
+        availList.innerHTML = `<div class="panel muted" style="text-align:center;">Accedi con Google per iniziare</div>`;
         updateStats();
         return;
       }
 
       if (spaceMode === "shared" && !activeSharedId) {
         queueList.lastKey = availList.lastKey = null;
-        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Vai su <strong>Impostazioni</strong> per creare una stanza condivisa o entrare con un invito.</div>`;
+        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Crea o unisciti a una stanza da <strong>Impostazioni</strong></div>`;
         availList.innerHTML = queueList.innerHTML;
         updateStats();
         return;
@@ -1815,10 +1830,10 @@
       document.getElementById("editRating").value = cleanRating(item.rating) || "";
       document.getElementById("editWith").value = item.withWho || "";
       const seasons = cleanSeasons(item.seasons);
-      document.getElementById("editSeasons").value = seasons.join(", ");
+      editList = seasons.length ? [...seasons] : [0];
       editHave = new Set(cleanHave(item.have, seasons));
       // si apre sulla prima stagione non completa
-      editSeason = seasons.findIndex((n, i) => [...editHave].filter(k => k.startsWith(`${i + 1}x`)).length < n) + 1 || 1;
+      editSeason = editList.findIndex((n, i) => [...editHave].filter(k => k.startsWith(`${i + 1}x`)).length < n) + 1 || 1;
       renderEpisodes();
       editModal.classList.add("open");
       editModal.querySelector(".modal-card").scrollTop = 0;
@@ -1827,18 +1842,31 @@
     };
 
     document.getElementById("editType").addEventListener("change", renderEpisodes);
-    document.getElementById("editSeasons").addEventListener("input", renderEpisodes);
+    // mentre si scrive si aggiorna solo la griglia, per non perdere il cursore
+    document.getElementById("episodeList").addEventListener("input", (e) => {
+      if (e.target.id !== "seasonCount") return;
+      editList[editSeason - 1] = Math.min(Math.max(Math.trunc(Number(e.target.value)) || 0, 0), 200);
+      document.getElementById("epArea").innerHTML = epAreaHtml();
+      const tab = document.querySelector(`[data-pick="${editSeason}"] small`);
+      tab.textContent = `${seasonKeys(editSeason).filter(k => editHave.has(k)).length}/${editList[editSeason - 1]}`;
+    });
     document.getElementById("episodeList").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
-      const { ep, season, pick } = btn.dataset;
+      const { ep, pick, act } = btn.dataset;
       if (pick) {
         editSeason = Number(pick);
       } else if (ep) {
         editHave.has(ep) ? editHave.delete(ep) : editHave.add(ep);
-      } else {
-        const count = cleanSeasons(document.getElementById("editSeasons").value)[season - 1];
-        const keys = Array.from({ length: count }, (_, i) => `${season}x${i + 1}`);
+      } else if (act === "add") {
+        editList.push(0);
+        editSeason = editList.length;
+      } else if (act === "remove") {
+        if (!confirm(`Rimuovere la stagione ${editSeason}?`)) return;
+        seasonKeys(editSeason).forEach(k => editHave.delete(k));
+        editList.pop();
+      } else if (act === "all") {
+        const keys = seasonKeys(editSeason);
         const all = keys.every(k => editHave.has(k));
         keys.forEach(k => all ? editHave.delete(k) : editHave.add(k));
       }
@@ -1869,7 +1897,7 @@
       if (!title) return;
       const avail = document.getElementById("editAvailable").checked;
 
-      const seasons = cleanSeasons(document.getElementById("editSeasons").value);
+      const seasons = cleanSeasons(editList);
       await updateDoc(doc(colRef, editingId), {
         year: cleanYear(document.getElementById("editYear").value),
         director: document.getElementById("editDirector").value.trim(),
@@ -1978,7 +2006,7 @@
     document.getElementById("refreshBtn").addEventListener("click", () => {
       if (!currentUser) return alert("Accedi prima con Google.");
       subscribeItems();
-      syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
+      syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
     });
 
     modePrivateBtn.addEventListener("click", () => {
@@ -2138,7 +2166,7 @@
 
     deleteAllBtn.addEventListener("click", async () => {
       if (!currentUser) return alert("Accedi prima con Google.");
-      if (!canDeleteAll()) return alert("Solo il creatore della stanza può eliminare tutti i titoli.");
+      if (!canDeleteAll()) return alert("Solo il creatore può svuotare la lista");
       const colRef = getItemsRef();
       if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
       if (!confirm("Vuoi eliminare TUTTI i titoli dallo spazio attivo?")) return;
@@ -2160,7 +2188,7 @@
       if (user) {
         authBtn.textContent = "Esci";
         accountEmailLbl.textContent = user.email || user.displayName || "Connesso";
-        syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
+        syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
         await loadSpaces();
         subscribeItems();
       } else {
@@ -2168,7 +2196,7 @@
         items = [];
         authBtn.textContent = "Accedi";
         accountEmailLbl.textContent = "Non connesso";
-        syncSub.textContent = "Accedi per sincronizzare";
+        syncSub.textContent = "Non connesso";
         renderSpaceControls();
         updateOwnerUI();
         renderAll();
