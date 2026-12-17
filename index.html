@@ -59,6 +59,7 @@
       --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239eb3a8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     }
 
+    /* Accenti pastello in modalità chiara */
     [data-mode="light"][data-accent="malva"] {
       --bg-top: #fdf8f6; --bg-bottom: #f6eff2; --accent: #b88fa8;
       --accent-soft: rgba(184, 143, 168, 0.2); --accent-ink: #ffffff;
@@ -90,8 +91,18 @@
       --add-btn-bg: #5b93c7; --add-btn-ink: #ffffff;
     }
 
-    [data-mode="dark"][data-accent="menta"],
+    /* Accenti pastello in modalità scura */
     [data-mode="dark"][data-accent="malva"] {
+      --bg-top: #1f1522; --bg-bottom: #110c13;
+      --surface: #211824; --surface-2: #2b202f;
+      --input-bg: rgba(22, 15, 25, 0.88);
+      --border: rgba(214, 173, 199, 0.18);
+      --text: #f5eef3; --muted: #b3a2ad;
+      --accent: #c48eb0;
+      --accent-soft: rgba(196, 142, 176, 0.2); --accent-ink: #22101c;
+      --add-btn-bg: #d5a4c3; --add-btn-ink: #22101c;
+    }
+    [data-mode="dark"][data-accent="menta"] {
       --bg-top: #10261d; --accent: #52c985;
       --accent-soft: rgba(82, 201, 133, 0.18); --accent-ink: #092114;
       --add-btn-bg: #8ee5ad; --add-btn-ink: #0b2215;
@@ -970,7 +981,7 @@
       pesca: "#fcf6f2", rosa: "#fdf5f8", azzurro: "#f4f8fc"
     };
     const darkMeta = {
-      malva: "#10261d", menta: "#10261d", lavanda: "#1a1629",
+      malva: "#1f1522", menta: "#10261d", lavanda: "#1a1629",
       pesca: "#261913", rosa: "#26141d", azzurro: "#10202e"
     };
 
@@ -1007,7 +1018,7 @@
       applyAppearance("light", localStorage.getItem("lf-accent") || "malva");
     });
     modeDarkBtn.addEventListener("click", () => {
-      applyAppearance("dark", localStorage.getItem("lf-accent") || "menta");
+      applyAppearance("dark", localStorage.getItem("lf-accent") || "malva");
     });
     document.querySelectorAll(".accent-choice[data-accent-choice]").forEach(btn => {
       btn.addEventListener("click", () => {
