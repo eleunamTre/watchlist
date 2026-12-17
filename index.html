@@ -876,6 +876,31 @@
       -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
       mask-image: linear-gradient(to bottom, transparent, #000 45%);
     }
+    /* La scheda è una pagina intera */
+    #editModal { padding: 0; align-items: stretch; backdrop-filter: none; }
+    #editModal .modal-card, [data-mode="light"] body #editModal .modal-card {
+      max-width: none; height: 100%; max-height: none; border: none; border-radius: 0;
+      background: var(--bg-top); overflow-y: auto; overscroll-behavior: contain;
+      padding: 0 max(16px, calc((100% - 640px) / 2)); display: flex; flex-direction: column;
+    }
+    #editModal .modal-card > * { flex-shrink: 0; }
+    #editModal .modal-head {
+      position: sticky; top: 0; z-index: 2; justify-content: flex-start; gap: 12px; margin: 0;
+      padding: calc(12px + env(safe-area-inset-top)) 0 10px; background: var(--bg-top);
+    }
+    #closeEditBtn { order: -1; width: 44px; padding: 0; font-size: 1.3rem; }
+    #editModal .modal-actions {
+      position: sticky; bottom: 0; margin-top: auto; background: var(--bg-top);
+      padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+    }
+    .season-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 2px; }
+    .season-tab {
+      flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border: none; border-radius: 16px; padding: 10px 16px; background: var(--tonal-2);
+      color: var(--text); font-weight: 800; cursor: pointer;
+    }
+    .season-tab small { font-weight: 600; opacity: 0.8; }
+    .season-tab.on { background: var(--strong); color: var(--accent-ink); border-radius: 26px; }
   </style>
 </head>
 <body>
@@ -1061,11 +1086,18 @@
     <div class="modal-card">
       <div class="modal-head">
         <h3 class="modal-title">Scheda</h3>
-        <button class="edit-btn" id="closeEditBtn" type="button" style="padding:6px 10px;">✕</button>
+        <button class="edit-btn" id="closeEditBtn" type="button" aria-label="Indietro">←</button>
       </div>
 
       <label class="field-lbl" for="editTitle">Titolo</label>
       <input class="input-dark" id="editTitle" type="text" />
+
+      <div id="episodesBox">
+        <label class="field-lbl" for="editSeasons">Episodi per stagione</label>
+        <input class="input-dark" id="editSeasons" type="text" inputmode="text" placeholder="Es. 8, 8, 10" />
+        <div class="muted" style="margin-top:4px;">Un numero per stagione, separati da virgola. Poi scegli la stagione e tocca gli episodi che hai.</div>
+        <div id="episodeList"></div>
+      </div>
 
       <div class="row-2">
         <div>
@@ -1132,13 +1164,6 @@
           <label class="field-lbl" for="editWith">Con chi</label>
           <input class="input-dark" id="editWith" type="text" />
         </div>
-      </div>
-
-      <div id="episodesBox">
-        <label class="field-lbl" for="editSeasons">Episodi per stagione</label>
-        <input class="input-dark" id="editSeasons" type="text" inputmode="text" placeholder="Es. 8, 8, 10" />
-        <div class="muted" style="margin-top:4px;">Un numero per stagione, separati da virgola. Poi tocca gli episodi che hai.</div>
-        <div id="episodeList"></div>
       </div>
 
       <button class="action-btn" id="googleBtn" type="button" style="width:100%; margin-top:12px;">Cerca su Google</button>
@@ -1354,24 +1379,29 @@
     }
 
     let editHave = new Set();
+    let editSeason = 1;
 
     function renderEpisodes() {
       const isSeries = document.getElementById("editType").value === "series";
       document.getElementById("episodesBox").style.display = isSeries ? "block" : "none";
       const seasons = cleanSeasons(document.getElementById("editSeasons").value);
-      document.getElementById("episodeList").innerHTML = seasons.map((count, i) => {
-        const keys = Array.from({ length: count }, (_, e) => `${i + 1}x${e + 1}`);
-        const owned = keys.filter(k => editHave.has(k)).length;
-        return `
-          <div class="season-head">
-            <strong>Stagione ${i + 1}</strong>
-            <span class="muted">${owned}/${count}</span>
-            <button class="action-btn" type="button" data-season="${i + 1}">${owned === count ? "Togli tutti" : "Tutti"}</button>
-          </div>
-          <div class="ep-grid">
-            ${keys.map((k, e) => `<button class="ep-btn${editHave.has(k) ? " on" : ""}" type="button" data-ep="${k}" aria-pressed="${editHave.has(k)}">${e + 1}</button>`).join("")}
-          </div>`;
-      }).join("");
+      const list = document.getElementById("episodeList");
+      if (!seasons.length) { list.innerHTML = ""; return; }
+      editSeason = Math.min(editSeason, seasons.length);
+      const keysOf = n => Array.from({ length: seasons[n - 1] }, (_, e) => `${n}x${e + 1}`);
+      const ownedOf = n => keysOf(n).filter(k => editHave.has(k)).length;
+      const keys = keysOf(editSeason);
+      list.innerHTML = `
+        <div class="season-tabs">
+          ${seasons.map((count, i) => `<button class="season-tab${editSeason === i + 1 ? " on" : ""}" type="button" data-pick="${i + 1}" aria-pressed="${editSeason === i + 1}">Stagione ${i + 1}<small>${ownedOf(i + 1)}/${count}</small></button>`).join("")}
+        </div>
+        <div class="season-head">
+          <strong>Stagione ${editSeason}</strong>
+          <button class="action-btn" type="button" data-season="${editSeason}">${ownedOf(editSeason) === keys.length ? "Togli tutti" : "Tutti"}</button>
+        </div>
+        <div class="ep-grid">
+          ${keys.map((k, e) => `<button class="ep-btn${editHave.has(k) ? " on" : ""}" type="button" data-ep="${k}" aria-pressed="${editHave.has(k)}">${e + 1}</button>`).join("")}
+        </div>`;
     }
 
     function titleKey(x) {
@@ -1787,8 +1817,13 @@
       const seasons = cleanSeasons(item.seasons);
       document.getElementById("editSeasons").value = seasons.join(", ");
       editHave = new Set(cleanHave(item.have, seasons));
+      // si apre sulla prima stagione non completa
+      editSeason = seasons.findIndex((n, i) => [...editHave].filter(k => k.startsWith(`${i + 1}x`)).length < n) + 1 || 1;
       renderEpisodes();
       editModal.classList.add("open");
+      editModal.querySelector(".modal-card").scrollTop = 0;
+      document.body.style.overflow = "hidden";
+      history.pushState({ sheet: true }, "");
     };
 
     document.getElementById("editType").addEventListener("change", renderEpisodes);
@@ -1796,8 +1831,10 @@
     document.getElementById("episodeList").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
-      const { ep, season } = btn.dataset;
-      if (ep) {
+      const { ep, season, pick } = btn.dataset;
+      if (pick) {
+        editSeason = Number(pick);
+      } else if (ep) {
         editHave.has(ep) ? editHave.delete(ep) : editHave.add(ep);
       } else {
         const count = cleanSeasons(document.getElementById("editSeasons").value)[season - 1];
@@ -1812,16 +1849,17 @@
       window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank", "noopener");
     });
 
-    document.getElementById("closeEditBtn").addEventListener("click", () => {
+    function hideSheet() {
       editingId = null;
       editModal.classList.remove("open");
-    });
-    editModal.addEventListener("click", (e) => {
-      if (e.target === editModal) {
-        editingId = null;
-        editModal.classList.remove("open");
-      }
-    });
+      document.body.style.overflow = "";
+    }
+    function closeSheet() {
+      hideSheet();
+      if (history.state?.sheet) history.back();
+    }
+    window.addEventListener("popstate", hideSheet);
+    document.getElementById("closeEditBtn").addEventListener("click", closeSheet);
 
     document.getElementById("saveEditBtn").addEventListener("click", async () => {
       if (!editingId) return;
@@ -1850,8 +1888,7 @@
         updatedAt: serverTimestamp()
       });
 
-      editingId = null;
-      editModal.classList.remove("open");
+      closeSheet();
     });
 
     document.getElementById("deleteSingleBtn").addEventListener("click", async () => {
@@ -1860,8 +1897,7 @@
       if (!colRef) return;
       if (!confirm("Vuoi eliminare definitivamente questo titolo?")) return;
       await deleteDoc(doc(colRef, editingId));
-      editingId = null;
-      editModal.classList.remove("open");
+      closeSheet();
     });
 
     document.getElementById("addBtn").addEventListener("click", async () => {
