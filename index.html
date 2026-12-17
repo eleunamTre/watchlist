@@ -852,6 +852,30 @@
       border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
     }
+    /* Episodi */
+    .season-head { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; }
+    .season-head .action-btn { margin-left: auto; min-height: 34px; padding: 6px 12px; }
+    .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+    .ep-btn {
+      height: 44px; border: none; border-radius: 14px; background: var(--tonal-2); color: var(--text);
+      font-weight: 800; cursor: pointer; transition: border-radius 0.3s var(--spring), background-color 0.2s ease;
+    }
+    .ep-btn.on { background: var(--strong); color: var(--accent-ink); border-radius: 50%; }
+    /* La lista sfuma e si sfoca passando dietro la barra */
+    .floating-nav-wrap::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -28px;
+      bottom: calc(-12px - env(safe-area-inset-bottom));
+      z-index: -1;
+      background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-bottom) 85%, transparent) 55%, var(--bg-bottom));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+      mask-image: linear-gradient(to bottom, transparent, #000 45%);
+    }
   </style>
 </head>
 <body>
@@ -1033,7 +1057,7 @@
   <div class="modal-bg" id="editModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 class="modal-title">Modifica titolo</h3>
+        <h3 class="modal-title">Scheda</h3>
         <button class="edit-btn" id="closeEditBtn" type="button" style="padding:6px 10px;">✕</button>
       </div>
 
@@ -1077,6 +1101,33 @@
 
       <label class="field-lbl" for="editNotes">Informazioni aggiuntive / Note</label>
       <input class="input-dark" id="editNotes" type="text" placeholder="Es. Stagioni, doppiaggio, regista, anno..." />
+
+      <div class="row-2">
+        <div>
+          <label class="field-lbl" for="editRating">Voto</label>
+          <select class="input-dark" id="editRating">
+            <option value="">Nessuno</option>
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★</option>
+            <option value="3">★★★</option>
+            <option value="2">★★</option>
+            <option value="1">★</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="editWith">Con chi</label>
+          <input class="input-dark" id="editWith" type="text" />
+        </div>
+      </div>
+
+      <div id="episodesBox">
+        <label class="field-lbl" for="editSeasons">Episodi per stagione</label>
+        <input class="input-dark" id="editSeasons" type="text" inputmode="text" placeholder="Es. 8, 8, 10" />
+        <div class="muted" style="margin-top:4px;">Un numero per stagione, separati da virgola. Poi tocca gli episodi che hai.</div>
+        <div id="episodeList"></div>
+      </div>
+
+      <button class="action-btn" id="googleBtn" type="button" style="width:100%; margin-top:12px;">Cerca su Google</button>
 
       <div class="setting-line" style="margin-top:8px;">
         <span>Segna come disponibile / già visto</span>
@@ -1262,6 +1313,46 @@
     // Gli ID finiscono dentro gli onclick: si accettano solo caratteri innocui
     function isSafeId(id) {
       return /^[A-Za-z0-9_-]+$/.test(id);
+    }
+
+    // Numero di episodi per stagione (i dati arrivano anche da altri membri: si ripuliscono)
+    function cleanSeasons(value) {
+      const list = Array.isArray(value) ? value : String(value || "").split(/[^0-9]+/);
+      return list.map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 40).map(n => Math.min(n, 200));
+    }
+
+    // Episodi posseduti, come "stagione x episodio", solo se esistono davvero
+    function cleanHave(value, seasons) {
+      return (Array.isArray(value) ? value : []).filter(key => {
+        const m = /^(\d+)x(\d+)$/.exec(key);
+        return m && m[2] >= 1 && +m[2] <= seasons[m[1] - 1];
+      });
+    }
+
+    function cleanRating(value) {
+      const n = Number(value);
+      return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
+    }
+
+    let editHave = new Set();
+
+    function renderEpisodes() {
+      const isSeries = document.getElementById("editType").value === "series";
+      document.getElementById("episodesBox").style.display = isSeries ? "block" : "none";
+      const seasons = cleanSeasons(document.getElementById("editSeasons").value);
+      document.getElementById("episodeList").innerHTML = seasons.map((count, i) => {
+        const keys = Array.from({ length: count }, (_, e) => `${i + 1}x${e + 1}`);
+        const owned = keys.filter(k => editHave.has(k)).length;
+        return `
+          <div class="season-head">
+            <strong>Stagione ${i + 1}</strong>
+            <span class="muted">${owned}/${count}</span>
+            <button class="action-btn" type="button" data-season="${i + 1}">${owned === count ? "Togli tutti" : "Tutti"}</button>
+          </div>
+          <div class="ep-grid">
+            ${keys.map((k, e) => `<button class="ep-btn${editHave.has(k) ? " on" : ""}" type="button" data-ep="${k}" aria-pressed="${editHave.has(k)}">${e + 1}</button>`).join("")}
+          </div>`;
+      }).join("");
     }
 
     function normTitle(str) {
@@ -1529,6 +1620,11 @@
 
       const prioBadge = prio ? `<span class="pill pill-${prio.toLowerCase()}">${esc(prio)}</span>` : "";
       const typeBadge = `<span class="pill pill-qual">${item.mediaType === "series" ? "SERIE" : "FILM"}</span>`;
+      const seasons = item.mediaType === "series" ? cleanSeasons(item.seasons) : [];
+      const total = seasons.reduce((a, b) => a + b, 0);
+      const epBadge = total ? `<span class="pill pill-qual">${cleanHave(item.have, seasons).length}/${total} ep.</span>` : "";
+      const rating = cleanRating(item.rating);
+      const ratingBadge = rating ? `<span class="pill pill-qual">${"★".repeat(rating)}</span>` : "";
       const qualBadge = qual ? `<span class="pill pill-qual">${esc(qual)}</span>` : "";
       const doneBadge = done ? `<span class="pill pill-done">DISPONIBILE</span>` : "";
       const extraText = [where ? `Dove: ${where}` : "", notes].filter(Boolean).join(" • ");
@@ -1539,13 +1635,15 @@
           <button class="check-box" type="button" aria-label="Segna disponibile" onclick="toggleDone('${item.id}', ${!done})">
             ${done ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
           </button>
-          <div class="movie-body">
+          <div class="movie-body" role="button" tabindex="0" style="cursor:pointer;" onclick="openEdit('${item.id}')">
             <div class="movie-title">${esc(item.title)}</div>
             <div class="badges">
               ${typeBadge}
               ${doneBadge}
               ${prioBadge}
               ${qualBadge}
+              ${epBadge}
+              ${ratingBadge}
               ${extraBadge}
             </div>
           </div>
@@ -1659,8 +1757,35 @@
       document.getElementById("editWhere").value = item.where || "";
       document.getElementById("editNotes").value = item.notes || "";
       document.getElementById("editAvailable").checked = isItemAvailable(item);
+      document.getElementById("editRating").value = cleanRating(item.rating) || "";
+      document.getElementById("editWith").value = item.withWho || "";
+      const seasons = cleanSeasons(item.seasons);
+      document.getElementById("editSeasons").value = seasons.join(", ");
+      editHave = new Set(cleanHave(item.have, seasons));
+      renderEpisodes();
       editModal.classList.add("open");
     };
+
+    document.getElementById("editType").addEventListener("change", renderEpisodes);
+    document.getElementById("editSeasons").addEventListener("input", renderEpisodes);
+    document.getElementById("episodeList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const { ep, season } = btn.dataset;
+      if (ep) {
+        editHave.has(ep) ? editHave.delete(ep) : editHave.add(ep);
+      } else {
+        const count = cleanSeasons(document.getElementById("editSeasons").value)[season - 1];
+        const keys = Array.from({ length: count }, (_, i) => `${season}x${i + 1}`);
+        const all = keys.every(k => editHave.has(k));
+        keys.forEach(k => all ? editHave.delete(k) : editHave.add(k));
+      }
+      renderEpisodes();
+    });
+    document.getElementById("googleBtn").addEventListener("click", () => {
+      const q = document.getElementById("editTitle").value + (document.getElementById("editType").value === "series" ? " serie tv" : " film");
+      window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank", "noopener");
+    });
 
     document.getElementById("closeEditBtn").addEventListener("click", () => {
       editingId = null;
@@ -1681,7 +1806,12 @@
       if (!title) return;
       const avail = document.getElementById("editAvailable").checked;
 
+      const seasons = cleanSeasons(document.getElementById("editSeasons").value);
       await updateDoc(doc(colRef, editingId), {
+        rating: cleanRating(document.getElementById("editRating").value),
+        withWho: document.getElementById("editWith").value.trim(),
+        seasons,
+        have: cleanHave([...editHave], seasons),
         title,
         priority: document.getElementById("editPriority").value,
         quality: document.getElementById("editQuality").value,
@@ -1883,6 +2013,12 @@
             notes: String(row.notes || "").trim(),
             updatedAt: serverTimestamp()
           };
+          if (row.rating) payload.rating = cleanRating(row.rating);
+          if (row.withWho) payload.withWho = String(row.withWho).trim();
+          if (row.seasons) {
+            payload.seasons = cleanSeasons(row.seasons);
+            payload.have = cleanHave(row.have, payload.seasons);
+          }
           const found = overwrite ? mapByTitle.get(normTitle(title)) : null;
           if (found) {
             await updateDoc(found, payload);
@@ -1913,7 +2049,11 @@
           priority: x.priority || "",
           quality: x.quality || "",
           where: x.where || "",
-          notes: x.notes || ""
+          notes: x.notes || "",
+          rating: x.rating || 0,
+          withWho: x.withWho || "",
+          seasons: x.seasons || [],
+          have: x.have || []
         };
       });
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
