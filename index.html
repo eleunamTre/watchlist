@@ -20,6 +20,8 @@
       --gen-text: #2c4f7c;
       --pend-bg: #f6e7d8;
       --pend-text: #7a4f25;
+      --danger-bg: #fbe4e8;
+      --danger-text: #8a2436;
       --border: #ede3e8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -34,10 +36,10 @@
       border: 1px solid var(--border); background: var(--card); color: var(--text);
       padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
     }
-    .btn-sm {
-      padding: 4px 10px; border-radius: 8px; font-size: 0.8rem;
-    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #e9c2c9; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
@@ -99,6 +101,8 @@
         <button class="btn" id="createSharedBtn">+ Nuova stanza</button>
         <button class="btn" id="joinSharedBtn">Entra con ID</button>
         <button class="btn" id="importJsonBtn" type="button">Importa JSON</button>
+        <button class="btn" id="exportJsonBtn" type="button">Esporta JSON</button>
+        <button class="btn btn-danger" id="deleteAllBtn" type="button">Elimina tutto</button>
         <input id="importJsonInput" type="file" accept=".json,application/json" style="display: none;" />
       </div>
       <div class="info-box" id="spaceInfoBox">
@@ -142,7 +146,7 @@
       getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDoc,
+      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDoc,
       getDocs, query, where, orderBy, onSnapshot, arrayUnion, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -175,6 +179,8 @@
     const spaceInfoBox = document.getElementById("spaceInfoBox");
     const sharedSpaceSelect = document.getElementById("sharedSpaceSelect");
     const importJsonBtn = document.getElementById("importJsonBtn");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const deleteAllBtn = document.getElementById("deleteAllBtn");
     const importJsonInput = document.getElementById("importJsonInput");
 
     const statusLabels = {
@@ -187,6 +193,10 @@
       return String(str || "").replace(/[&<>"']/g, s => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[s]));
+    }
+
+    function normalizeTitle(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
     function getItemsCollectionRef() {
@@ -300,6 +310,12 @@
         const whereBadge = item.where
           ? `<span class="badge" style="background:#f3eef1;">Dove: ${escapeHtml(item.where)}</span>`
           : "";
+        const qualityBadge = item.quality
+          ? `<span class="badge" style="background:#eef2f7;">Qualità: ${escapeHtml(item.quality)}</span>`
+          : "";
+        const priorityBadge = item.priority
+          ? `<span class="badge" style="background:#f7f2e7;">Priorità: ${escapeHtml(item.priority)}</span>`
+          : "";
         return `
           <div class="card item">
             <div>
@@ -308,6 +324,8 @@
                 <span class="badge b-type">${typeLabel}</span>
                 <span class="badge ${st.cls}">${st.text}</span>
                 ${whereBadge}
+                ${qualityBadge}
+                ${priorityBadge}
               </div>
             </div>
             <button class="btn" onclick="deleteWatchItem('${item.id}')">Elimina</button>
@@ -340,6 +358,8 @@
         mediaType: document.getElementById("typeInput").value,
         status: document.getElementById("statusInput").value,
         where: document.getElementById("whereInput").value.trim(),
+        quality: "",
+        priority: "",
         createdBy: currentUser.uid,
         createdAt: serverTimestamp()
       });
@@ -380,10 +400,29 @@
           return;
         }
 
-        importJsonBtn.disabled = true;
-        importJsonBtn.textContent = `Importazione (0/${parsed.length})...`;
+        const overwriteExisting = confirm(
+          "Vuoi sovrascrivere/aggiornare i titoli già presenti con lo stesso nome?\n\n- OK: aggiorna i titoli esistenti e aggiunge i nuovi\n- Annulla: aggiunge solo tutti i titoli senza sovrascrivere"
+        );
 
-        let count = 0;
+        importJsonBtn.disabled = true;
+        exportJsonBtn.disabled = true;
+        deleteAllBtn.disabled = true;
+
+        const existingSnap = overwriteExisting ? await getDocs(colRef) : null;
+        const existingByKey = new Map();
+        if (existingSnap) {
+          existingSnap.docs.forEach(d => {
+            const key = normalizeTitle(d.data()?.title);
+            if (key && !existingByKey.has(key)) {
+              existingByKey.set(key, d.ref);
+            }
+          });
+        }
+
+        let created = 0;
+        let updated = 0;
+        let processed = 0;
+
         for (const row of parsed) {
           const title = String(row.title || "").trim();
           if (!title) continue;
@@ -393,31 +432,145 @@
             ? row.status
             : (row.available ? "collection" : "pending");
 
-          const whereParts = [];
-          if (row.where) whereParts.push(String(row.where).trim());
-          if (row.quality) whereParts.push(String(row.quality).trim());
-          if (row.priority) whereParts.push(`Priorità ${String(row.priority).trim()}`);
+          const where = String(row.where || "").trim();
+          const quality = String(row.quality || "").trim();
+          const priority = String(row.priority || "").trim();
 
-          await addDoc(colRef, {
+          const payload = {
             title,
             mediaType,
             status,
-            where: whereParts.join(" · "),
-            createdBy: currentUser.uid,
-            createdAt: serverTimestamp()
-          });
+            where,
+            quality,
+            priority,
+            updatedAt: serverTimestamp()
+          };
 
-          count++;
-          importJsonBtn.textContent = `Importazione (${count}/${parsed.length})...`;
+          const existingRef = overwriteExisting ? existingByKey.get(normalizeTitle(title)) : null;
+          if (existingRef) {
+            await updateDoc(existingRef, payload);
+            updated++;
+          } else {
+            await addDoc(colRef, {
+              ...payload,
+              createdBy: currentUser.uid,
+              createdAt: serverTimestamp()
+            });
+            created++;
+          }
+
+          processed++;
+          importJsonBtn.textContent = `Importazione (${processed}/${parsed.length})...`;
         }
 
-        alert(`Importazione completata! Aggiunti ${count} titoli.`);
+        alert(`Operazione completata!\nNuovi titoli aggiunti: ${created}\nTitoli aggiornati: ${updated}`);
       } catch (err) {
         console.error("Errore importazione JSON:", err);
-        alert("Errore durante la lettura del file JSON. Controlla il formato o la Console (F12).");
+        alert("Errore durante la lettura o importazione del file JSON. Controlla il formato o la Console (F12).");
       } finally {
         importJsonBtn.disabled = false;
+        exportJsonBtn.disabled = false;
+        deleteAllBtn.disabled = false;
         importJsonBtn.textContent = "Importa JSON";
+      }
+    });
+
+    exportJsonBtn.addEventListener("click", async () => {
+      if (!currentUser) {
+        alert("Accedi prima con Google.");
+        return;
+      }
+      const colRef = getItemsCollectionRef();
+      if (!colRef) {
+        alert("Seleziona o crea prima una stanza condivisa.");
+        return;
+      }
+
+      try {
+        exportJsonBtn.disabled = true;
+        const snap = await getDocs(colRef);
+        const exportData = snap.docs.map(d => {
+          const data = d.data() || {};
+          return {
+            title: data.title || "",
+            mediaType: data.mediaType || "movie",
+            status: data.status || "pending",
+            where: data.where || "",
+            quality: data.quality || "",
+            priority: data.priority || "",
+            available: data.status === "collection"
+          };
+        });
+
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const spaceLabel = spaceMode === "private" ? "privato" : (activeSharedId || "condiviso");
+        const dateStr = new Date().toISOString().slice(0, 10);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `watchlist-${spaceLabel}-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error("Errore esportazione JSON:", err);
+        alert("Errore durante l'esportazione JSON. Controlla la Console (F12).");
+      } finally {
+        exportJsonBtn.disabled = false;
+      }
+    });
+
+    deleteAllBtn.addEventListener("click", async () => {
+      if (!currentUser) {
+        alert("Accedi prima con Google.");
+        return;
+      }
+      const colRef = getItemsCollectionRef();
+      if (!colRef) {
+        alert("Seleziona o crea prima una stanza condivisa.");
+        return;
+      }
+
+      const spaceName = spaceMode === "private"
+        ? "Spazio Privato"
+        : (sharedSpaces.find(s => s.id === activeSharedId)?.name || activeSharedId);
+
+      const firstConfirm = confirm(
+        `Vuoi davvero eliminare TUTTI i titoli presenti nello spazio "${spaceName}"?\nQuesta azione non può essere annullata.`
+      );
+      if (!firstConfirm) return;
+
+      const typedConfirm = prompt(`Per confermare l'eliminazione di tutti i titoli di "${spaceName}", scrivi ELIMINA:`);
+      if (typedConfirm !== "ELIMINA") {
+        alert("Eliminazione annullata.");
+        return;
+      }
+
+      try {
+        importJsonBtn.disabled = true;
+        exportJsonBtn.disabled = true;
+        deleteAllBtn.disabled = true;
+        deleteAllBtn.textContent = "Eliminazione...";
+
+        const snap = await getDocs(colRef);
+        let deleted = 0;
+        for (const docSnap of snap.docs) {
+          await deleteDoc(docSnap.ref);
+          deleted++;
+          deleteAllBtn.textContent = `Eliminazione (${deleted}/${snap.size})...`;
+        }
+
+        alert(`Eliminati ${deleted} titoli da "${spaceName}".`);
+      } catch (err) {
+        console.error("Errore eliminazione totale:", err);
+        alert("Errore durante l'eliminazione. Controlla i permessi o la Console (F12).");
+      } finally {
+        importJsonBtn.disabled = false;
+        exportJsonBtn.disabled = false;
+        deleteAllBtn.disabled = false;
+        deleteAllBtn.textContent = "Elimina tutto";
       }
     });
 
