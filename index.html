@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Watchlist</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#e8d5e0" />
+  <meta name="theme-color" id="themeColorMeta" content="#fdf8f6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <style>
@@ -69,27 +69,13 @@
     }
 
     @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.99);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
     @keyframes sheetIn {
-      from {
-        opacity: 0;
-        transform: translateY(28px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(28px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
     @keyframes backdropIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -124,7 +110,6 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-
     .ico-lg { width: 22px; height: 22px; }
     .ico-fab { width: 26px; height: 26px; stroke-width: 2.3; }
 
@@ -144,34 +129,10 @@
       gap: 10px;
     }
 
-    .app-bar-left {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .app-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin: 0;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-
-    .app-subtitle {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .app-bar-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .app-bar-left { display: flex; flex-direction: column; min-width: 0; }
+    .app-title { font-size: 1.25rem; font-weight: 800; margin: 0; line-height: 1.1; letter-spacing: -0.02em; }
+    .app-subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-bar-actions { display: flex; gap: 8px; align-items: center; }
 
     .icon-btn {
       width: 40px;
@@ -187,23 +148,20 @@
       box-shadow: 0 2px 6px rgba(61, 53, 64, 0.04);
       transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
     }
-
-    .icon-btn:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-
+    .icon-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
     .icon-btn:active { transform: scale(0.92); }
+    #openSettingsBtn:hover .ico { transform: rotate(35deg); transition: transform 0.35s var(--ease-spring); }
 
-    #openSettingsBtn:hover .ico {
-      transform: rotate(35deg);
-      transition: transform 0.35s var(--ease-spring);
-    }
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 14px; }
 
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 12px 14px;
+    /* Barra superiore Home fissa: Spazio + Ordinamento */
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .active-space-pill {
@@ -216,25 +174,42 @@
       font-weight: 700;
       padding: 7px 13px;
       border-radius: 999px;
-      margin-bottom: 12px;
       cursor: pointer;
       border: 1px solid var(--border);
       transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease;
     }
-
-    .active-space-pill:hover {
-      border-color: var(--accent);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-    }
-
+    .active-space-pill:hover { border-color: var(--accent); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08); }
     .active-space-pill:active { transform: scale(0.96); }
 
-    /* Card Lista Titoli */
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    #sortSelect {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--card);
     }
+
+    /* Card riepilogo Home fissa */
+    .home-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(61, 53, 64, 0.04);
+    }
+    .stat-num { font-size: 1.2rem; font-weight: 800; color: var(--accent-dark); line-height: 1.1; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* Card Lista Titoli */
+    .list { display: flex; flex-direction: column; gap: 10px; }
 
     .card {
       background: var(--card);
@@ -253,19 +228,16 @@
       border-color: var(--accent);
       opacity: 1;
     }
-
     .card.prio-media {
       border-left: 4px solid rgba(184, 143, 168, 0.45);
       opacity: 0.86;
     }
-
     .card.prio-bassa {
       background: linear-gradient(135deg, #ffffff 0%, #f6f3f5 100%);
       border-left: 4px solid var(--border);
       opacity: 0.58;
       filter: saturate(0.55);
     }
-
     .card.item:hover {
       transform: translateY(-2px);
       box-shadow: 0 8px 22px rgba(61, 53, 64, 0.1);
@@ -274,37 +246,12 @@
       filter: none;
     }
 
-    .item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
+    .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .item-main { min-width: 0; flex: 1; }
+    .item-title { font-weight: 700; font-size: 1rem; line-height: 1.25; margin-bottom: 6px; word-break: break-word; }
+    .meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.75rem; }
 
-    .item-title {
-      font-weight: 700;
-      font-size: 1rem;
-      line-height: 1.25;
-      margin-bottom: 6px;
-      word-break: break-word;
-    }
-
-    .meta {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 0.75rem;
-    }
-
-    .badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-    }
-
+    .badge { padding: 3px 9px; border-radius: 999px; font-weight: 600; letter-spacing: 0.01em; }
     .b-type { background: var(--accent-soft); color: var(--accent-dark); }
     .b-collection { background: var(--ok-bg); color: var(--ok-text); }
     .b-general { background: var(--gen-bg); color: var(--gen-text); }
@@ -326,23 +273,11 @@
       cursor: pointer;
       transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
     }
-
-    .del-btn:hover {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      transform: scale(1.06);
-    }
-
+    .del-btn:hover { background: var(--danger-bg); color: var(--danger-text); transform: scale(1.06); }
     .del-btn:active { transform: scale(0.92); }
 
     /* Selettore tema pallini */
-    .theme-swatches {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
+    .theme-swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
     .swatch {
       width: 34px;
       height: 34px;
@@ -352,12 +287,8 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
       transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
     }
-
     .swatch:hover { transform: scale(1.1); }
-    .swatch.active {
-      border-color: var(--text);
-      transform: scale(1.12);
-    }
+    .swatch.active { border-color: var(--text); transform: scale(1.12); }
 
     /* Pulsanti standard */
     .btn {
@@ -375,12 +306,7 @@
       gap: 6px;
       transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
     }
-
-    .btn:hover:not(:disabled) {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-
+    .btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
@@ -413,12 +339,7 @@
       cursor: pointer;
       transition: transform 0.26s var(--ease-spring), background-color 0.2s ease;
     }
-
-    .fab:hover {
-      transform: translateY(-3px) scale(1.04);
-      background: var(--accent-dark);
-    }
-
+    .fab:hover { transform: translateY(-3px) scale(1.04); background: var(--accent-dark); }
     .fab:active { transform: scale(0.92); }
 
     /* Bottom Navigation Bar */
@@ -436,7 +357,6 @@
       justify-content: space-around;
       padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
-
     .nav-item {
       border: none;
       background: transparent;
@@ -453,19 +373,9 @@
       min-width: 60px;
       transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, color 0.2s ease;
     }
-
-    .nav-item:hover {
-      color: var(--text);
-      background: var(--accent-soft);
-    }
-
+    .nav-item:hover { color: var(--text); background: var(--accent-soft); }
     .nav-item:active { transform: scale(0.93); }
-
-    .nav-item.active {
-      color: var(--accent-dark);
-      background: var(--accent-soft);
-      transform: translateY(-1px);
-    }
+    .nav-item.active { color: var(--accent-dark); background: var(--accent-soft); transform: translateY(-1px); }
 
     /* Modale / Bottom Sheet */
     .modal-backdrop {
@@ -480,12 +390,8 @@
       padding: 12px;
       animation: backdropIn 0.2s ease;
     }
-
     .modal-backdrop.open { display: flex; }
-
-    @media (min-width: 600px) {
-      .modal-backdrop { align-items: center; }
-    }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
 
     .sheet {
       background: var(--card);
@@ -499,25 +405,10 @@
       box-shadow: 0 20px 44px rgba(61, 53, 64, 0.2);
       animation: sheetIn 0.3s var(--ease-spring) both;
     }
-
-    .sheet-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
+    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .sheet-title { font-size: 1.1rem; font-weight: 800; margin: 0; }
-
     .field { margin-bottom: 10px; }
-
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 
     input, select {
       width: 100%;
@@ -529,12 +420,7 @@
       font-size: 0.95rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .section-divider { height: 1px; background: var(--border); margin: 14px 0; }
@@ -552,22 +438,12 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-
-    .row-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
+    .row-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .muted { color: var(--muted); font-size: 0.88rem; }
     code { background: rgba(255, 255, 255, 0.7); padding: 2px 6px; border-radius: 6px; }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-      }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -591,18 +467,42 @@
   </header>
 
   <main class="container">
-    <button class="active-space-pill" id="activeSpacePill" type="button" style="display:none;">
-      <svg class="ico" style="width:15px; height:15px;" viewBox="0 0 24 24">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-        <circle cx="9" cy="7" r="4"></circle>
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-      </svg>
-      <span id="activeSpacePillText">Spazio Privato</span>
-      <svg class="ico" style="width:14px; height:14px;" viewBox="0 0 24 24">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
-    </button>
+    <div class="top-controls" id="topControls" style="display:none;">
+      <button class="active-space-pill" id="activeSpacePill" type="button">
+        <svg class="ico" style="width:15px; height:15px;" viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span id="activeSpacePillText">Home</span>
+        <svg class="ico" style="width:14px; height:14px;" viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <select id="sortSelect" aria-label="Ordina per">
+        <option value="priority">Ordina: Priorità</option>
+        <option value="recent">Ordina: Più recenti</option>
+        <option value="title">Ordina: Titolo (A-Z)</option>
+        <option value="status">Ordina: Stato</option>
+      </select>
+    </div>
+
+    <div class="home-summary" id="homeSummary" style="display:none;">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Totali</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statAlta">0</div>
+        <div class="stat-label">Priorità alta</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statCollection">0</div>
+        <div class="stat-label">In collezione</div>
+      </div>
+    </div>
 
     <div class="list" id="list"></div>
   </main>
@@ -619,14 +519,10 @@
   <nav class="bottom-nav" aria-label="Filtri">
     <button class="nav-item active" data-filter="all" type="button">
       <svg class="ico" viewBox="0 0 24 24">
-        <line x1="8" y1="6" x2="21" y2="6"></line>
-        <line x1="8" y1="12" x2="21" y2="12"></line>
-        <line x1="8" y1="18" x2="21" y2="18"></line>
-        <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
-        <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
-        <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
+        <path d="M3 10.5L12 3l9 7.5"></path>
+        <path d="M5 9.5V20h14V9.5"></path>
       </svg>
-      <span>Tutti</span>
+      <span>Home</span>
     </button>
     <button class="nav-item" data-filter="movie" type="button">
       <svg class="ico" viewBox="0 0 24 24">
@@ -747,7 +643,7 @@
       <div class="section-divider"></div>
 
       <div class="field">
-        <label>Modalità spazio</label>
+        <label>Modalità spazio (Home salvata)</label>
         <div class="row-actions">
           <button class="btn" id="modePrivateBtn" type="button">Spazio Privato</button>
           <button class="btn" id="modeSharedBtn" type="button">Spazio Condiviso</button>
@@ -760,7 +656,7 @@
       </div>
 
       <div class="info-box" id="spaceInfoBox">
-        <span>Stai usando il tuo <strong>Spazio Privato</strong>.</span>
+        <span>Caricamento spazio...</span>
       </div>
 
       <div class="row-actions">
@@ -830,19 +726,36 @@
     const provider = new GoogleAuthProvider();
 
     let currentUser = null;
-    let spaceMode = "private";
+    let spaceMode = localStorage.getItem("watchlist-space-mode") || "shared";
     let sharedSpaces = [];
-    let activeSharedId = null;
+    let activeSharedId = localStorage.getItem("watchlist-active-shared-id") || null;
     let currentFilter = "all";
+    let currentSort = localStorage.getItem("watchlist-sort") || "priority";
     let items = [];
     let unsubscribeItems = null;
 
-    // Gestione tema salvato
+    function saveSpacePrefs() {
+      localStorage.setItem("watchlist-space-mode", spaceMode);
+      if (activeSharedId) {
+        localStorage.setItem("watchlist-active-shared-id", activeSharedId);
+      }
+    }
+
+    const themeMetaColors = {
+      malva: "#fdf8f6",
+      salvia: "#f5f9f6",
+      oceano: "#f4f7fb",
+      terracotta: "#fcf6f3",
+      lavanda: "#f7f5fb"
+    };
+
     function applyTheme(name) {
       const valid = ["malva", "salvia", "oceano", "terracotta", "lavanda"];
       const theme = valid.includes(name) ? name : "malva";
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem("watchlist-theme", theme);
+      const metaEl = document.getElementById("themeColorMeta");
+      if (metaEl) metaEl.setAttribute("content", themeMetaColors[theme] || "#fdf8f6");
       document.querySelectorAll(".swatch[data-theme-choice]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.themeChoice === theme);
       });
@@ -858,6 +771,11 @@
     const userSubtitle = document.getElementById("userSubtitle");
     const openSettingsBtn = document.getElementById("openSettingsBtn");
     const openAddBtn = document.getElementById("openAddBtn");
+    const topControls = document.getElementById("topControls");
+    const homeSummary = document.getElementById("homeSummary");
+    const statTotal = document.getElementById("statTotal");
+    const statAlta = document.getElementById("statAlta");
+    const statCollection = document.getElementById("statCollection");
     const activeSpacePill = document.getElementById("activeSpacePill");
     const activeSpacePillText = document.getElementById("activeSpacePillText");
     const spaceInfoBox = document.getElementById("spaceInfoBox");
@@ -865,12 +783,20 @@
     const sharedSelectWrap = document.getElementById("sharedSelectWrap");
     const modePrivateBtn = document.getElementById("modePrivateBtn");
     const modeSharedBtn = document.getElementById("modeSharedBtn");
+    const sortSelect = document.getElementById("sortSelect");
     const importJsonBtn = document.getElementById("importJsonBtn");
     const exportJsonBtn = document.getElementById("exportJsonBtn");
     const deleteAllBtn = document.getElementById("deleteAllBtn");
     const importJsonInput = document.getElementById("importJsonInput");
     const addModal = document.getElementById("addModal");
     const settingsModal = document.getElementById("settingsModal");
+
+    sortSelect.value = currentSort;
+    sortSelect.addEventListener("change", (e) => {
+      currentSort = e.target.value;
+      localStorage.setItem("watchlist-sort", currentSort);
+      render();
+    });
 
     const statusLabels = {
       collection: { text: "In collezione", cls: "b-collection" },
@@ -928,6 +854,7 @@
       if (!sharedSpaces.length) {
         activeSharedId = null;
         sharedSelectWrap.style.display = "none";
+        if (spaceMode === "shared") spaceMode = "private";
       } else {
         sharedSelectWrap.style.display = spaceMode === "shared" ? "block" : "none";
         sharedSpaces.forEach(sp => {
@@ -940,9 +867,12 @@
           activeSharedId = sharedSpaces[0].id;
         }
         sharedSpaceSelect.value = activeSharedId;
+        if (!localStorage.getItem("watchlist-space-mode")) {
+          spaceMode = "shared";
+        }
       }
+      saveSpacePrefs();
       updateSpaceUI();
-      if (spaceMode === "shared") subscribeToItems();
     }
 
     window.copyRoomId = async function(id) {
@@ -971,7 +901,7 @@
         const name = currentSp?.name || activeSharedId;
         activeSpacePillText.textContent = name;
         spaceInfoBox.innerHTML = `
-          <span>Stanza: <strong>${escapeHtml(name)}</strong><br/>ID: <code>${escapeHtml(activeSharedId)}</code></span>
+          <span>Home fissa: <strong>${escapeHtml(name)}</strong><br/>ID: <code>${escapeHtml(activeSharedId)}</code></span>
           <button class="btn" type="button" style="padding:6px 10px; font-size:0.78rem;" onclick="copyRoomId('${escapeHtml(activeSharedId)}')">Copia ID</button>
         `;
       } else {
@@ -982,18 +912,47 @@
 
     function render() {
       if (!currentUser) {
+        homeSummary.style.display = "none";
         listEl.innerHTML = '<div class="card muted" style="text-align:center; padding:28px 16px;">Accedi con Google in alto a destra per vedere la tua watchlist.</div>';
         return;
       }
       if (spaceMode === "shared" && !activeSharedId) {
+        homeSummary.style.display = "none";
         listEl.innerHTML = '<div class="card muted" style="text-align:center; padding:28px 16px;">Apri le impostazioni in alto a destra per creare o entrare in una stanza condivisa.</div>';
         return;
       }
+
+      homeSummary.style.display = "grid";
+      statTotal.textContent = items.length;
+      statAlta.textContent = items.filter(i => String(i.priority || "").trim().toUpperCase() === "ALTA").length;
+      statCollection.textContent = items.filter(i => i.status === "collection").length;
 
       const filtered = items.filter(item => {
         if (currentFilter === "all") return true;
         if (currentFilter === "movie" || currentFilter === "series") return item.mediaType === currentFilter;
         return item.status === currentFilter;
+      });
+
+      const prioRank = { ALTA: 0, MEDIA: 1, BASSA: 2 };
+      const statusRank = { collection: 0, general: 1, pending: 2 };
+
+      filtered.sort((a, b) => {
+        if (currentSort === "title") {
+          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
+        }
+        if (currentSort === "status") {
+          const sA = statusRank[a.status] ?? 9;
+          const sB = statusRank[b.status] ?? 9;
+          if (sA !== sB) return sA - sB;
+          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
+        }
+        if (currentSort === "priority") {
+          const pA = prioRank[String(a.priority || "").trim().toUpperCase()] ?? 3;
+          const pB = prioRank[String(b.priority || "").trim().toUpperCase()] ?? 3;
+          if (pA !== pB) return pA - pB;
+          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
+        }
+        return 0;
       });
 
       if (!filtered.length) {
@@ -1244,18 +1203,21 @@
 
     modePrivateBtn.addEventListener("click", () => {
       spaceMode = "private";
+      saveSpacePrefs();
       updateSpaceUI();
       subscribeToItems();
     });
 
     modeSharedBtn.addEventListener("click", async () => {
       spaceMode = "shared";
+      saveSpacePrefs();
       await loadSharedSpaces();
       subscribeToItems();
     });
 
     sharedSpaceSelect.addEventListener("change", (e) => {
       activeSharedId = e.target.value;
+      saveSpacePrefs();
       updateSpaceUI();
       subscribeToItems();
     });
@@ -1271,6 +1233,7 @@
       });
       activeSharedId = newRef.id;
       spaceMode = "shared";
+      saveSpacePrefs();
       await loadSharedSpaces();
       subscribeToItems();
       alert(`Stanza creata!\nID invito: ${newRef.id}`);
@@ -1287,6 +1250,7 @@
       await setDoc(spRef, { members: arrayUnion(currentUser.uid) }, { merge: true });
       activeSharedId = cleanId;
       spaceMode = "shared";
+      saveSpacePrefs();
       await loadSharedSpaces();
       subscribeToItems();
     });
@@ -1315,7 +1279,7 @@
         userSubtitle.textContent = user.displayName || user.email;
         openSettingsBtn.style.display = "inline-flex";
         openAddBtn.style.display = "inline-flex";
-        activeSpacePill.style.display = "inline-flex";
+        topControls.style.display = "flex";
         await loadSharedSpaces();
         updateSpaceUI();
         subscribeToItems();
@@ -1326,7 +1290,8 @@
         userSubtitle.textContent = "Accedi con Google per sincronizzare";
         openSettingsBtn.style.display = "none";
         openAddBtn.style.display = "none";
-        activeSpacePill.style.display = "none";
+        topControls.style.display = "none";
+        homeSummary.style.display = "none";
         updateSpaceUI();
         render();
       }
