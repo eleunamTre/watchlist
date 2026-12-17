@@ -1198,13 +1198,13 @@
       const code = sp.inviteCode;
       const others = (sp.members || []).filter(uid => uid !== currentUser.uid);
 
+      const wide = 'style="grid-column:1/-1;"';
+
       box.innerHTML = `
-        <div class="setting-line" style="margin-top:6px;">
-          <span>Inviti: <strong>${code ? "attivi" : "disattivati"}</strong></span>
-          ${code ? `<button class="action-btn" type="button" data-act="copy">Copia invito</button>` : ""}
-        </div>
-        <div class="setting-line">
-          <button class="action-btn" type="button" data-act="new">${code ? "Rigenera codice" : "Genera codice"}</button>
+        <div class="field-lbl">Inviti: ${code ? "attivi" : "disattivati"}</div>
+        <div class="btn-row" style="margin-top:0;">
+          ${code ? `<button class="action-btn" type="button" data-act="copy" ${wide}>Copia invito</button>` : ""}
+          <button class="action-btn" type="button" data-act="new" ${code ? "" : wide}>${code ? "Rigenera codice" : "Genera codice"}</button>
           ${code ? `<button class="action-btn" type="button" data-act="off">Disattiva inviti</button>` : ""}
         </div>
         <div class="field-lbl" style="margin-top:6px;">Membri oltre a te: ${others.length}</div>
@@ -1252,7 +1252,6 @@
         sharedRoomBox.innerHTML = `
           <label class="field-lbl" for="roomSelector">Stanza condivisa attiva (Home fissa)</label>
           <select class="input-dark" id="roomSelector">${optionsHtml}</select>
-          <div class="muted">Stanza: <strong>${esc(currentSp?.name || activeSharedId)}</strong></div>
           <div id="roomAdmin"></div>
         `;
         if (currentSp) renderRoomAdmin(currentSp);
