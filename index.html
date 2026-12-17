@@ -3,82 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Watchlist</title>
+  <title>Lista Film</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" id="themeColorMeta" content="#fdf8f6" />
+  <meta name="theme-color" id="themeColorMeta" content="#10251c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <style>
     :root {
-      --bg: #fdf8f6;
-      --card: #ffffff;
-      --text: #3d3540;
-      --muted: #7c7180;
-      --accent: #b88fa8;
-      --accent-dark: #976b86;
-      --accent-soft: #f2e4ec;
-      --ok-bg: #dff2e7;
-      --ok-text: #2a5f42;
-      --gen-bg: #e2ecf8;
-      --gen-text: #2c4f7c;
-      --pend-bg: #f6e7d8;
-      --pend-text: #7a4f25;
-      --danger-bg: #fae4e8;
-      --danger-text: #8d2b3d;
-      --border: #ede3e8;
-      --shadow: 0 4px 16px rgba(61, 53, 64, 0.06);
+      --bg-top: #10261d;
+      --bg-bottom: #0b1410;
+      --surface: #17231e;
+      --surface-2: #1e2d26;
+      --border: rgba(166, 214, 188, 0.16);
+      --text: #eef5f1;
+      --muted: #9eb3a8;
+      --accent: #52c985;
+      --accent-soft: rgba(82, 201, 133, 0.18);
+      --accent-ink: #092114;
+      --high-prio: #e06c88;
+      --high-soft: rgba(224, 108, 136, 0.18);
+      --med-prio: #e5b567;
+      --low-prio: #7ea1c4;
+      --danger: #e26d7d;
+      --danger-soft: rgba(226, 109, 125, 0.18);
       --radius: 18px;
-      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Temi colore selezionabili dalle impostazioni */
-    [data-theme="malva"] {
-      --bg: #fdf8f6;
-      --accent: #b88fa8;
-      --accent-dark: #976b86;
-      --accent-soft: #f2e4ec;
-      --border: #ede3e8;
+    /* Accenti pastello selezionabili in Impostazioni */
+    [data-accent="menta"] {
+      --bg-top: #10261d;
+      --accent: #52c985;
+      --accent-soft: rgba(82, 201, 133, 0.18);
+      --accent-ink: #092114;
     }
-    [data-theme="salvia"] {
-      --bg: #f5f9f6;
-      --accent: #6e9c82;
-      --accent-dark: #527d65;
-      --accent-soft: #e0efe6;
-      --border: #dbe8e0;
+    [data-accent="lavanda"] {
+      --bg-top: #1a1629;
+      --accent: #a695f5;
+      --accent-soft: rgba(166, 149, 245, 0.18);
+      --accent-ink: #16112b;
     }
-    [data-theme="oceano"] {
-      --bg: #f4f7fb;
-      --accent: #6688b3;
-      --accent-dark: #4c6d96;
-      --accent-soft: #e1eaf6;
-      --border: #dbe3ee;
+    [data-accent="pesca"] {
+      --bg-top: #261913;
+      --accent: #f29d6b;
+      --accent-soft: rgba(242, 157, 107, 0.18);
+      --accent-ink: #241107;
     }
-    [data-theme="terracotta"] {
-      --bg: #fcf6f3;
-      --accent: #c47d64;
-      --accent-dark: #a3614a;
-      --accent-soft: #f6e4dd;
-      --border: #eddcd5;
+    [data-accent="rosa"] {
+      --bg-top: #26141d;
+      --accent: #f078a8;
+      --accent-soft: rgba(240, 120, 168, 0.18);
+      --accent-ink: #260b16;
     }
-    [data-theme="lavanda"] {
-      --bg: #f7f5fb;
-      --accent: #8e7bb8;
-      --accent-dark: #6f5d96;
-      --accent-soft: #e9e4f5;
-      --border: #e1dceb;
+    [data-accent="azzurro"] {
+      --bg-top: #10202e;
+      --accent: #6cb4ee;
+      --accent-soft: rgba(108, 180, 238, 0.18);
+      --accent-ink: #081b2b;
+    }
+    [data-accent="limone"] {
+      --bg-top: #242110;
+      --accent: #ebd059;
+      --accent-soft: rgba(235, 208, 89, 0.18);
+      --accent-ink: #241f06;
     }
 
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes sheetIn {
-      from { opacity: 0; transform: translateY(28px) scale(0.98); }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes backdropIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     * {
@@ -89,14 +85,11 @@
 
     body {
       margin: 0;
-      background:
-        radial-gradient(circle at top right, var(--accent-soft), transparent 48%),
-        var(--bg);
-      color: var(--text);
-      padding-bottom: 96px;
-      overflow-x: hidden;
       min-height: 100vh;
-      transition: background-color 0.3s ease;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 340px, var(--bg-bottom) 100%);
+      padding-bottom: 92px;
+      overflow-x: hidden;
     }
 
     .ico {
@@ -110,596 +103,715 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .ico-lg { width: 22px; height: 22px; }
-    .ico-fab { width: 26px; height: 26px; stroke-width: 2.3; }
+    .ico-nav { width: 21px; height: 21px; }
 
-    /* Top App Bar */
-    .app-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    /* Header in stile app */
+    .top-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .app-bar-left { display: flex; flex-direction: column; min-width: 0; }
-    .app-title { font-size: 1.25rem; font-weight: 800; margin: 0; line-height: 1.1; letter-spacing: -0.02em; }
-    .app-subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .app-bar-actions { display: flex; gap: 8px; align-items: center; }
-
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(61, 53, 64, 0.04);
-      transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
-    }
-    .icon-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
-    .icon-btn:active { transform: scale(0.92); }
-    #openSettingsBtn:hover .ico { transform: rotate(35deg); transition: transform 0.35s var(--ease-spring); }
-
-    .container { max-width: 680px; margin: 0 auto; padding: 12px 14px; }
-
-    /* Barra superiore Home fissa: Spazio + Ordinamento */
-    .top-controls {
+    .brand-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
-    .active-space-pill {
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .count-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .sync-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .refresh-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 7px 13px;
-      border-radius: 999px;
       cursor: pointer;
+      transition: transform 0.2s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .refresh-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .refresh-btn:active { transform: scale(0.96); }
+
+    /* Box aggiunta rapida */
+    .quick-add-box {
+      background: linear-gradient(145deg, rgba(29, 44, 37, 0.92), rgba(20, 31, 26, 0.96));
       border: 1px solid var(--border);
-      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .active-space-pill:hover { border-color: var(--accent); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08); }
-    .active-space-pill:active { transform: scale(0.96); }
-
-    #sortSelect {
-      width: auto;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      border-radius: 999px;
-      font-weight: 600;
-      background: var(--card);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
     }
 
-    /* Card riepilogo Home fissa */
-    .home-summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .stat-card {
-      background: var(--card);
+    .input-dark {
+      width: 100%;
+      background: rgba(14, 22, 18, 0.85);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-      box-shadow: 0 2px 10px rgba(61, 53, 64, 0.04);
-    }
-    .stat-num { font-size: 1.2rem; font-weight: 800; color: var(--accent-dark); line-height: 1.1; }
-    .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
-
-    /* Card Lista Titoli */
-    .list { display: flex; flex-direction: column; gap: 10px; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-      animation: fadeSlideUp 0.32s var(--ease-spring) both;
-      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease, border-color 0.24s ease, opacity 0.24s ease, filter 0.24s ease;
-    }
-
-    /* Effetto faded sulle card in base alla priorità */
-    .card.prio-alta {
-      background: linear-gradient(135deg, var(--card) 0%, var(--accent-soft) 100%);
-      border-left: 4px solid var(--accent);
-      border-color: var(--accent);
-      opacity: 1;
-    }
-    .card.prio-media {
-      border-left: 4px solid rgba(184, 143, 168, 0.45);
-      opacity: 0.86;
-    }
-    .card.prio-bassa {
-      background: linear-gradient(135deg, #ffffff 0%, #f6f3f5 100%);
-      border-left: 4px solid var(--border);
-      opacity: 0.58;
-      filter: saturate(0.55);
-    }
-    .card.item:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(61, 53, 64, 0.1);
-      border-color: var(--accent);
-      opacity: 1;
-      filter: none;
-    }
-
-    .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .item-main { min-width: 0; flex: 1; }
-    .item-title { font-weight: 700; font-size: 1rem; line-height: 1.25; margin-bottom: 6px; word-break: break-word; }
-    .meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.75rem; }
-
-    .badge { padding: 3px 9px; border-radius: 999px; font-weight: 600; letter-spacing: 0.01em; }
-    .b-type { background: var(--accent-soft); color: var(--accent-dark); }
-    .b-collection { background: var(--ok-bg); color: var(--ok-text); }
-    .b-general { background: var(--gen-bg); color: var(--gen-text); }
-    .b-pending { background: var(--pend-bg); color: var(--pend-text); }
-    .b-where { background: #f3eef1; color: #5f3e52; }
-    .b-quality { background: var(--gen-bg); color: var(--gen-text); }
-    .b-priority { background: var(--pend-bg); color: var(--pend-text); }
-
-    .del-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      width: 34px;
-      height: 34px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
-    }
-    .del-btn:hover { background: var(--danger-bg); color: var(--danger-text); transform: scale(1.06); }
-    .del-btn:active { transform: scale(0.92); }
-
-    /* Selettore tema pallini */
-    .theme-swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-    .swatch {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
-    }
-    .swatch:hover { transform: scale(1.1); }
-    .swatch.active { border-color: var(--text); transform: scale(1.12); }
-
-    /* Pulsanti standard */
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
-    }
-    .btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
-    .btn:active:not(:disabled) { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #ecc5cd; }
-    .btn-danger:hover:not(:disabled) { background: #f7d6dd; }
-    .btn-block { width: 100%; }
-
-    /* Floating Action Button (+) */
-    .fab {
-      position: fixed;
-      right: 20px;
-      bottom: 86px;
-      z-index: 30;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
-      cursor: pointer;
-      transition: transform 0.26s var(--ease-spring), background-color 0.2s ease;
-    }
-    .fab:hover { transform: translateY(-3px) scale(1.04); background: var(--accent-dark); }
-    .fab:active { transform: scale(0.92); }
-
-    /* Bottom Navigation Bar */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 25;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-    }
-    .nav-item {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 5px 10px;
-      border-radius: 14px;
-      cursor: pointer;
-      min-width: 60px;
-      transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, color 0.2s ease;
-    }
-    .nav-item:hover { color: var(--text); background: var(--accent-soft); }
-    .nav-item:active { transform: scale(0.93); }
-    .nav-item.active { color: var(--accent-dark); background: var(--accent-soft); transform: translateY(-1px); }
-
-    /* Modale / Bottom Sheet */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(61, 53, 64, 0.36);
-      backdrop-filter: blur(3px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-      animation: backdropIn 0.2s ease;
-    }
-    .modal-backdrop.open { display: flex; }
-    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
-
-    .sheet {
-      background: var(--card);
-      width: 100%;
-      max-width: 480px;
-      border-radius: 24px;
-      padding: 18px;
-      max-height: 88vh;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 44px rgba(61, 53, 64, 0.2);
-      animation: sheetIn 0.3s var(--ease-spring) both;
-    }
-    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .sheet-title { font-size: 1.1rem; font-weight: 800; margin: 0; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
+      padding: 11px 14px;
       font-size: 0.95rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .input-dark::placeholder { color: #7e9288; }
+    .input-dark:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .section-divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
 
-    .info-box {
-      background: var(--accent-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
+    .add-cta {
+      width: 100%;
+      margin-top: 12px;
+      background: #8ee5ad;
+      color: #0b2215;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(142, 229, 173, 0.22);
+      transition: transform 0.2s var(--ease), filter 0.2s ease;
+    }
+    .add-cta:hover { filter: brightness(1.04); }
+    .add-cta:active { transform: scale(0.98); }
+
+    /* Barra ricerca + chip filtro */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
       margin-bottom: 10px;
+    }
+    .search-row .input-dark { flex: 1; }
+
+    .chip-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s var(--ease), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .chip-btn:active { transform: scale(0.96); }
+    .chip-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .chips-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    /* Card titoli con sfumatura laterale e faded quando spuntati/bassa priorità */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .movie-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(224, 108, 136, 0.22) 0%, rgba(23, 35, 30, 0.96) 28%, rgba(23, 35, 30, 0.96) 100%);
+      border: 1px solid rgba(224, 108, 136, 0.24);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      animation: cardEnter 0.28s var(--ease) both;
+      transition: transform 0.22s var(--ease), opacity 0.22s ease, border-color 0.22s ease;
+    }
+
+    .movie-card.prio-media {
+      background: linear-gradient(90deg, rgba(229, 181, 103, 0.16) 0%, rgba(23, 35, 30, 0.96) 28%, rgba(23, 35, 30, 0.96) 100%);
+      border-color: rgba(229, 181, 103, 0.2);
+    }
+
+    .movie-card.prio-bassa {
+      background: linear-gradient(90deg, rgba(126, 161, 196, 0.14) 0%, rgba(23, 35, 30, 0.96) 28%, rgba(23, 35, 30, 0.96) 100%);
+      border-color: var(--border);
+      opacity: 0.72;
+    }
+
+    /* Card spuntata / disponibile (faded + testo barrato come negli screenshot) */
+    .movie-card.is-done {
+      background: linear-gradient(90deg, var(--accent-soft) 0%, rgba(20, 35, 28, 0.95) 32%, rgba(20, 35, 28, 0.95) 100%);
+      border-color: rgba(82, 201, 133, 0.28);
+      opacity: 0.84;
+    }
+    .movie-card.is-done .movie-title {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      color: #d7e7de;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-2px);
+      opacity: 1;
+    }
+
+    .check-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid rgba(238, 245, 241, 0.75);
+      background: rgba(238, 245, 241, 0.92);
+      color: #0d2418;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.18s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .check-box:active { transform: scale(0.9); }
+    .movie-card.is-done .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .movie-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .movie-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 7px;
+      word-break: break-word;
+    }
+
+    .badges {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .pill-alta { background: rgba(176, 61, 88, 0.45); color: #ff9cb3; }
+    .pill-media { background: rgba(180, 134, 58, 0.35); color: #f5ca7b; }
+    .pill-bassa { background: rgba(88, 122, 158, 0.35); color: #a5c6ea; }
+    .pill-qual { background: rgba(58, 92, 112, 0.55); color: #a9d4ec; }
+    .pill-done { background: rgba(45, 138, 86, 0.45); color: #7ef0ac; }
+    .pill-info { background: rgba(255, 255, 255, 0.09); color: var(--muted); font-weight: 600; }
+
+    .edit-btn {
+      background: #27342e;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.18s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .edit-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .edit-btn:active { transform: scale(0.95); }
+
+    /* Statistiche */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .stat-box-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .stat-box-val { font-size: 2rem; font-weight: 800; margin-top: 8px; line-height: 1; }
+    .val-green { color: #52c985; }
+    .val-pink { color: #e96c8c; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel-title { font-size: 1.02rem; font-weight: 800; margin: 0 0 12px; }
+
+    .qual-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      padding: 12px 2px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.95rem;
     }
-    .row-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-    code { background: rgba(255, 255, 255, 0.7); padding: 2px 6px; border-radius: 6px; }
+    .qual-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .qual-num { font-weight: 800; }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+    /* Impostazioni */
+    .accent-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
     }
+    .accent-choice {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease), border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .accent-choice:active { transform: scale(0.96); }
+    .accent-choice.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .setting-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      font-size: 0.9rem;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .action-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn:hover { border-color: var(--accent); }
+    .action-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .action-btn.danger { background: var(--danger-soft); color: #ff9aa8; border-color: rgba(226, 109, 125, 0.35); width: 100%; margin-top: 10px; }
+
+    /* Bottom nav 4 tab come negli screenshot */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(15, 22, 19, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.18s var(--ease);
+    }
+    .tab-btn:active { transform: scale(0.94); }
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Modale modifica / info aggiuntive / elimina */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+      animation: modalPop 0.24s var(--ease) both;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title { margin: 0; font-size: 1.08rem; font-weight: 800; }
+
+    .field-lbl {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 10px 0 4px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    code { background: rgba(255, 255, 255, 0.09); padding: 2px 6px; border-radius: 6px; }
   </style>
 </head>
 <body>
-
-  <!-- Top App Bar -->
-  <header class="app-bar">
-    <div class="app-bar-left">
-      <h1 class="app-title">Watchlist</h1>
-      <div class="app-subtitle" id="userSubtitle">Accedi con Google per sincronizzare</div>
-    </div>
-    <div class="app-bar-actions">
-      <button class="icon-btn" id="openSettingsBtn" type="button" title="Spazi e Dati" aria-label="Spazi e Dati" style="display:none;">
-        <svg class="ico ico-lg" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
-      <button class="btn btn-primary" id="authBtn" type="button" style="padding:8px 12px; font-size:0.85rem;">Accedi</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="top-controls" id="topControls" style="display:none;">
-      <button class="active-space-pill" id="activeSpacePill" type="button">
-        <svg class="ico" style="width:15px; height:15px;" viewBox="0 0 24 24">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
-        <span id="activeSpacePillText">Home</span>
-        <svg class="ico" style="width:14px; height:14px;" viewBox="0 0 24 24">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </button>
-
-      <select id="sortSelect" aria-label="Ordina per">
-        <option value="priority">Ordina: Priorità</option>
-        <option value="recent">Ordina: Più recenti</option>
-        <option value="title">Ordina: Titolo (A-Z)</option>
-        <option value="status">Ordina: Stato</option>
-      </select>
-    </div>
-
-    <div class="home-summary" id="homeSummary" style="display:none;">
-      <div class="stat-card">
-        <div class="stat-num" id="statTotal">0</div>
-        <div class="stat-label">Totali</div>
+  <div class="wrap">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div>
+        <div class="brand-row">
+          <svg class="ico" style="width:22px; height:22px; color:var(--accent);" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <line x1="9" y1="4" x2="9" y2="20"></line>
+          </svg>
+          <h1 class="brand-title">Lista Film</h1>
+          <span class="count-pill" id="countPill">0/0</span>
+        </div>
+        <div class="sync-sub" id="syncSub">Accedi per sincronizzare</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statAlta">0</div>
-        <div class="stat-label">Priorità alta</div>
+
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="refresh-btn" id="refreshBtn" type="button">
+          <svg class="ico" style="width:15px; height:15px;" viewBox="0 0 24 24">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Aggiorna</span>
+        </button>
+        <button class="refresh-btn" id="authBtn" type="button">Accedi</button>
       </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statCollection">0</div>
-        <div class="stat-label">In collezione</div>
+    </header>
+
+    <!-- VISTA 1: IN CODA -->
+    <section id="viewQueue">
+      <div class="quick-add-box" id="quickAddBox">
+        <input class="input-dark" id="titleInput" type="text" placeholder="Titolo del film o serie..." />
+        <div class="row-2">
+          <select class="input-dark" id="priorityInput">
+            <option value="">Priorità</option>
+            <option value="ALTA">ALTA</option>
+            <option value="MEDIA">MEDIA</option>
+            <option value="BASSA">BASSA</option>
+          </select>
+          <select class="input-dark" id="qualityInput">
+            <option value="">Qualità</option>
+            <option value="4K">4K</option>
+            <option value="1080p">1080p</option>
+            <option value="720p">720p</option>
+          </select>
+        </div>
+        <button class="add-cta" id="addBtn" type="button">+ Aggiungi</button>
       </div>
-    </div>
 
-    <div class="list" id="list"></div>
-  </main>
+      <div class="search-row">
+        <input class="input-dark" id="searchQueueInput" type="search" placeholder="Cerca titolo..." />
+        <button class="chip-btn" id="hideDoneBtn" type="button">Nascondi disponibili</button>
+      </div>
 
-  <!-- Floating Action Button (+) -->
-  <button class="fab" id="openAddBtn" type="button" title="Aggiungi titolo" aria-label="Aggiungi titolo" style="display:none;">
-    <svg class="ico ico-fab" viewBox="0 0 24 24">
-      <line x1="12" y1="5" x2="12" y2="19"></line>
-      <line x1="5" y1="12" x2="19" y2="12"></line>
-    </svg>
-  </button>
+      <div class="chips-strip">
+        <button class="chip-btn" id="only4kBtn" type="button">Solo 4K</button>
+        <button class="chip-btn" id="onlyAltaBtn" type="button">Solo ALTA</button>
+      </div>
 
-  <!-- Bottom Navigation Bar -->
-  <nav class="bottom-nav" aria-label="Filtri">
-    <button class="nav-item active" data-filter="all" type="button">
-      <svg class="ico" viewBox="0 0 24 24">
-        <path d="M3 10.5L12 3l9 7.5"></path>
-        <path d="M5 9.5V20h14V9.5"></path>
-      </svg>
-      <span>Home</span>
-    </button>
-    <button class="nav-item" data-filter="movie" type="button">
-      <svg class="ico" viewBox="0 0 24 24">
-        <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
-        <line x1="7" y1="4" x2="7" y2="20"></line>
-        <line x1="17" y1="4" x2="17" y2="20"></line>
-        <line x1="2" y1="12" x2="22" y2="12"></line>
-      </svg>
-      <span>Film</span>
-    </button>
-    <button class="nav-item" data-filter="series" type="button">
-      <svg class="ico" viewBox="0 0 24 24">
-        <rect x="2" y="7" width="20" height="13" rx="2"></rect>
-        <polyline points="17 2 12 7 7 2"></polyline>
-      </svg>
-      <span>Serie</span>
-    </button>
-    <button class="nav-item" data-filter="collection" type="button">
-      <svg class="ico" viewBox="0 0 24 24">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-      </svg>
-      <span>Collezione</span>
-    </button>
-    <button class="nav-item" data-filter="general" type="button">
-      <svg class="ico" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="2" y1="12" x2="22" y2="12"></line>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-      </svg>
-      <span>Generali</span>
-    </button>
-  </nav>
+      <div class="cards" id="queueList"></div>
+    </section>
 
-  <!-- Input JSON nascosto -->
+    <!-- VISTA 2: DISPONIBILI -->
+    <section id="viewAvailable" style="display:none;">
+      <div class="search-row">
+        <input class="input-dark" id="searchAvailInput" type="search" placeholder="Cerca tra i disponibili..." />
+      </div>
+      <div class="cards" id="availList"></div>
+    </section>
+
+    <!-- VISTA 3: STATISTICHE -->
+    <section id="viewStats" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-box-label">Titoli totali</div>
+          <div class="stat-box-val" id="stTotal">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Da recuperare</div>
+          <div class="stat-box-val" id="stPending">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Disponibili</div>
+          <div class="stat-box-val val-green" id="stAvail">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Priorità ALTA</div>
+          <div class="stat-box-val val-pink" id="stAlta">0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Ripartizione qualità</h2>
+        <div class="qual-row"><span>4K</span><span class="qual-num" id="q4k">0</span></div>
+        <div class="qual-row"><span>1080p</span><span class="qual-num" id="q1080">0</span></div>
+        <div class="qual-row"><span>720p</span><span class="qual-num" id="q720">0</span></div>
+        <div class="qual-row"><span>Non specificata</span><span class="qual-num" id="qNone">0</span></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: IMPOSTAZIONI -->
+    <section id="viewSettings" style="display:none;">
+      <div class="panel">
+        <h2 class="panel-title">Accento pastello</h2>
+        <div class="muted">Salvato su questo dispositivo</div>
+        <div class="accent-grid">
+          <button class="accent-choice active" data-accent-choice="lavanda" type="button"><span class="dot" style="background:#a695f5;"></span>Lavanda</button>
+          <button class="accent-choice" data-accent-choice="menta" type="button"><span class="dot" style="background:#52c985;"></span>Menta</button>
+          <button class="accent-choice" data-accent-choice="pesca" type="button"><span class="dot" style="background:#f29d6b;"></span>Pesca</button>
+          <button class="accent-choice" data-accent-choice="rosa" type="button"><span class="dot" style="background:#f078a8;"></span>Rosa</button>
+          <button class="accent-choice" data-accent-choice="azzurro" type="button"><span class="dot" style="background:#6cb4ee;"></span>Azzurro</button>
+          <button class="accent-choice" data-accent-choice="limone" type="button"><span class="dot" style="background:#ebd059;"></span>Limone</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Sincronizzazione condivisa</h2>
+        <div class="setting-line">
+          <span>Auto-aggiornamento (ogni 20s)</span>
+          <input id="autoRefreshChk" type="checkbox" checked style="width:20px; height:20px; accent-color:var(--accent);" />
+        </div>
+        <div class="setting-line">
+          <span>Account connesso</span>
+          <span class="muted" id="accountEmailLbl">Non connesso</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="action-btn" id="modePrivateBtn" type="button">Spazio Privato</button>
+          <button class="action-btn primary" id="modeSharedBtn" type="button">Spazio Condiviso</button>
+        </div>
+
+        <div id="sharedRoomBox" style="margin-top:10px;"></div>
+
+        <div class="btn-row">
+          <button class="action-btn" id="createRoomBtn" type="button">+ Nuova stanza</button>
+          <button class="action-btn" id="joinRoomBtn" type="button">Entra con ID</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Archivio JSON & Pulizia</h2>
+        <div class="btn-row">
+          <button class="action-btn" id="importJsonBtn" type="button">Importa JSON</button>
+          <button class="action-btn" id="exportJsonBtn" type="button">Esporta JSON</button>
+        </div>
+        <button class="action-btn danger" id="deleteAllBtn" type="button">Elimina tutti i titoli dallo spazio attivo</button>
+      </div>
+    </section>
+  </div>
+
   <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
 
-  <!-- Modale: Aggiungi titolo -->
-  <div class="modal-backdrop" id="addModal">
-    <div class="sheet">
-      <div class="sheet-header">
-        <h2 class="sheet-title">Nuovo titolo</h2>
-        <button class="icon-btn" id="closeAddBtn" type="button" aria-label="Chiudi">
-          <svg class="ico" viewBox="0 0 24 24">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+  <!-- Modale Modifica / Informazioni aggiuntive / Elimina -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">Modifica titolo</h3>
+        <button class="edit-btn" id="closeEditBtn" type="button" style="padding:6px 10px;">✕</button>
       </div>
-      <div class="field">
-        <label for="titleInput">Titolo</label>
-        <input id="titleInput" type="text" placeholder="Es. Inception, The Newsroom..." />
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="typeInput">Tipo</label>
-          <select id="typeInput">
-            <option value="movie">Film</option>
-            <option value="series">Serie TV</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="statusInput">Stato</label>
-          <select id="statusInput">
-            <option value="pending">Da recuperare</option>
-            <option value="general">Disponibile in generale</option>
-            <option value="collection">In collezione</option>
-          </select>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="qualityInput">Qualità</label>
-          <input id="qualityInput" type="text" placeholder="Es. 4K, 1080p" />
-        </div>
-        <div class="field">
-          <label for="priorityInput">Priorità</label>
-          <select id="priorityInput">
+
+      <label class="field-lbl" for="editTitle">Titolo</label>
+      <input class="input-dark" id="editTitle" type="text" />
+
+      <div class="row-2">
+        <div>
+          <label class="field-lbl" for="editPriority">Priorità</label>
+          <select class="input-dark" id="editPriority">
             <option value="">Nessuna</option>
             <option value="ALTA">ALTA</option>
             <option value="MEDIA">MEDIA</option>
             <option value="BASSA">BASSA</option>
           </select>
         </div>
+        <div>
+          <label class="field-lbl" for="editQuality">Qualità</label>
+          <select class="input-dark" id="editQuality">
+            <option value="">Non specificata</option>
+            <option value="4K">4K</option>
+            <option value="1080p">1080p</option>
+            <option value="720p">720p</option>
+          </select>
+        </div>
       </div>
-      <div class="field">
-        <label for="whereInput">Dove</label>
-        <input id="whereInput" type="text" placeholder="Es. Netflix, Prime, Jellyfin, Cinema..." />
+
+      <div class="row-2">
+        <div>
+          <label class="field-lbl" for="editType">Tipo</label>
+          <select class="input-dark" id="editType">
+            <option value="movie">Film</option>
+            <option value="series">Serie TV</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="editWhere">Dove / Piattaforma</label>
+          <input class="input-dark" id="editWhere" type="text" placeholder="Es. Netflix, Jellyfin..." />
+        </div>
       </div>
-      <button class="btn btn-primary btn-block" id="addBtn" type="button" style="margin-top:6px;">Salva nella lista</button>
+
+      <label class="field-lbl" for="editNotes">Informazioni aggiuntive / Note</label>
+      <input class="input-dark" id="editNotes" type="text" placeholder="Es. Stagioni, doppiaggio, regista, anno..." />
+
+      <div class="setting-line" style="margin-top:8px;">
+        <span>Segna come disponibile / già visto</span>
+        <input id="editAvailable" type="checkbox" style="width:20px; height:20px; accent-color:var(--accent);" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="action-btn danger" id="deleteSingleBtn" type="button" style="width:auto; margin-top:0;">Elimina</button>
+        <button class="action-btn primary" id="saveEditBtn" type="button">Salva modifiche</button>
+      </div>
     </div>
   </div>
 
-  <!-- Modale: Spazi e Dati -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="sheet">
-      <div class="sheet-header">
-        <h2 class="sheet-title">Spazi e Dati</h2>
-        <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="Chiudi">
-          <svg class="ico" viewBox="0 0 24 24">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <div class="field">
-        <label>Colore tema</label>
-        <div class="theme-swatches" id="themeSwatches">
-          <button class="swatch active" data-theme-choice="malva" style="background:#b88fa8;" title="Malva" type="button"></button>
-          <button class="swatch" data-theme-choice="salvia" style="background:#6e9c82;" title="Salvia" type="button"></button>
-          <button class="swatch" data-theme-choice="oceano" style="background:#6688b3;" title="Oceano" type="button"></button>
-          <button class="swatch" data-theme-choice="terracotta" style="background:#c47d64;" title="Terracotta" type="button"></button>
-          <button class="swatch" data-theme-choice="lavanda" style="background:#8e7bb8;" title="Lavanda" type="button"></button>
-        </div>
-      </div>
-
-      <div class="section-divider"></div>
-
-      <div class="field">
-        <label>Modalità spazio (Home salvata)</label>
-        <div class="row-actions">
-          <button class="btn" id="modePrivateBtn" type="button">Spazio Privato</button>
-          <button class="btn" id="modeSharedBtn" type="button">Spazio Condiviso</button>
-        </div>
-      </div>
-
-      <div class="field" id="sharedSelectWrap" style="display:none;">
-        <label for="sharedSpaceSelect">Stanza attiva</label>
-        <select id="sharedSpaceSelect"></select>
-      </div>
-
-      <div class="info-box" id="spaceInfoBox">
-        <span>Caricamento spazio...</span>
-      </div>
-
-      <div class="row-actions">
-        <button class="btn" id="createSharedBtn" type="button">+ Nuova stanza</button>
-        <button class="btn" id="joinSharedBtn" type="button">Entra con ID</button>
-      </div>
-
-      <div class="section-divider"></div>
-
-      <div class="field">
-        <label>Gestione dati JSON</label>
-        <div class="row-actions">
-          <button class="btn" id="importJsonBtn" type="button">
-            <svg class="ico" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            <span>Importa JSON</span>
-          </button>
-          <button class="btn" id="exportJsonBtn" type="button">
-            <svg class="ico" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Esporta JSON</span>
-          </button>
-        </div>
-      </div>
-
-      <button class="btn btn-danger btn-block" id="deleteAllBtn" type="button">
-        <svg class="ico" viewBox="0 0 24 24">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-          <path d="M10 11v6"></path>
-          <path d="M14 11v6"></path>
-          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-        </svg>
-        <span>Elimina tutto dallo spazio attivo</span>
-      </button>
-    </div>
-  </div>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button class="tab-btn active" data-tab="queue" type="button">
+      <svg class="ico ico-nav" viewBox="0 0 24 24">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
+        <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
+        <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
+      </svg>
+      <span>In coda</span>
+    </button>
+    <button class="tab-btn" data-tab="available" type="button">
+      <svg class="ico ico-nav" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="8.5 12.5 11 15 15.5 9.5"></polyline>
+      </svg>
+      <span>Disponibili</span>
+    </button>
+    <button class="tab-btn" data-tab="stats" type="button">
+      <svg class="ico ico-nav" viewBox="0 0 24 24">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>Statistiche</span>
+    </button>
+    <button class="tab-btn" data-tab="settings" type="button">
+      <svg class="ico ico-nav" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>Impostazioni</span>
+    </button>
+  </nav>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -726,574 +838,598 @@
     const provider = new GoogleAuthProvider();
 
     let currentUser = null;
-    let spaceMode = localStorage.getItem("watchlist-space-mode") || "shared";
+    let spaceMode = localStorage.getItem("lf-space-mode") || "shared";
     let sharedSpaces = [];
-    let activeSharedId = localStorage.getItem("watchlist-active-shared-id") || null;
-    let currentFilter = "all";
-    let currentSort = localStorage.getItem("watchlist-sort") || "priority";
+    let activeSharedId = localStorage.getItem("lf-active-shared-id") || null;
     let items = [];
     let unsubscribeItems = null;
+    let editingId = null;
 
-    function saveSpacePrefs() {
-      localStorage.setItem("watchlist-space-mode", spaceMode);
-      if (activeSharedId) {
-        localStorage.setItem("watchlist-active-shared-id", activeSharedId);
-      }
-    }
+    // Filtri & ricerca
+    let searchQueue = "";
+    let searchAvail = "";
+    let hideDone = false;
+    let only4k = false;
+    let onlyAlta = false;
 
-    const themeMetaColors = {
-      malva: "#fdf8f6",
-      salvia: "#f5f9f6",
-      oceano: "#f4f7fb",
-      terracotta: "#fcf6f3",
-      lavanda: "#f7f5fb"
+    const accentMeta = {
+      menta: "#10261d",
+      lavanda: "#1a1629",
+      pesca: "#261913",
+      rosa: "#26141d",
+      azzurro: "#10202e",
+      limone: "#242110"
     };
 
-    function applyTheme(name) {
-      const valid = ["malva", "salvia", "oceano", "terracotta", "lavanda"];
-      const theme = valid.includes(name) ? name : "malva";
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("watchlist-theme", theme);
-      const metaEl = document.getElementById("themeColorMeta");
-      if (metaEl) metaEl.setAttribute("content", themeMetaColors[theme] || "#fdf8f6");
-      document.querySelectorAll(".swatch[data-theme-choice]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.themeChoice === theme);
+    function applyAccent(name) {
+      const valid = Object.keys(accentMeta);
+      const chosen = valid.includes(name) ? name : "menta";
+      document.documentElement.setAttribute("data-accent", chosen);
+      localStorage.setItem("lf-accent", chosen);
+      const meta = document.getElementById("themeColorMeta");
+      if (meta) meta.setAttribute("content", accentMeta[chosen]);
+      document.querySelectorAll(".accent-choice[data-accent-choice]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.accentChoice === chosen);
       });
     }
-    applyTheme(localStorage.getItem("watchlist-theme") || "malva");
+    applyAccent(localStorage.getItem("lf-accent") || "menta");
 
-    document.querySelectorAll(".swatch[data-theme-choice]").forEach(btn => {
-      btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
+    document.querySelectorAll(".accent-choice[data-accent-choice]").forEach(btn => {
+      btn.addEventListener("click", () => applyAccent(btn.dataset.accentChoice));
     });
 
-    const listEl = document.getElementById("list");
+    const countPill = document.getElementById("countPill");
+    const syncSub = document.getElementById("syncSub");
     const authBtn = document.getElementById("authBtn");
-    const userSubtitle = document.getElementById("userSubtitle");
-    const openSettingsBtn = document.getElementById("openSettingsBtn");
-    const openAddBtn = document.getElementById("openAddBtn");
-    const topControls = document.getElementById("topControls");
-    const homeSummary = document.getElementById("homeSummary");
-    const statTotal = document.getElementById("statTotal");
-    const statAlta = document.getElementById("statAlta");
-    const statCollection = document.getElementById("statCollection");
-    const activeSpacePill = document.getElementById("activeSpacePill");
-    const activeSpacePillText = document.getElementById("activeSpacePillText");
-    const spaceInfoBox = document.getElementById("spaceInfoBox");
-    const sharedSpaceSelect = document.getElementById("sharedSpaceSelect");
-    const sharedSelectWrap = document.getElementById("sharedSelectWrap");
+    const accountEmailLbl = document.getElementById("accountEmailLbl");
+    const queueList = document.getElementById("queueList");
+    const availList = document.getElementById("availList");
+    const sharedRoomBox = document.getElementById("sharedRoomBox");
     const modePrivateBtn = document.getElementById("modePrivateBtn");
     const modeSharedBtn = document.getElementById("modeSharedBtn");
-    const sortSelect = document.getElementById("sortSelect");
-    const importJsonBtn = document.getElementById("importJsonBtn");
-    const exportJsonBtn = document.getElementById("exportJsonBtn");
-    const deleteAllBtn = document.getElementById("deleteAllBtn");
-    const importJsonInput = document.getElementById("importJsonInput");
-    const addModal = document.getElementById("addModal");
-    const settingsModal = document.getElementById("settingsModal");
+    const editModal = document.getElementById("editModal");
 
-    sortSelect.value = currentSort;
-    sortSelect.addEventListener("change", (e) => {
-      currentSort = e.target.value;
-      localStorage.setItem("watchlist-sort", currentSort);
-      render();
-    });
-
-    const statusLabels = {
-      collection: { text: "In collezione", cls: "b-collection" },
-      general: { text: "Disponibile in generale", cls: "b-general" },
-      pending: { text: "Da recuperare", cls: "b-pending" }
-    };
-
-    function escapeHtml(str) {
+    function esc(str) {
       return String(str || "").replace(/[&<>"']/g, s => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[s]));
     }
 
-    function normalizeTitle(str) {
+    function normTitle(str) {
       return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
-    function getItemsCollectionRef() {
+    function formatTimeNow() {
+      const now = new Date();
+      return now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function getItemsRef() {
       if (!currentUser) return null;
-      if (spaceMode === "private") {
-        return collection(db, "users", currentUser.uid, "items");
-      }
+      if (spaceMode === "private") return collection(db, "users", currentUser.uid, "items");
       if (!activeSharedId) return null;
       return collection(db, "sharedSpaces", activeSharedId, "items");
     }
 
-    function subscribeToItems() {
+    function savePrefs() {
+      localStorage.setItem("lf-space-mode", spaceMode);
+      if (activeSharedId) localStorage.setItem("lf-active-shared-id", activeSharedId);
+    }
+
+    function subscribeItems() {
       if (unsubscribeItems) {
         unsubscribeItems();
         unsubscribeItems = null;
       }
       items = [];
-      render();
+      renderAll();
 
-      const colRef = getItemsCollectionRef();
+      const colRef = getItemsRef();
       if (!colRef) return;
 
       const q = query(colRef, orderBy("createdAt", "desc"));
       unsubscribeItems = onSnapshot(q, (snap) => {
         items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        render();
+        if (currentUser) syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
+        renderAll();
       }, (err) => {
         console.error(err);
-        listEl.innerHTML = `<div class="card muted">Errore di lettura Firestore: ${escapeHtml(err.message)}</div>`;
+        syncSub.textContent = `Errore sync: ${err.message}`;
       });
     }
 
-    async function loadSharedSpaces() {
+    async function loadSpaces() {
       if (!currentUser) return;
       const q = query(collection(db, "sharedSpaces"), where("members", "array-contains", currentUser.uid));
       const snap = await getDocs(q);
       sharedSpaces = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-      sharedSpaceSelect.innerHTML = "";
       if (!sharedSpaces.length) {
         activeSharedId = null;
-        sharedSelectWrap.style.display = "none";
-        if (spaceMode === "shared") spaceMode = "private";
+        if (!localStorage.getItem("lf-space-mode")) spaceMode = "private";
       } else {
-        sharedSelectWrap.style.display = spaceMode === "shared" ? "block" : "none";
-        sharedSpaces.forEach(sp => {
-          const opt = document.createElement("option");
-          opt.value = sp.id;
-          opt.textContent = sp.name || sp.id;
-          sharedSpaceSelect.appendChild(opt);
-        });
         if (!activeSharedId || !sharedSpaces.some(s => s.id === activeSharedId)) {
           activeSharedId = sharedSpaces[0].id;
         }
-        sharedSpaceSelect.value = activeSharedId;
-        if (!localStorage.getItem("watchlist-space-mode")) {
-          spaceMode = "shared";
-        }
+        if (!localStorage.getItem("lf-space-mode")) spaceMode = "shared";
       }
-      saveSpacePrefs();
-      updateSpaceUI();
+      savePrefs();
+      renderSpaceControls();
     }
 
-    window.copyRoomId = async function(id) {
+    window.copyId = async function(id) {
       try {
         await navigator.clipboard.writeText(id);
-        alert("ID stanza copiato negli appunti!");
+        alert("ID stanza copiato!");
       } catch {
-        prompt("Copia l'ID stanza:", id);
+        prompt("Copia ID stanza:", id);
       }
     };
 
-    function updateSpaceUI() {
-      modePrivateBtn.classList.toggle("btn-primary", spaceMode === "private");
-      modeSharedBtn.classList.toggle("btn-primary", spaceMode === "shared");
-      sharedSelectWrap.style.display = (spaceMode === "shared" && sharedSpaces.length > 0) ? "block" : "none";
+    function renderSpaceControls() {
+      modePrivateBtn.classList.toggle("primary", spaceMode === "private");
+      modeSharedBtn.classList.toggle("primary", spaceMode === "shared");
 
       if (!currentUser) {
-        spaceInfoBox.innerHTML = `<span>Accedi con Google per usare spazi privati e condivisi.</span>`;
+        sharedRoomBox.innerHTML = `<div class="muted">Accedi per gestire stanze condivise.</div>`;
         return;
       }
       if (spaceMode === "private") {
-        activeSpacePillText.textContent = "Spazio Privato";
-        spaceInfoBox.innerHTML = `<span>Stai usando il tuo <strong>Spazio Privato</strong> (visibile solo al tuo account).</span>`;
+        sharedRoomBox.innerHTML = `<div class="muted">Spazio attivo: <strong>Privato</strong></div>`;
       } else if (activeSharedId) {
         const currentSp = sharedSpaces.find(s => s.id === activeSharedId);
-        const name = currentSp?.name || activeSharedId;
-        activeSpacePillText.textContent = name;
-        spaceInfoBox.innerHTML = `
-          <span>Home fissa: <strong>${escapeHtml(name)}</strong><br/>ID: <code>${escapeHtml(activeSharedId)}</code></span>
-          <button class="btn" type="button" style="padding:6px 10px; font-size:0.78rem;" onclick="copyRoomId('${escapeHtml(activeSharedId)}')">Copia ID</button>
-        `;
-      } else {
-        activeSpacePillText.textContent = "Nessuna stanza";
-        spaceInfoBox.innerHTML = `<span>Nessuna stanza attiva. Clicca <strong>+ Nuova stanza</strong> o <strong>Entra con ID</strong>.</span>`;
-      }
-    }
+        const optionsHtml = sharedSpaces.map(sp =>
+          `<option value="${esc(sp.id)}" ${sp.id === activeSharedId ? "selected" : ""}>${esc(sp.name || sp.id)}</option>`
+        ).join("");
 
-    function render() {
-      if (!currentUser) {
-        homeSummary.style.display = "none";
-        listEl.innerHTML = '<div class="card muted" style="text-align:center; padding:28px 16px;">Accedi con Google in alto a destra per vedere la tua watchlist.</div>';
-        return;
-      }
-      if (spaceMode === "shared" && !activeSharedId) {
-        homeSummary.style.display = "none";
-        listEl.innerHTML = '<div class="card muted" style="text-align:center; padding:28px 16px;">Apri le impostazioni in alto a destra per creare o entrare in una stanza condivisa.</div>';
-        return;
-      }
-
-      homeSummary.style.display = "grid";
-      statTotal.textContent = items.length;
-      statAlta.textContent = items.filter(i => String(i.priority || "").trim().toUpperCase() === "ALTA").length;
-      statCollection.textContent = items.filter(i => i.status === "collection").length;
-
-      const filtered = items.filter(item => {
-        if (currentFilter === "all") return true;
-        if (currentFilter === "movie" || currentFilter === "series") return item.mediaType === currentFilter;
-        return item.status === currentFilter;
-      });
-
-      const prioRank = { ALTA: 0, MEDIA: 1, BASSA: 2 };
-      const statusRank = { collection: 0, general: 1, pending: 2 };
-
-      filtered.sort((a, b) => {
-        if (currentSort === "title") {
-          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
-        }
-        if (currentSort === "status") {
-          const sA = statusRank[a.status] ?? 9;
-          const sB = statusRank[b.status] ?? 9;
-          if (sA !== sB) return sA - sB;
-          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
-        }
-        if (currentSort === "priority") {
-          const pA = prioRank[String(a.priority || "").trim().toUpperCase()] ?? 3;
-          const pB = prioRank[String(b.priority || "").trim().toUpperCase()] ?? 3;
-          if (pA !== pB) return pA - pB;
-          return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
-        }
-        return 0;
-      });
-
-      if (!filtered.length) {
-        listEl.innerHTML = '<div class="card muted" style="text-align:center; padding:28px 16px;">Nessun titolo in questa vista.</div>';
-        return;
-      }
-
-      listEl.innerHTML = filtered.map((item, idx) => {
-        const st = statusLabels[item.status] || statusLabels.pending;
-        const typeLabel = item.mediaType === "series" ? "Serie TV" : "Film";
-        const prioUpper = String(item.priority || "").trim().toUpperCase();
-        const prioClass = prioUpper === "ALTA" ? "prio-alta" : (prioUpper === "MEDIA" ? "prio-media" : (prioUpper === "BASSA" ? "prio-bassa" : ""));
-        const whereBadge = item.where
-          ? `<span class="badge b-where">Dove: ${escapeHtml(item.where)}</span>`
-          : "";
-        const qualityBadge = item.quality
-          ? `<span class="badge b-quality">${escapeHtml(item.quality)}</span>`
-          : "";
-        const priorityBadge = item.priority
-          ? `<span class="badge b-priority">${escapeHtml(item.priority)}</span>`
-          : "";
-        const delay = Math.min(idx * 22, 220);
-        return `
-          <div class="card item ${prioClass}" style="animation-delay:${delay}ms;">
-            <div class="item-main">
-              <div class="item-title">${escapeHtml(item.title)}</div>
-              <div class="meta">
-                <span class="badge b-type">${typeLabel}</span>
-                <span class="badge ${st.cls}">${st.text}</span>
-                ${qualityBadge}
-                ${priorityBadge}
-                ${whereBadge}
-              </div>
-            </div>
-            <button class="del-btn" type="button" title="Elimina" aria-label="Elimina" onclick="deleteWatchItem('${item.id}')">
-              <svg class="ico" viewBox="0 0 24 24">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6"></path>
-                <path d="M14 11v6"></path>
-              </svg>
-            </button>
+        sharedRoomBox.innerHTML = `
+          <label class="field-lbl" for="roomSelector">Stanza condivisa attiva (Home fissa)</label>
+          <select class="input-dark" id="roomSelector">${optionsHtml}</select>
+          <div class="setting-line" style="margin-top:6px;">
+            <span>ID: <code>${esc(activeSharedId)}</code></span>
+            <button class="action-btn" type="button" onclick="copyId('${esc(activeSharedId)}')">Copia ID</button>
           </div>
+          <div class="muted">Stanza: <strong>${esc(currentSp?.name || activeSharedId)}</strong></div>
         `;
-      }).join("");
+        const sel = document.getElementById("roomSelector");
+        if (sel) {
+          sel.addEventListener("change", (e) => {
+            activeSharedId = e.target.value;
+            savePrefs();
+            subscribeItems();
+          });
+        }
+      } else {
+        sharedRoomBox.innerHTML = `<div class="muted">Nessuna stanza condivisa trovata. Crea o entra con ID.</div>`;
+      }
     }
 
-    window.deleteWatchItem = async function(id) {
-      const colRef = getItemsCollectionRef();
+    function isItemAvailable(item) {
+      return item.status === "collection" || Boolean(item.available);
+    }
+
+    function buildCardHtml(item, idx) {
+      const done = isItemAvailable(item);
+      const prio = String(item.priority || "").trim().toUpperCase();
+      const qual = String(item.quality || "").trim();
+      const where = String(item.where || "").trim();
+      const notes = String(item.notes || "").trim();
+
+      const prioCardCls = done ? "" : (prio === "ALTA" ? "" : (prio === "MEDIA" ? "prio-media" : (prio === "BASSA" ? "prio-bassa" : "")));
+      const prioBadge = prio ? `<span class="pill pill-${prio.toLowerCase()}">${esc(prio)}</span>` : "";
+      const qualBadge = qual ? `<span class="pill pill-qual">${esc(qual)}</span>` : "";
+      const doneBadge = done ? `<span class="pill pill-done">DISPONIBILE</span>` : "";
+      const extraText = [where ? `Dove: ${where}` : "", notes].filter(Boolean).join(" • ");
+      const extraBadge = extraText ? `<span class="pill pill-info">${esc(extraText)}</span>` : "";
+
+      return `
+        <div class="movie-card ${prioCardCls} ${done ? "is-done" : ""}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
+          <button class="check-box" type="button" aria-label="Segna disponibile" onclick="toggleDone('${item.id}', ${!done})">
+            ${done ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
+          </button>
+          <div class="movie-body">
+            <div class="movie-title">${esc(item.title)}</div>
+            <div class="badges">
+              ${doneBadge}
+              ${prioBadge}
+              ${qualBadge}
+              ${extraBadge}
+            </div>
+          </div>
+          <button class="edit-btn" type="button" onclick="openEdit('${item.id}')">Modifica</button>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const total = items.length;
+      const availCount = items.filter(isItemAvailable).length;
+      countPill.textContent = `${total}/${total}`;
+
+      if (!currentUser) {
+        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Accedi con Google per caricare e sincronizzare la tua lista.</div>`;
+        availList.innerHTML = `<div class="panel muted" style="text-align:center;">Accedi con Google per vedere i titoli disponibili.</div>`;
+        updateStats();
+        return;
+      }
+
+      if (spaceMode === "shared" && !activeSharedId) {
+        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Vai su <strong>Impostazioni</strong> per creare una stanza condivisa o entrare con un ID.</div>`;
+        availList.innerHTML = queueList.innerHTML;
+        updateStats();
+        return;
+      }
+
+      // Vista In coda
+      const qTerm = searchQueue.trim().toLowerCase();
+      const filteredQueue = items.filter(it => {
+        if (hideDone && isItemAvailable(it)) return false;
+        if (only4k && String(it.quality || "").trim().toUpperCase() !== "4K") return false;
+        if (onlyAlta && String(it.priority || "").trim().toUpperCase() !== "ALTA") return false;
+        if (qTerm && !String(it.title || "").toLowerCase().includes(qTerm)) return false;
+        return true;
+      });
+
+      queueList.innerHTML = filteredQueue.length
+        ? filteredQueue.map((it, i) => buildCardHtml(it, i)).join("")
+        : `<div class="panel muted" style="text-align:center;">Nessun titolo corrisponde ai filtri.</div>`;
+
+      // Vista Disponibili
+      const aTerm = searchAvail.trim().toLowerCase();
+      const filteredAvail = items.filter(it => {
+        if (!isItemAvailable(it)) return false;
+        if (aTerm && !String(it.title || "").toLowerCase().includes(aTerm)) return false;
+        return true;
+      });
+
+      availList.innerHTML = filteredAvail.length
+        ? filteredAvail.map((it, i) => buildCardHtml(it, i)).join("")
+        : `<div class="panel muted" style="text-align:center;">Nessun titolo segnato come disponibile (${availCount} totali).</div>`;
+
+      updateStats();
+    }
+
+    function updateStats() {
+      const total = items.length;
+      const avail = items.filter(isItemAvailable).length;
+      const pending = total - avail;
+      const alta = items.filter(it => String(it.priority || "").trim().toUpperCase() === "ALTA").length;
+
+      document.getElementById("stTotal").textContent = total;
+      document.getElementById("stPending").textContent = pending;
+      document.getElementById("stAvail").textContent = avail;
+      document.getElementById("stAlta").textContent = alta;
+
+      let c4k = 0, c1080 = 0, c720 = 0, cNone = 0;
+      items.forEach(it => {
+        const q = String(it.quality || "").trim().toUpperCase();
+        if (q === "4K") c4k++;
+        else if (q === "1080P") c1080++;
+        else if (q === "720P") c720++;
+        else cNone++;
+      });
+
+      document.getElementById("q4k").textContent = c4k;
+      document.getElementById("q1080").textContent = c1080;
+      document.getElementById("q720").textContent = c720;
+      document.getElementById("qNone").textContent = cNone;
+    }
+
+    window.toggleDone = async function(id, nextDone) {
+      const colRef = getItemsRef();
       if (!colRef) return;
-      await deleteDoc(doc(colRef, id));
+      await updateDoc(doc(colRef, id), {
+        available: nextDone,
+        status: nextDone ? "collection" : "pending",
+        updatedAt: serverTimestamp()
+      });
     };
 
-    openAddBtn.addEventListener("click", () => addModal.classList.add("open"));
-    document.getElementById("closeAddBtn").addEventListener("click", () => addModal.classList.remove("open"));
-    addModal.addEventListener("click", (e) => { if (e.target === addModal) addModal.classList.remove("open"); });
+    window.openEdit = function(id) {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      editingId = id;
+      document.getElementById("editTitle").value = item.title || "";
+      document.getElementById("editPriority").value = String(item.priority || "").trim().toUpperCase();
+      document.getElementById("editQuality").value = String(item.quality || "").trim();
+      document.getElementById("editType").value = item.mediaType === "series" ? "series" : "movie";
+      document.getElementById("editWhere").value = item.where || "";
+      document.getElementById("editNotes").value = item.notes || "";
+      document.getElementById("editAvailable").checked = isItemAvailable(item);
+      editModal.classList.add("open");
+    };
 
-    openSettingsBtn.addEventListener("click", () => settingsModal.classList.add("open"));
-    activeSpacePill.addEventListener("click", () => settingsModal.classList.add("open"));
-    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
-    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
+    document.getElementById("closeEditBtn").addEventListener("click", () => {
+      editingId = null;
+      editModal.classList.remove("open");
+    });
+    editModal.addEventListener("click", (e) => {
+      if (e.target === editModal) {
+        editingId = null;
+        editModal.classList.remove("open");
+      }
+    });
 
+    document.getElementById("saveEditBtn").addEventListener("click", async () => {
+      if (!editingId) return;
+      const colRef = getItemsRef();
+      if (!colRef) return;
+      const title = document.getElementById("editTitle").value.trim();
+      if (!title) return;
+      const avail = document.getElementById("editAvailable").checked;
+
+      await updateDoc(doc(colRef, editingId), {
+        title,
+        priority: document.getElementById("editPriority").value,
+        quality: document.getElementById("editQuality").value,
+        mediaType: document.getElementById("editType").value,
+        where: document.getElementById("editWhere").value.trim(),
+        notes: document.getElementById("editNotes").value.trim(),
+        available: avail,
+        status: avail ? "collection" : "pending",
+        updatedAt: serverTimestamp()
+      });
+
+      editingId = null;
+      editModal.classList.remove("open");
+    });
+
+    document.getElementById("deleteSingleBtn").addEventListener("click", async () => {
+      if (!editingId) return;
+      const colRef = getItemsRef();
+      if (!colRef) return;
+      if (!confirm("Vuoi eliminare definitivamente questo titolo?")) return;
+      await deleteDoc(doc(colRef, editingId));
+      editingId = null;
+      editModal.classList.remove("open");
+    });
+
+    // Aggiungi titolo rapido
     document.getElementById("addBtn").addEventListener("click", async () => {
       if (!currentUser) return alert("Accedi prima con Google.");
-      const colRef = getItemsCollectionRef();
+      const colRef = getItemsRef();
       if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
-
       const title = document.getElementById("titleInput").value.trim();
       if (!title) return;
 
       await addDoc(colRef, {
         title,
-        mediaType: document.getElementById("typeInput").value,
-        status: document.getElementById("statusInput").value,
-        where: document.getElementById("whereInput").value.trim(),
-        quality: document.getElementById("qualityInput").value.trim(),
+        mediaType: "movie",
+        status: "pending",
+        available: false,
         priority: document.getElementById("priorityInput").value,
+        quality: document.getElementById("qualityInput").value,
+        where: "",
+        notes: "",
         createdBy: currentUser.uid,
         createdAt: serverTimestamp()
       });
 
       document.getElementById("titleInput").value = "";
-      document.getElementById("whereInput").value = "";
-      document.getElementById("qualityInput").value = "";
       document.getElementById("priorityInput").value = "";
-      addModal.classList.remove("open");
+      document.getElementById("qualityInput").value = "";
     });
 
-    importJsonBtn.addEventListener("click", () => {
-      if (!currentUser) return alert("Accedi prima con Google.");
-      if (!getItemsCollectionRef()) return alert("Seleziona o crea prima una stanza condivisa.");
-      importJsonInput.value = "";
-      importJsonInput.click();
+    // Ricerca e filtri
+    document.getElementById("searchQueueInput").addEventListener("input", (e) => {
+      searchQueue = e.target.value;
+      renderAll();
+    });
+    document.getElementById("searchAvailInput").addEventListener("input", (e) => {
+      searchAvail = e.target.value;
+      renderAll();
+    });
+    document.getElementById("hideDoneBtn").addEventListener("click", (e) => {
+      hideDone = !hideDone;
+      e.target.classList.toggle("active", hideDone);
+      renderAll();
+    });
+    document.getElementById("only4kBtn").addEventListener("click", (e) => {
+      only4k = !only4k;
+      e.target.classList.toggle("active", only4k);
+      renderAll();
+    });
+    document.getElementById("onlyAltaBtn").addEventListener("click", (e) => {
+      onlyAlta = !onlyAlta;
+      e.target.classList.toggle("active", onlyAlta);
+      renderAll();
     });
 
-    importJsonInput.addEventListener("change", async (event) => {
-      const file = event.target.files?.[0];
-      if (!file || !currentUser) return;
-      const colRef = getItemsCollectionRef();
-      if (!colRef) return;
-
-      try {
-        const rawText = await file.text();
-        const parsed = JSON.parse(rawText);
-        if (!Array.isArray(parsed)) {
-          alert("Il file JSON deve contenere un array [...] di oggetti.");
-          return;
-        }
-
-        const overwriteExisting = confirm(
-          "Vuoi sovrascrivere/aggiornare i titoli già presenti con lo stesso nome?\n\n- OK: aggiorna gli esistenti e aggiunge i nuovi\n- Annulla: aggiunge tutti senza sovrascrivere"
-        );
-
-        importJsonBtn.disabled = true;
-        exportJsonBtn.disabled = true;
-        deleteAllBtn.disabled = true;
-
-        const existingSnap = overwriteExisting ? await getDocs(colRef) : null;
-        const existingByKey = new Map();
-        if (existingSnap) {
-          existingSnap.docs.forEach(d => {
-            const key = normalizeTitle(d.data()?.title);
-            if (key && !existingByKey.has(key)) existingByKey.set(key, d.ref);
-          });
-        }
-
-        let created = 0, updated = 0, processed = 0;
-        for (const row of parsed) {
-          const title = String(row.title || "").trim();
-          if (!title) continue;
-
-          const mediaType = row.mediaType === "series" || row.type === "Serie TV" ? "series" : "movie";
-          const status = ["collection", "general", "pending"].includes(row.status)
-            ? row.status
-            : (row.available ? "collection" : "pending");
-
-          const payload = {
-            title,
-            mediaType,
-            status,
-            where: String(row.where || "").trim(),
-            quality: String(row.quality || "").trim(),
-            priority: String(row.priority || "").trim(),
-            updatedAt: serverTimestamp()
-          };
-
-          const existingRef = overwriteExisting ? existingByKey.get(normalizeTitle(title)) : null;
-          if (existingRef) {
-            await updateDoc(existingRef, payload);
-            updated++;
-          } else {
-            await addDoc(colRef, { ...payload, createdBy: currentUser.uid, createdAt: serverTimestamp() });
-            created++;
-          }
-          processed++;
-          importJsonBtn.querySelector("span").textContent = `${processed}/${parsed.length}...`;
-        }
-
-        alert(`Fatto!\nNuovi aggiunti: ${created}\nAggiornati: ${updated}`);
-      } catch (err) {
-        console.error("Errore importazione JSON:", err);
-        alert("Errore durante l'importazione JSON. Controlla il file o la Console.");
-      } finally {
-        importJsonBtn.disabled = false;
-        exportJsonBtn.disabled = false;
-        deleteAllBtn.disabled = false;
-        importJsonBtn.querySelector("span").textContent = "Importa JSON";
-      }
-    });
-
-    exportJsonBtn.addEventListener("click", async () => {
-      if (!currentUser) return alert("Accedi prima con Google.");
-      const colRef = getItemsCollectionRef();
-      if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
-
-      try {
-        exportJsonBtn.disabled = true;
-        const snap = await getDocs(colRef);
-        const exportData = snap.docs.map(d => {
-          const data = d.data() || {};
-          return {
-            title: data.title || "",
-            mediaType: data.mediaType || "movie",
-            status: data.status || "pending",
-            where: data.where || "",
-            quality: data.quality || "",
-            priority: data.priority || "",
-            available: data.status === "collection"
-          };
+    // Cambio tab inferiore
+    const views = {
+      queue: document.getElementById("viewQueue"),
+      available: document.getElementById("viewAvailable"),
+      stats: document.getElementById("viewStats"),
+      settings: document.getElementById("viewSettings")
+    };
+    document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        Object.entries(views).forEach(([k, el]) => {
+          el.style.display = k === tab ? "block" : "none";
         });
-
-        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const label = spaceMode === "private" ? "privato" : (activeSharedId || "condiviso");
-        const dateStr = new Date().toISOString().slice(0, 10);
-
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `watchlist-${label}-${dateStr}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      } catch (err) {
-        console.error("Errore esportazione JSON:", err);
-        alert("Errore durante l'esportazione JSON.");
-      } finally {
-        exportJsonBtn.disabled = false;
-      }
+      });
     });
 
-    deleteAllBtn.addEventListener("click", async () => {
+    // Aggiorna manuale + auto-refresh ogni 20s
+    document.getElementById("refreshBtn").addEventListener("click", () => {
       if (!currentUser) return alert("Accedi prima con Google.");
-      const colRef = getItemsCollectionRef();
-      if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
-
-      const spaceName = spaceMode === "private"
-        ? "Spazio Privato"
-        : (sharedSpaces.find(s => s.id === activeSharedId)?.name || activeSharedId);
-
-      if (!confirm(`Vuoi eliminare TUTTI i titoli da "${spaceName}"?`)) return;
-      if (prompt(`Scrivi ELIMINA per confermare lo svuotamento di "${spaceName}":`) !== "ELIMINA") {
-        return alert("Operazione annullata.");
-      }
-
-      try {
-        importJsonBtn.disabled = true;
-        exportJsonBtn.disabled = true;
-        deleteAllBtn.disabled = true;
-        const snap = await getDocs(colRef);
-        let deleted = 0;
-        for (const docSnap of snap.docs) {
-          await deleteDoc(docSnap.ref);
-          deleted++;
-          deleteAllBtn.querySelector("span").textContent = `Eliminazione (${deleted}/${snap.size})...`;
-        }
-        alert(`Eliminati ${deleted} titoli.`);
-      } catch (err) {
-        console.error("Errore eliminazione:", err);
-        alert("Errore durante l'eliminazione.");
-      } finally {
-        importJsonBtn.disabled = false;
-        exportJsonBtn.disabled = false;
-        deleteAllBtn.disabled = false;
-        deleteAllBtn.querySelector("span").textContent = "Elimina tutto dallo spazio attivo";
-      }
+      subscribeItems();
+      syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
     });
 
+    const autoRefreshChk = document.getElementById("autoRefreshChk");
+    setInterval(() => {
+      if (currentUser && autoRefreshChk.checked && getItemsRef()) {
+        syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
+      }
+    }, 20000);
+
+    // Stanze privato / condiviso
     modePrivateBtn.addEventListener("click", () => {
       spaceMode = "private";
-      saveSpacePrefs();
-      updateSpaceUI();
-      subscribeToItems();
+      savePrefs();
+      renderSpaceControls();
+      subscribeItems();
     });
-
     modeSharedBtn.addEventListener("click", async () => {
       spaceMode = "shared";
-      saveSpacePrefs();
-      await loadSharedSpaces();
-      subscribeToItems();
+      savePrefs();
+      await loadSpaces();
+      subscribeItems();
     });
-
-    sharedSpaceSelect.addEventListener("change", (e) => {
-      activeSharedId = e.target.value;
-      saveSpacePrefs();
-      updateSpaceUI();
-      subscribeToItems();
-    });
-
-    document.getElementById("createSharedBtn").addEventListener("click", async () => {
+    document.getElementById("createRoomBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const name = prompt("Nome della stanza condivisa:");
+      const name = prompt("Nome stanza condivisa:");
       if (!name || !name.trim()) return;
-      const newRef = await addDoc(collection(db, "sharedSpaces"), {
+      const ref = await addDoc(collection(db, "sharedSpaces"), {
         name: name.trim(),
         members: [currentUser.uid],
         createdAt: serverTimestamp()
       });
-      activeSharedId = newRef.id;
+      activeSharedId = ref.id;
       spaceMode = "shared";
-      saveSpacePrefs();
-      await loadSharedSpaces();
-      subscribeToItems();
-      alert(`Stanza creata!\nID invito: ${newRef.id}`);
+      savePrefs();
+      await loadSpaces();
+      subscribeItems();
+      alert(`Stanza creata! ID: ${ref.id}`);
     });
-
-    document.getElementById("joinSharedBtn").addEventListener("click", async () => {
+    document.getElementById("joinRoomBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const spaceId = prompt("Incolla l'ID della stanza condivisa:");
-      if (!spaceId || !spaceId.trim()) return;
-      const cleanId = spaceId.trim();
-      const spRef = doc(db, "sharedSpaces", cleanId);
-      const spSnap = await getDoc(spRef);
-      if (!spSnap.exists()) return alert("Stanza non trovata.");
-      await setDoc(spRef, { members: arrayUnion(currentUser.uid) }, { merge: true });
-      activeSharedId = cleanId;
+      const id = prompt("Incolla ID stanza:");
+      if (!id || !id.trim()) return;
+      const clean = id.trim();
+      const snap = await getDoc(doc(db, "sharedSpaces", clean));
+      if (!snap.exists()) return alert("Stanza non trovata.");
+      await setDoc(doc(db, "sharedSpaces", clean), { members: arrayUnion(currentUser.uid) }, { merge: true });
+      activeSharedId = clean;
       spaceMode = "shared";
-      saveSpacePrefs();
-      await loadSharedSpaces();
-      subscribeToItems();
+      savePrefs();
+      await loadSpaces();
+      subscribeItems();
     });
 
-    document.querySelectorAll(".nav-item[data-filter]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-item[data-filter]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        render();
-      });
+    // Import / Export / Elimina tutto JSON
+    const importInput = document.getElementById("importJsonInput");
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      if (!currentUser) return alert("Accedi prima con Google.");
+      if (!getItemsRef()) return alert("Seleziona o crea prima una stanza condivisa.");
+      importInput.value = "";
+      importInput.click();
     });
 
-    authBtn.addEventListener("click", async () => {
-      if (currentUser) {
-        await signOut(auth);
-      } else {
-        await signInWithPopup(auth, provider);
+    importInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      const colRef = getItemsRef();
+      if (!file || !colRef) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed)) return alert("Il JSON deve essere un array [...]");
+        const overwrite = confirm("Vuoi aggiornare/sovrascrivere i titoli con lo stesso nome?\nOK = aggiorna esistenti, Annulla = aggiungi tutti");
+        const existingSnap = overwrite ? await getDocs(colRef) : null;
+        const mapByTitle = new Map();
+        if (existingSnap) {
+          existingSnap.docs.forEach(d => {
+            const k = normTitle(d.data()?.title);
+            if (k && !mapByTitle.has(k)) mapByTitle.set(k, d.ref);
+          });
+        }
+        let added = 0, updated = 0;
+        for (const row of parsed) {
+          const title = String(row.title || "").trim();
+          if (!title) continue;
+          const avail = row.status === "collection" || Boolean(row.available);
+          const payload = {
+            title,
+            mediaType: row.mediaType === "series" ? "series" : "movie",
+            status: avail ? "collection" : (["collection", "general", "pending"].includes(row.status) ? row.status : "pending"),
+            available: avail,
+            priority: String(row.priority || "").trim(),
+            quality: String(row.quality || "").trim(),
+            where: String(row.where || "").trim(),
+            notes: String(row.notes || "").trim(),
+            updatedAt: serverTimestamp()
+          };
+          const found = overwrite ? mapByTitle.get(normTitle(title)) : null;
+          if (found) {
+            await updateDoc(found, payload);
+            updated++;
+          } else {
+            await addDoc(colRef, { ...payload, createdBy: currentUser.uid, createdAt: serverTimestamp() });
+            added++;
+          }
+        }
+        alert(`Importazione completata!\nAggiunti: ${added}\nAggiornati: ${updated}`);
+      } catch (err) {
+        console.error(err);
+        alert("Errore durante l'importazione JSON.");
       }
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", async () => {
+      const colRef = getItemsRef();
+      if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
+      const snap = await getDocs(colRef);
+      const data = snap.docs.map(d => {
+        const x = d.data() || {};
+        return {
+          title: x.title || "",
+          mediaType: x.mediaType || "movie",
+          status: isItemAvailable(x) ? "collection" : (x.status || "pending"),
+          available: isItemAvailable(x),
+          priority: x.priority || "",
+          quality: x.quality || "",
+          where: x.where || "",
+          notes: x.notes || ""
+        };
+      });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lista-film-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("deleteAllBtn").addEventListener("click", async () => {
+      const colRef = getItemsRef();
+      if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
+      if (!confirm("Vuoi eliminare TUTTI i titoli dallo spazio attivo?")) return;
+      if (prompt("Scrivi ELIMINA per confermare:") !== "ELIMINA") return;
+      const snap = await getDocs(colRef);
+      for (const docSnap of snap.docs) {
+        await deleteDoc(docSnap.ref);
+      }
+      alert(`Eliminati ${snap.size} titoli.`);
+    });
+
+    // Auth
+    authBtn.addEventListener("click", async () => {
+      if (currentUser) await signOut(auth);
+      else await signInWithPopup(auth, provider);
     });
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
         authBtn.textContent = "Esci";
-        userSubtitle.textContent = user.displayName || user.email;
-        openSettingsBtn.style.display = "inline-flex";
-        openAddBtn.style.display = "inline-flex";
-        topControls.style.display = "flex";
-        await loadSharedSpaces();
-        updateSpaceUI();
-        subscribeToItems();
+        accountEmailLbl.textContent = user.email || user.displayName || "Connesso";
+        syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
+        await loadSpaces();
+        subscribeItems();
       } else {
         if (unsubscribeItems) unsubscribeItems();
         items = [];
         authBtn.textContent = "Accedi";
-        userSubtitle.textContent = "Accedi con Google per sincronizzare";
-        openSettingsBtn.style.display = "none";
-        openAddBtn.style.display = "none";
-        topControls.style.display = "none";
-        homeSummary.style.display = "none";
-        updateSpaceUI();
-        render();
+        accountEmailLbl.textContent = "Non connesso";
+        syncSub.textContent = "Accedi per sincronizzare";
+        renderSpaceControls();
+        renderAll();
       }
     });
 
@@ -1301,11 +1437,12 @@
       window.addEventListener("load", () => {
         navigator.serviceWorker
           .register("/watchlist/sw.js", { scope: "/watchlist/" })
-          .catch((err) => console.error("Errore registrazione SW:", err));
+          .catch(err => console.error("Errore SW:", err));
       });
     }
 
-    render();
+    renderSpaceControls();
+    renderAll();
   </script>
 </body>
 </html>
