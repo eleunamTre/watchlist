@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Watchlist</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#e8d5e0" />
+  <meta name="theme_color" content="#e8d5e0" />
   <style>
     :root {
       --bg: #fdf8f6;
@@ -24,7 +24,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 720px; margin: 0 auto; }
+    .container { max-width: 760px; margin: 0 auto; }
     header {
       display: flex; justify-content: space-between; align-items: center;
       gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
@@ -38,6 +38,9 @@
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .space-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .chip {
@@ -65,10 +68,11 @@
     .b-general { background: var(--gen-bg); color: var(--gen-text); }
     .b-pending { background: var(--pend-bg); color: var(--pend-text); }
     .muted { color: var(--muted); font-size: 0.88rem; }
-    .notice {
-      background: #fff6e8; border: 1px solid #f0d7b5; color: #6e4b1f;
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem;
+    .info-box {
+      background: #f8f2f6; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; margin-top: 8px;
     }
+    code { background: #f2ecee; padding: 2px 5px; border-radius: 5px; }
   </style>
 </head>
 <body>
@@ -76,15 +80,24 @@
     <header>
       <div>
         <h1>Watchlist</h1>
-        <div class="muted" id="spaceSubtitle">Spazio di anteprima locale</div>
+        <div class="muted" id="userSubtitle">Accedi con Google per sincronizzare i tuoi spazi</div>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <button class="btn btn-primary" id="authBtn">Accedi con Google</button>
       </div>
     </header>
 
-    <div class="notice" id="setupNotice">
-      Modalità anteprima: i dati sono salvati solo nel browser finché non incolli il tuo <strong>firebaseConfig</strong> in <code>index.html</code>.
+    <div class="card" id="spacesCard" style="display:none;">
+      <div class="space-bar">
+        <button class="chip active" id="modePrivateBtn">Spazio Privato</button>
+        <button class="chip" id="modeSharedBtn">Spazio Condiviso</button>
+        <select id="sharedSpaceSelect" style="max-width:220px; display:none;"></select>
+        <button class="btn" id="createSharedBtn">+ Nuova stanza</button>
+        <button class="btn" id="joinSharedBtn">Entra con ID</button>
+      </div>
+      <div class="info-box" id="spaceInfoBox">
+        Stai usando il tuo <strong>Spazio Privato</strong>.
+      </div>
     </div>
 
     <div class="card">
@@ -101,7 +114,7 @@
         </select>
       </div>
       <div style="display:flex; gap:8px;">
-        <input id="whereInput" type="text" placeholder="Dove (opzionale: Netflix, Prime, Jellyfin, Cinema...)" />
+        <input id="whereInput" type="text" placeholder="Dove (es. Netflix, Prime, Jellyfin, Cinema...)" />
         <button class="btn btn-primary" id="addBtn">Aggiungi</button>
       </div>
     </div>
@@ -111,40 +124,145 @@
       <button class="chip" data-filter="movie">Film</button>
       <button class="chip" data-filter="series">Serie TV</button>
       <button class="chip" data-filter="collection">In collezione</button>
-      <button class="chip" data-filter="general">Disponibili</button>
+      <button class="chip" data-filter="general">Disponibili in generale</button>
     </div>
 
     <div id="list"></div>
   </div>
 
-  <script>
-    // Quando avrai creato il progetto Firebase, incolla qui il tuo firebaseConfig
-    const FIREBASE_CONFIGURED = false;
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDoc,
+      getDocs, query, where, orderBy, onSnapshot, arrayUnion, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     const firebaseConfig = {
-      apiKey: "INCOLLA_QUI",
-      authDomain: "INCOLLA_QUI",
-      projectId: "INCOLLA_QUI",
-      storageBucket: "INCOLLA_QUI",
-      messagingSenderId: "INCOLLA_QUI",
-      appId: "INCOLLA_QUI"
+      apiKey: "AIzaSyCK4prw573DnjKEBZfU74o5yhBPJ_mg_-w",
+      authDomain: "watchlist-app-28273.firebaseapp.com",
+      projectId: "watchlist-app-28273",
+      storageBucket: "watchlist-app-28273.firebasestorage.app",
+      messagingSenderId: "25207666901",
+      appId: "1:25207666901:web:2445af9e4ae67292590a5c"
     };
 
-    const STORAGE_KEY = "watchlist_preview_items_v1";
-    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let spaceMode = "private"; // "private" | "shared"
+    let sharedSpaces = [];
+    let activeSharedId = null;
     let currentFilter = "all";
+    let items = [];
+    let unsubscribeItems = null;
 
     const listEl = document.getElementById("list");
+    const authBtn = document.getElementById("authBtn");
+    const userSubtitle = document.getElementById("userSubtitle");
+    const spacesCard = document.getElementById("spacesCard");
+    const spaceInfoBox = document.getElementById("spaceInfoBox");
+    const sharedSpaceSelect = document.getElementById("sharedSpaceSelect");
+
     const statusLabels = {
       collection: { text: "In collezione", cls: "b-collection" },
-      general: { text: "Disponibile", cls: "b-general" },
+      general: { text: "Disponibile in generale", cls: "b-general" },
       pending: { text: "Da recuperare", cls: "b-pending" }
     };
 
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function getItemsCollectionRef() {
+      if (!currentUser) return null;
+      if (spaceMode === "private") {
+        return collection(db, "users", currentUser.uid, "items");
+      }
+      if (!activeSharedId) return null;
+      return collection(db, "sharedSpaces", activeSharedId, "items");
+    }
+
+    function subscribeToItems() {
+      if (unsubscribeItems) {
+        unsubscribeItems();
+        unsubscribeItems = null;
+      }
+      items = [];
+      render();
+
+      const colRef = getItemsCollectionRef();
+      if (!colRef) return;
+
+      const q = query(colRef, orderBy("createdAt", "desc"));
+      unsubscribeItems = onSnapshot(q, (snap) => {
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      }, (err) => {
+        console.error(err);
+        listEl.innerHTML = `<div class="card muted">Errore di lettura Firestore: ${escapeHtml(err.message)}</div>`;
+      });
+    }
+
+    async function loadSharedSpaces() {
+      if (!currentUser) return;
+      const q = query(collection(db, "sharedSpaces"), where("members", "array-contains", currentUser.uid));
+      const snap = await getDocs(q);
+      sharedSpaces = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      sharedSpaceSelect.innerHTML = "";
+      if (!sharedSpaces.length) {
+        activeSharedId = null;
+        sharedSpaceSelect.style.display = "none";
+      } else {
+        sharedSpaceSelect.style.display = "inline-block";
+        sharedSpaces.forEach(sp => {
+          const opt = document.createElement("option");
+          opt.value = sp.id;
+          opt.textContent = sp.name || sp.id;
+          sharedSpaceSelect.appendChild(opt);
+        });
+        if (!activeSharedId || !sharedSpaces.some(s => s.id === activeSharedId)) {
+          activeSharedId = sharedSpaces[0].id;
+        }
+        sharedSpaceSelect.value = activeSharedId;
+      }
+      updateSpaceInfo();
+      if (spaceMode === "shared") subscribeToItems();
+    }
+
+    function updateSpaceInfo() {
+      if (!currentUser) {
+        spaceInfoBox.innerHTML = "Accedi con Google per usare spazi privati e condivisi.";
+        return;
+      }
+      if (spaceMode === "private") {
+        spaceInfoBox.innerHTML = `Stai usando il tuo <strong>Spazio Privato</strong> (visibile solo al tuo account).`;
+      } else if (activeSharedId) {
+        const currentSp = sharedSpaces.find(s => s.id === activeSharedId);
+        spaceInfoBox.innerHTML = `Stanza condivisa: <strong>${escapeHtml(currentSp?.name || activeSharedId)}</strong> — ID invito: <code>${escapeHtml(activeSharedId)}</code>`;
+      } else {
+        spaceInfoBox.innerHTML = `Nessuna stanza condivisa attiva. Clicca <strong>+ Nuova stanza</strong> o <strong>Entra con ID</strong>.`;
+      }
     }
 
     function render() {
+      if (!currentUser) {
+        listEl.innerHTML = '<div class="card muted">Effettua l\'accesso con Google in alto a destra per caricare o salvare i tuoi titoli.</div>';
+        return;
+      }
+      if (spaceMode === "shared" && !activeSharedId) {
+        listEl.innerHTML = '<div class="card muted">Crea o unisciti a una stanza condivisa per visualizzare i titoli in comune.</div>';
+        return;
+      }
+
       const filtered = items.filter(item => {
         if (currentFilter === "all") return true;
         if (currentFilter === "movie" || currentFilter === "series") return item.mediaType === currentFilter;
@@ -152,14 +270,16 @@
       });
 
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="card muted">Nessun titolo in questo filtro. Aggiungine uno qui sopra!</div>';
+        listEl.innerHTML = '<div class="card muted">Nessun titolo trovato con questo filtro.</div>';
         return;
       }
 
       listEl.innerHTML = filtered.map(item => {
         const st = statusLabels[item.status] || statusLabels.pending;
         const typeLabel = item.mediaType === "series" ? "Serie TV" : "Film";
-        const whereHtml = item.where ? `<span class="badge" style="background:#f3eef1;">${escapeHtml(item.where)}</span>` : "";
+        const whereBadge = item.where
+          ? `<span class="badge" style="background:#f3eef1;">Dove: ${escapeHtml(item.where)}</span>`
+          : "";
         return `
           <div class="card item">
             <div>
@@ -167,55 +287,141 @@
               <div class="meta">
                 <span class="badge b-type">${typeLabel}</span>
                 <span class="badge ${st.cls}">${st.text}</span>
-                ${whereHtml}
+                ${whereBadge}
               </div>
             </div>
-            <button class="btn" onclick="removeItem('${item.id}')">Elimina</button>
+            <button class="btn" onclick="deleteWatchItem('${item.id}')">Elimina</button>
           </div>
         `;
       }).join("");
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
-    }
-
-    window.removeItem = function(id) {
-      items = items.filter(i => i.id !== id);
-      saveLocal();
-      render();
+    window.deleteWatchItem = async function(id) {
+      const colRef = getItemsCollectionRef();
+      if (!colRef) return;
+      await deleteDoc(doc(colRef, id));
     };
 
-    document.getElementById("addBtn").addEventListener("click", () => {
+    document.getElementById("addBtn").addEventListener("click", async () => {
+      if (!currentUser) {
+        alert("Accedi prima con Google.");
+        return;
+      }
+      const colRef = getItemsCollectionRef();
+      if (!colRef) {
+        alert("Seleziona o crea prima una stanza condivisa.");
+        return;
+      }
       const title = document.getElementById("titleInput").value.trim();
       if (!title) return;
-      items.unshift({
-        id: String(Date.now()),
+
+      await addDoc(colRef, {
         title,
         mediaType: document.getElementById("typeInput").value,
         status: document.getElementById("statusInput").value,
-        where: document.getElementById("whereInput").value.trim()
+        where: document.getElementById("whereInput").value.trim(),
+        createdBy: currentUser.uid,
+        createdAt: serverTimestamp()
       });
+
       document.getElementById("titleInput").value = "";
       document.getElementById("whereInput").value = "";
-      saveLocal();
-      render();
     });
 
-    document.querySelectorAll(".chip").forEach(btn => {
+    document.getElementById("modePrivateBtn").addEventListener("click", () => {
+      spaceMode = "private";
+      document.getElementById("modePrivateBtn").classList.add("active");
+      document.getElementById("modeSharedBtn").classList.remove("active");
+      updateSpaceInfo();
+      subscribeToItems();
+    });
+
+    document.getElementById("modeSharedBtn").addEventListener("click", async () => {
+      spaceMode = "shared";
+      document.getElementById("modeSharedBtn").classList.add("active");
+      document.getElementById("modePrivateBtn").classList.remove("active");
+      await loadSharedSpaces();
+      subscribeToItems();
+    });
+
+    sharedSpaceSelect.addEventListener("change", (e) => {
+      activeSharedId = e.target.value;
+      updateSpaceInfo();
+      subscribeToItems();
+    });
+
+    document.getElementById("createSharedBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const name = prompt("Nome della stanza condivisa (es. Watchlist Coppia / Amici):");
+      if (!name || !name.trim()) return;
+      const newRef = await addDoc(collection(db, "sharedSpaces"), {
+        name: name.trim(),
+        members: [currentUser.uid],
+        createdAt: serverTimestamp()
+      });
+      activeSharedId = newRef.id;
+      spaceMode = "shared";
+      document.getElementById("modeSharedBtn").classList.add("active");
+      document.getElementById("modePrivateBtn").classList.remove("active");
+      await loadSharedSpaces();
+      subscribeToItems();
+      alert(`Stanza creata! Condividi questo ID per far entrare l'altra persona:\n${newRef.id}`);
+    });
+
+    document.getElementById("joinSharedBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const spaceId = prompt("Incolla l'ID della stanza condivisa:");
+      if (!spaceId || !spaceId.trim()) return;
+      const cleanId = spaceId.trim();
+      const spRef = doc(db, "sharedSpaces", cleanId);
+      const spSnap = await getDoc(spRef);
+      if (!spSnap.exists()) {
+        alert("Stanza non trovata. Controlla l'ID.");
+        return;
+      }
+      await setDoc(spRef, { members: arrayUnion(currentUser.uid) }, { merge: true });
+      activeSharedId = cleanId;
+      spaceMode = "shared";
+      document.getElementById("modeSharedBtn").classList.add("active");
+      document.getElementById("modePrivateBtn").classList.remove("active");
+      await loadSharedSpaces();
+      subscribeToItems();
+    });
+
+    document.querySelectorAll(".chip[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".chip[data-filter]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentFilter = btn.dataset.filter;
         render();
       });
     });
 
-    document.getElementById("authBtn").addEventListener("click", () => {
-      if (!FIREBASE_CONFIGURED) {
-        alert("Per attivare il login Google e la sincronizzazione tra spazi condivisi/privati, crea il progetto su Firebase e incolla il tuo firebaseConfig in index.html.");
+    authBtn.addEventListener("click", async () => {
+      if (currentUser) {
+        await signOut(auth);
+      } else {
+        await signInWithPopup(auth, provider);
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        authBtn.textContent = "Esci";
+        userSubtitle.textContent = `Connesso come ${user.displayName || user.email}`;
+        spacesCard.style.display = "block";
+        await loadSharedSpaces();
+        updateSpaceInfo();
+        subscribeToItems();
+      } else {
+        if (unsubscribeItems) unsubscribeItems();
+        items = [];
+        authBtn.textContent = "Accedi con Google";
+        userSubtitle.textContent = "Accedi con Google per sincronizzare i tuoi spazi";
+        spacesCard.style.display = "none";
+        updateSpaceInfo();
+        render();
       }
     });
 
