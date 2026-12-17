@@ -21,9 +21,9 @@
       --accent-soft: rgba(82, 201, 133, 0.18);
       --accent-ink: #092114;
       --high-prio: #e06c88;
-      --high-soft: rgba(224, 108, 136, 0.18);
       --med-prio: #e5b567;
       --low-prio: #7ea1c4;
+      --ok-prio: #52c985;
       --danger: #e26d7d;
       --danger-soft: rgba(226, 109, 125, 0.18);
       --radius: 18px;
@@ -253,7 +253,7 @@
       margin-bottom: 14px;
     }
 
-    /* Card titoli con sfumatura laterale e faded quando spuntati/bassa priorità */
+    /* Card titoli: colore semantico a sinistra che sfuma gradualmente verso l'accento attivo */
     .cards {
       display: flex;
       flex-direction: column;
@@ -261,35 +261,48 @@
     }
 
     .movie-card {
+      --tone-color: var(--low-prio);
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: linear-gradient(90deg, rgba(224, 108, 136, 0.22) 0%, rgba(23, 35, 30, 0.96) 28%, rgba(23, 35, 30, 0.96) 100%);
-      border: 1px solid rgba(224, 108, 136, 0.24);
+      background:
+        linear-gradient(
+          95deg,
+          color-mix(in srgb, var(--tone-color) 36%, transparent) 0%,
+          color-mix(in srgb, var(--tone-color) 15%, transparent) 26%,
+          color-mix(in srgb, var(--accent) 18%, var(--surface)) 70%,
+          var(--surface) 100%
+        );
+      border: 1px solid color-mix(in srgb, var(--tone-color) 30%, var(--border));
       border-radius: var(--radius);
       padding: 14px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
       animation: cardEnter 0.28s var(--ease) both;
-      transition: transform 0.22s var(--ease), opacity 0.22s ease, border-color 0.22s ease;
+      transition: transform 0.22s var(--ease), opacity 0.22s ease, border-color 0.22s ease, background 0.3s ease;
     }
 
-    .movie-card.prio-media {
-      background: linear-gradient(90deg, rgba(229, 181, 103, 0.16) 0%, rgba(23, 35, 30, 0.96) 28%, rgba(23, 35, 30, 0.96) 100%);
-      border-color: rgba(229, 181, 103, 0.2);
+    .movie-card.tone-red {
+      --tone-color: var(--high-prio);
     }
 
-    .movie-card.prio-bassa {
-      background: linear-gradient(90deg, rgba(126, 161, 196, 0.14) 0%, rgba(23, 35, 30, 0.96) 28%, rgba(23, 35, 30, 0.96) 100%);
-      border-color: var(--border);
-      opacity: 0.72;
+    .movie-card.tone-yellow {
+      --tone-color: var(--med-prio);
     }
 
-    /* Card spuntata / disponibile (faded + testo barrato come negli screenshot) */
+    .movie-card.tone-green {
+      --tone-color: var(--ok-prio);
+    }
+
+    .movie-card.tone-blue {
+      --tone-color: var(--low-prio);
+      opacity: 0.76;
+    }
+
+    /* Card spuntata / disponibile (faded + testo barrato) */
     .movie-card.is-done {
-      background: linear-gradient(90deg, var(--accent-soft) 0%, rgba(20, 35, 28, 0.95) 32%, rgba(20, 35, 28, 0.95) 100%);
-      border-color: rgba(82, 201, 133, 0.28);
+      --tone-color: var(--ok-prio);
       opacity: 0.84;
     }
     .movie-card.is-done .movie-title {
@@ -301,6 +314,7 @@
     .movie-card:hover {
       transform: translateY(-2px);
       opacity: 1;
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
     }
 
     .check-box {
@@ -474,7 +488,7 @@
     .action-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .action-btn.danger { background: var(--danger-soft); color: #ff9aa8; border-color: rgba(226, 109, 125, 0.35); width: 100%; margin-top: 10px; }
 
-    /* Bottom nav 4 tab come negli screenshot */
+    /* Bottom nav 4 tab */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -845,7 +859,6 @@
     let unsubscribeItems = null;
     let editingId = null;
 
-    // Filtri & ricerca
     let searchQueue = "";
     let searchAvail = "";
     let hideDone = false;
@@ -1015,7 +1028,15 @@
       const where = String(item.where || "").trim();
       const notes = String(item.notes || "").trim();
 
-      const prioCardCls = done ? "" : (prio === "ALTA" ? "" : (prio === "MEDIA" ? "prio-media" : (prio === "BASSA" ? "prio-bassa" : "")));
+      let toneClass = "tone-blue";
+      if (done) {
+        toneClass = "tone-green";
+      } else if (prio === "ALTA") {
+        toneClass = "tone-red";
+      } else if (prio === "MEDIA") {
+        toneClass = "tone-yellow";
+      }
+
       const prioBadge = prio ? `<span class="pill pill-${prio.toLowerCase()}">${esc(prio)}</span>` : "";
       const qualBadge = qual ? `<span class="pill pill-qual">${esc(qual)}</span>` : "";
       const doneBadge = done ? `<span class="pill pill-done">DISPONIBILE</span>` : "";
@@ -1023,7 +1044,7 @@
       const extraBadge = extraText ? `<span class="pill pill-info">${esc(extraText)}</span>` : "";
 
       return `
-        <div class="movie-card ${prioCardCls} ${done ? "is-done" : ""}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
+        <div class="movie-card ${toneClass} ${done ? "is-done" : ""}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
           <button class="check-box" type="button" aria-label="Segna disponibile" onclick="toggleDone('${item.id}', ${!done})">
             ${done ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
           </button>
@@ -1060,7 +1081,6 @@
         return;
       }
 
-      // Vista In coda
       const qTerm = searchQueue.trim().toLowerCase();
       const filteredQueue = items.filter(it => {
         if (hideDone && isItemAvailable(it)) return false;
@@ -1074,7 +1094,6 @@
         ? filteredQueue.map((it, i) => buildCardHtml(it, i)).join("")
         : `<div class="panel muted" style="text-align:center;">Nessun titolo corrisponde ai filtri.</div>`;
 
-      // Vista Disponibili
       const aTerm = searchAvail.trim().toLowerCase();
       const filteredAvail = items.filter(it => {
         if (!isItemAvailable(it)) return false;
@@ -1184,7 +1203,6 @@
       editModal.classList.remove("open");
     });
 
-    // Aggiungi titolo rapido
     document.getElementById("addBtn").addEventListener("click", async () => {
       if (!currentUser) return alert("Accedi prima con Google.");
       const colRef = getItemsRef();
@@ -1210,7 +1228,6 @@
       document.getElementById("qualityInput").value = "";
     });
 
-    // Ricerca e filtri
     document.getElementById("searchQueueInput").addEventListener("input", (e) => {
       searchQueue = e.target.value;
       renderAll();
@@ -1235,7 +1252,6 @@
       renderAll();
     });
 
-    // Cambio tab inferiore
     const views = {
       queue: document.getElementById("viewQueue"),
       available: document.getElementById("viewAvailable"),
@@ -1253,7 +1269,6 @@
       });
     });
 
-    // Aggiorna manuale + auto-refresh ogni 20s
     document.getElementById("refreshBtn").addEventListener("click", () => {
       if (!currentUser) return alert("Accedi prima con Google.");
       subscribeItems();
@@ -1267,7 +1282,6 @@
       }
     }, 20000);
 
-    // Stanze privato / condiviso
     modePrivateBtn.addEventListener("click", () => {
       spaceMode = "private";
       savePrefs();
@@ -1311,7 +1325,6 @@
       subscribeItems();
     });
 
-    // Import / Export / Elimina tutto JSON
     const importInput = document.getElementById("importJsonInput");
     document.getElementById("importJsonBtn").addEventListener("click", () => {
       if (!currentUser) return alert("Accedi prima con Google.");
@@ -1408,7 +1421,6 @@
       alert(`Eliminati ${snap.size} titoli.`);
     });
 
-    // Auth
     authBtn.addEventListener("click", async () => {
       if (currentUser) await signOut(auth);
       else await signInWithPopup(auth, provider);
