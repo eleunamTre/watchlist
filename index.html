@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Watchlist</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme_color" content="#e8d5e0" />
+  <meta name="theme-color" content="#e8d5e0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <style>
@@ -29,6 +29,43 @@
       --shadow: 0 4px 16px rgba(61, 53, 64, 0.06);
       --radius: 18px;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Temi colore selezionabili dalle impostazioni */
+    [data-theme="malva"] {
+      --bg: #fdf8f6;
+      --accent: #b88fa8;
+      --accent-dark: #976b86;
+      --accent-soft: #f2e4ec;
+      --border: #ede3e8;
+    }
+    [data-theme="salvia"] {
+      --bg: #f5f9f6;
+      --accent: #6e9c82;
+      --accent-dark: #527d65;
+      --accent-soft: #e0efe6;
+      --border: #dbe8e0;
+    }
+    [data-theme="oceano"] {
+      --bg: #f4f7fb;
+      --accent: #6688b3;
+      --accent-dark: #4c6d96;
+      --accent-soft: #e1eaf6;
+      --border: #dbe3ee;
+    }
+    [data-theme="terracotta"] {
+      --bg: #fcf6f3;
+      --accent: #c47d64;
+      --accent-dark: #a3614a;
+      --accent-soft: #f6e4dd;
+      --border: #eddcd5;
+    }
+    [data-theme="lavanda"] {
+      --bg: #f7f5fb;
+      --accent: #8e7bb8;
+      --accent-dark: #6f5d96;
+      --accent-soft: #e9e4f5;
+      --border: #e1dceb;
     }
 
     @keyframes fadeSlideUp {
@@ -67,13 +104,13 @@
     body {
       margin: 0;
       background:
-        radial-gradient(circle at top right, rgba(232, 213, 224, 0.45), transparent 45%),
-        radial-gradient(circle at bottom left, rgba(226, 236, 248, 0.35), transparent 45%),
+        radial-gradient(circle at top right, var(--accent-soft), transparent 48%),
         var(--bg);
       color: var(--text);
       padding-bottom: 96px;
       overflow-x: hidden;
       min-height: 100vh;
+      transition: background-color 0.3s ease;
     }
 
     .ico {
@@ -88,23 +125,15 @@
       stroke-linejoin: round;
     }
 
-    .ico-lg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .ico-fab {
-      width: 26px;
-      height: 26px;
-      stroke-width: 2.3;
-    }
+    .ico-lg { width: 22px; height: 22px; }
+    .ico-fab { width: 26px; height: 26px; stroke-width: 2.3; }
 
     /* Top App Bar */
     .app-bar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(253, 248, 246, 0.88);
+      background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -113,7 +142,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      transition: background-color 0.25s ease;
     }
 
     .app-bar-left {
@@ -128,7 +156,6 @@
       margin: 0;
       line-height: 1.1;
       letter-spacing: -0.02em;
-      color: var(--text);
     }
 
     .app-subtitle {
@@ -166,9 +193,7 @@
       border-color: var(--accent);
     }
 
-    .icon-btn:active {
-      transform: scale(0.92);
-    }
+    .icon-btn:active { transform: scale(0.92); }
 
     #openSettingsBtn:hover .ico {
       transform: rotate(35deg);
@@ -181,32 +206,28 @@
       padding: 12px 14px;
     }
 
-    /* Pill barra spazio attivo */
     .active-space-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       background: var(--accent-soft);
-      color: #5f3e52;
+      color: var(--accent-dark);
       font-size: 0.8rem;
       font-weight: 700;
       padding: 7px 13px;
       border-radius: 999px;
       margin-bottom: 12px;
       cursor: pointer;
-      border: 1px solid #e3ceda;
+      border: 1px solid var(--border);
       transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .active-space-pill:hover {
-      background: #ead7e3;
       border-color: var(--accent);
-      box-shadow: 0 3px 10px rgba(184, 143, 168, 0.2);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
     }
 
-    .active-space-pill:active {
-      transform: scale(0.96);
-    }
+    .active-space-pill:active { transform: scale(0.96); }
 
     /* Card Lista Titoli */
     .list {
@@ -222,13 +243,35 @@
       padding: 14px 16px;
       box-shadow: var(--shadow);
       animation: fadeSlideUp 0.32s var(--ease-spring) both;
-      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease, border-color 0.24s ease;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease, border-color 0.24s ease, opacity 0.24s ease, filter 0.24s ease;
+    }
+
+    /* Effetto faded sulle card in base alla priorità */
+    .card.prio-alta {
+      background: linear-gradient(135deg, var(--card) 0%, var(--accent-soft) 100%);
+      border-left: 4px solid var(--accent);
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .card.prio-media {
+      border-left: 4px solid rgba(184, 143, 168, 0.45);
+      opacity: 0.86;
+    }
+
+    .card.prio-bassa {
+      background: linear-gradient(135deg, #ffffff 0%, #f6f3f5 100%);
+      border-left: 4px solid var(--border);
+      opacity: 0.58;
+      filter: saturate(0.55);
     }
 
     .card.item:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(61, 53, 64, 0.09);
-      border-color: #dec9d4;
+      box-shadow: 0 8px 22px rgba(61, 53, 64, 0.1);
+      border-color: var(--accent);
+      opacity: 1;
+      filter: none;
     }
 
     .item {
@@ -238,10 +281,7 @@
       gap: 12px;
     }
 
-    .item-main {
-      min-width: 0;
-      flex: 1;
-    }
+    .item-main { min-width: 0; flex: 1; }
 
     .item-title {
       font-weight: 700;
@@ -263,10 +303,9 @@
       border-radius: 999px;
       font-weight: 600;
       letter-spacing: 0.01em;
-      transition: transform 0.18s var(--ease-spring);
     }
 
-    .b-type { background: var(--accent-soft); color: #5f3e52; }
+    .b-type { background: var(--accent-soft); color: var(--accent-dark); }
     .b-collection { background: var(--ok-bg); color: var(--ok-text); }
     .b-general { background: var(--gen-bg); color: var(--gen-text); }
     .b-pending { background: var(--pend-bg); color: var(--pend-text); }
@@ -294,8 +333,30 @@
       transform: scale(1.06);
     }
 
-    .del-btn:active {
-      transform: scale(0.92);
+    .del-btn:active { transform: scale(0.92); }
+
+    /* Selettore tema pallini */
+    .theme-swatches {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+    }
+
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active {
+      border-color: var(--text);
+      transform: scale(1.12);
     }
 
     /* Pulsanti standard */
@@ -312,27 +373,23 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .btn:hover:not(:disabled) {
-      background: #f8f2f6;
+      background: var(--accent-soft);
       border-color: var(--accent);
     }
 
-    .btn:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
+    .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
-      box-shadow: 0 4px 12px rgba(184, 143, 168, 0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
     .btn-primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
-    .btn-primary:active:not(:disabled) { background: #855a74; }
     .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #ecc5cd; }
     .btn-danger:hover:not(:disabled) { background: #f7d6dd; }
     .btn-block { width: 100%; }
@@ -352,20 +409,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 24px rgba(184, 143, 168, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
       cursor: pointer;
-      transition: transform 0.26s var(--ease-spring), background-color 0.2s ease, box-shadow 0.26s ease;
+      transition: transform 0.26s var(--ease-spring), background-color 0.2s ease;
     }
 
     .fab:hover {
       transform: translateY(-3px) scale(1.04);
       background: var(--accent-dark);
-      box-shadow: 0 14px 28px rgba(184, 143, 168, 0.55);
     }
 
-    .fab:active {
-      transform: scale(0.92);
-    }
+    .fab:active { transform: scale(0.92); }
 
     /* Bottom Navigation Bar */
     .bottom-nav {
@@ -402,15 +456,13 @@
 
     .nav-item:hover {
       color: var(--text);
-      background: rgba(242, 228, 236, 0.5);
+      background: var(--accent-soft);
     }
 
-    .nav-item:active {
-      transform: scale(0.93);
-    }
+    .nav-item:active { transform: scale(0.93); }
 
     .nav-item.active {
-      color: #5f3e52;
+      color: var(--accent-dark);
       background: var(--accent-soft);
       transform: translateY(-1px);
     }
@@ -455,15 +507,9 @@
       margin-bottom: 14px;
     }
 
-    .sheet-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      margin: 0;
-    }
+    .sheet-title { font-size: 1.1rem; font-weight: 800; margin: 0; }
 
-    .field {
-      margin-bottom: 10px;
-    }
+    .field { margin-bottom: 10px; }
 
     .field label {
       display: block;
@@ -478,7 +524,7 @@
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: #fdf8f6;
+      background: var(--bg);
       color: var(--text);
       font-size: 0.95rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -487,23 +533,14 @@
     input:focus, select:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(184, 143, 168, 0.22);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .section-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 14px 0;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .section-divider { height: 1px; background: var(--border); margin: 14px 0; }
 
     .info-box {
-      background: #f8f2f6;
+      background: var(--accent-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -524,7 +561,7 @@
     }
 
     .muted { color: var(--muted); font-size: 0.88rem; }
-    code { background: #f2ecee; padding: 2px 6px; border-radius: 6px; }
+    code { background: rgba(255, 255, 255, 0.7); padding: 2px 6px; border-radius: 6px; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -697,6 +734,19 @@
       </div>
 
       <div class="field">
+        <label>Colore tema</label>
+        <div class="theme-swatches" id="themeSwatches">
+          <button class="swatch active" data-theme-choice="malva" style="background:#b88fa8;" title="Malva" type="button"></button>
+          <button class="swatch" data-theme-choice="salvia" style="background:#6e9c82;" title="Salvia" type="button"></button>
+          <button class="swatch" data-theme-choice="oceano" style="background:#6688b3;" title="Oceano" type="button"></button>
+          <button class="swatch" data-theme-choice="terracotta" style="background:#c47d64;" title="Terracotta" type="button"></button>
+          <button class="swatch" data-theme-choice="lavanda" style="background:#8e7bb8;" title="Lavanda" type="button"></button>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div class="field">
         <label>Modalità spazio</label>
         <div class="row-actions">
           <button class="btn" id="modePrivateBtn" type="button">Spazio Privato</button>
@@ -780,12 +830,28 @@
     const provider = new GoogleAuthProvider();
 
     let currentUser = null;
-    let spaceMode = "private"; // "private" | "shared"
+    let spaceMode = "private";
     let sharedSpaces = [];
     let activeSharedId = null;
     let currentFilter = "all";
     let items = [];
     let unsubscribeItems = null;
+
+    // Gestione tema salvato
+    function applyTheme(name) {
+      const valid = ["malva", "salvia", "oceano", "terracotta", "lavanda"];
+      const theme = valid.includes(name) ? name : "malva";
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("watchlist-theme", theme);
+      document.querySelectorAll(".swatch[data-theme-choice]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeChoice === theme);
+      });
+    }
+    applyTheme(localStorage.getItem("watchlist-theme") || "malva");
+
+    document.querySelectorAll(".swatch[data-theme-choice]").forEach(btn => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
+    });
 
     const listEl = document.getElementById("list");
     const authBtn = document.getElementById("authBtn");
@@ -938,6 +1004,8 @@
       listEl.innerHTML = filtered.map((item, idx) => {
         const st = statusLabels[item.status] || statusLabels.pending;
         const typeLabel = item.mediaType === "series" ? "Serie TV" : "Film";
+        const prioUpper = String(item.priority || "").trim().toUpperCase();
+        const prioClass = prioUpper === "ALTA" ? "prio-alta" : (prioUpper === "MEDIA" ? "prio-media" : (prioUpper === "BASSA" ? "prio-bassa" : ""));
         const whereBadge = item.where
           ? `<span class="badge b-where">Dove: ${escapeHtml(item.where)}</span>`
           : "";
@@ -949,7 +1017,7 @@
           : "";
         const delay = Math.min(idx * 22, 220);
         return `
-          <div class="card item" style="animation-delay:${delay}ms;">
+          <div class="card item ${prioClass}" style="animation-delay:${delay}ms;">
             <div class="item-main">
               <div class="item-title">${escapeHtml(item.title)}</div>
               <div class="meta">
@@ -979,7 +1047,6 @@
       await deleteDoc(doc(colRef, id));
     };
 
-    // Apertura/chiusura modali
     openAddBtn.addEventListener("click", () => addModal.classList.add("open"));
     document.getElementById("closeAddBtn").addEventListener("click", () => addModal.classList.remove("open"));
     addModal.addEventListener("click", (e) => { if (e.target === addModal) addModal.classList.remove("open"); });
@@ -989,7 +1056,6 @@
     document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
     settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
 
-    // Salva nuovo titolo
     document.getElementById("addBtn").addEventListener("click", async () => {
       if (!currentUser) return alert("Accedi prima con Google.");
       const colRef = getItemsCollectionRef();
@@ -1016,7 +1082,6 @@
       addModal.classList.remove("open");
     });
 
-    // Importa JSON (con sovrascrivi / aggiorna)
     importJsonBtn.addEventListener("click", () => {
       if (!currentUser) return alert("Accedi prima con Google.");
       if (!getItemsCollectionRef()) return alert("Seleziona o crea prima una stanza condivisa.");
@@ -1099,7 +1164,6 @@
       }
     });
 
-    // Esporta JSON
     exportJsonBtn.addEventListener("click", async () => {
       if (!currentUser) return alert("Accedi prima con Google.");
       const colRef = getItemsCollectionRef();
@@ -1141,7 +1205,6 @@
       }
     });
 
-    // Elimina tutto
     deleteAllBtn.addEventListener("click", async () => {
       if (!currentUser) return alert("Accedi prima con Google.");
       const colRef = getItemsCollectionRef();
@@ -1179,7 +1242,6 @@
       }
     });
 
-    // Cambio spazio
     modePrivateBtn.addEventListener("click", () => {
       spaceMode = "private";
       updateSpaceUI();
@@ -1229,7 +1291,6 @@
       subscribeToItems();
     });
 
-    // Bottom nav filtri
     document.querySelectorAll(".nav-item[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-item[data-filter]").forEach(b => b.classList.remove("active"));
@@ -1239,7 +1300,6 @@
       });
     });
 
-    // Login / Logout
     authBtn.addEventListener("click", async () => {
       if (currentUser) {
         await signOut(auth);
@@ -1272,7 +1332,6 @@
       }
     });
 
-    // Registrazione Service Worker PWA
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker
