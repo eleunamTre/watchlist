@@ -34,6 +34,9 @@
       border: 1px solid var(--border); background: var(--card); color: var(--text);
       padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
     }
+    .btn-sm {
+      padding: 4px 10px; border-radius: 8px; font-size: 0.8rem;
+    }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .card {
       background: var(--card); border: 1px solid var(--border);
@@ -71,6 +74,7 @@
     .info-box {
       background: #f8f2f6; border: 1px solid var(--border);
       border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     code { background: #f2ecee; padding: 2px 5px; border-radius: 5px; }
   </style>
@@ -94,9 +98,11 @@
         <select id="sharedSpaceSelect" style="max-width:220px; display:none;"></select>
         <button class="btn" id="createSharedBtn">+ Nuova stanza</button>
         <button class="btn" id="joinSharedBtn">Entra con ID</button>
+        <button class="btn" id="importJsonBtn" type="button">Importa JSON</button>
+        <input id="importJsonInput" type="file" accept=".json,application/json" style="display: none;" />
       </div>
       <div class="info-box" id="spaceInfoBox">
-        Stai usando il tuo <strong>Spazio Privato</strong>.
+        <span>Stai usando il tuo <strong>Spazio Privato</strong>.</span>
       </div>
     </div>
 
@@ -168,6 +174,8 @@
     const spacesCard = document.getElementById("spacesCard");
     const spaceInfoBox = document.getElementById("spaceInfoBox");
     const sharedSpaceSelect = document.getElementById("sharedSpaceSelect");
+    const importJsonBtn = document.getElementById("importJsonBtn");
+    const importJsonInput = document.getElementById("importJsonInput");
 
     const statusLabels = {
       collection: { text: "In collezione", cls: "b-collection" },
@@ -238,18 +246,30 @@
       if (spaceMode === "shared") subscribeToItems();
     }
 
+    window.copyRoomId = async function(id) {
+      try {
+        await navigator.clipboard.writeText(id);
+        alert("ID stanza copiato negli appunti!");
+      } catch {
+        prompt("Copia l'ID stanza:", id);
+      }
+    };
+
     function updateSpaceInfo() {
       if (!currentUser) {
-        spaceInfoBox.innerHTML = "Accedi con Google per usare spazi privati e condivisi.";
+        spaceInfoBox.innerHTML = `<span>Accedi con Google per usare spazi privati e condivisi.</span>`;
         return;
       }
       if (spaceMode === "private") {
-        spaceInfoBox.innerHTML = `Stai usando il tuo <strong>Spazio Privato</strong> (visibile solo al tuo account).`;
+        spaceInfoBox.innerHTML = `<span>Stai usando il tuo <strong>Spazio Privato</strong> (visibile solo al tuo account).</span>`;
       } else if (activeSharedId) {
         const currentSp = sharedSpaces.find(s => s.id === activeSharedId);
-        spaceInfoBox.innerHTML = `Stanza condivisa: <strong>${escapeHtml(currentSp?.name || activeSharedId)}</strong> — ID invito: <code>${escapeHtml(activeSharedId)}</code>`;
+        spaceInfoBox.innerHTML = `
+          <span>Stanza condivisa: <strong>${escapeHtml(currentSp?.name || activeSharedId)}</strong> — ID invito: <code>${escapeHtml(activeSharedId)}</code></span>
+          <button class="btn btn-sm" type="button" onclick="copyRoomId('${escapeHtml(activeSharedId)}')">Copia ID</button>
+        `;
       } else {
-        spaceInfoBox.innerHTML = `Nessuna stanza condivisa attiva. Clicca <strong>+ Nuova stanza</strong> o <strong>Entra con ID</strong>.`;
+        spaceInfoBox.innerHTML = `<span>Nessuna stanza condivisa attiva. Clicca <strong>+ Nuova stanza</strong> o <strong>Entra con ID</strong>.</span>`;
       }
     }
 
@@ -326,6 +346,79 @@
 
       document.getElementById("titleInput").value = "";
       document.getElementById("whereInput").value = "";
+    });
+
+    importJsonBtn.addEventListener("click", () => {
+      if (!currentUser) {
+        alert("Accedi prima con Google.");
+        return;
+      }
+      const colRef = getItemsCollectionRef();
+      if (!colRef) {
+        alert("Seleziona o crea prima una stanza condivisa.");
+        return;
+      }
+      importJsonInput.value = "";
+      importJsonInput.click();
+    });
+
+    importJsonInput.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file || !currentUser) return;
+
+      const colRef = getItemsCollectionRef();
+      if (!colRef) {
+        alert("Seleziona o crea prima una stanza condivisa.");
+        return;
+      }
+
+      try {
+        const rawText = await file.text();
+        const parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed)) {
+          alert("Il file JSON deve contenere un array [...] di oggetti.");
+          return;
+        }
+
+        importJsonBtn.disabled = true;
+        importJsonBtn.textContent = `Importazione (0/${parsed.length})...`;
+
+        let count = 0;
+        for (const row of parsed) {
+          const title = String(row.title || "").trim();
+          if (!title) continue;
+
+          const mediaType = row.mediaType === "series" || row.type === "Serie TV" ? "series" : "movie";
+          const status = ["collection", "general", "pending"].includes(row.status)
+            ? row.status
+            : (row.available ? "collection" : "pending");
+
+          const whereParts = [];
+          if (row.where) whereParts.push(String(row.where).trim());
+          if (row.quality) whereParts.push(String(row.quality).trim());
+          if (row.priority) whereParts.push(`Priorità ${String(row.priority).trim()}`);
+
+          await addDoc(colRef, {
+            title,
+            mediaType,
+            status,
+            where: whereParts.join(" · "),
+            createdBy: currentUser.uid,
+            createdAt: serverTimestamp()
+          });
+
+          count++;
+          importJsonBtn.textContent = `Importazione (${count}/${parsed.length})...`;
+        }
+
+        alert(`Importazione completata! Aggiunti ${count} titoli.`);
+      } catch (err) {
+        console.error("Errore importazione JSON:", err);
+        alert("Errore durante la lettura del file JSON. Controlla il formato o la Console (F12).");
+      } finally {
+        importJsonBtn.disabled = false;
+        importJsonBtn.textContent = "Importa JSON";
+      }
     });
 
     document.getElementById("modePrivateBtn").addEventListener("click", () => {
