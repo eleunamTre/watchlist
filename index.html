@@ -1052,6 +1052,11 @@
       }[s]));
     }
 
+    // Gli ID finiscono dentro gli onclick: si accettano solo caratteri innocui
+    function isSafeId(id) {
+      return /^[A-Za-z0-9_-]+$/.test(id);
+    }
+
     function normTitle(str) {
       return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
@@ -1120,7 +1125,7 @@
 
       const q = query(colRef, orderBy("createdAt", "desc"));
       unsubscribeItems = onSnapshot(q, (snap) => {
-        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        items = snap.docs.filter(d => isSafeId(d.id)).map(d => ({ ...d.data(), id: d.id }));
         if (currentUser) syncSub.textContent = `Sincronizzato alle ${formatTimeNow()}`;
         renderAll();
       }, (err) => {
@@ -1133,7 +1138,7 @@
       if (!currentUser) return;
       const q = query(collection(db, "sharedSpaces"), where("members", "array-contains", currentUser.uid));
       const snap = await getDocs(q);
-      sharedSpaces = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      sharedSpaces = snap.docs.filter(d => isSafeId(d.id)).map(d => ({ ...d.data(), id: d.id }));
 
       if (!sharedSpaces.length) {
         activeSharedId = null;
@@ -1234,7 +1239,8 @@
 
     function buildCardHtml(item, idx) {
       const done = isItemAvailable(item);
-      const prio = String(item.priority || "").trim().toUpperCase();
+      const rawPrio = String(item.priority || "").trim().toUpperCase();
+      const prio = ["ALTA", "MEDIA", "BASSA"].includes(rawPrio) ? rawPrio : "";
       const qual = String(item.quality || "").trim();
       const where = String(item.where || "").trim();
       const notes = String(item.notes || "").trim();
