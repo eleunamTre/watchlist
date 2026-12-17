@@ -967,6 +967,10 @@
     .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
     #editNotes { border-radius: 20px; background: var(--tonal-2); padding: 14px 16px; min-height: 80px; margin-top: 8px; }
     #editModal .modal-actions { padding-top: 12px; margin-top: 20px; }
+    /* stessa sfumatura dell'intestazione, dal basso: nessuno stacco netto dietro Elimina e Salva */
+    #editModal .modal-actions { background: transparent; border: none; z-index: 2; pointer-events: none; }
+    #editModal .modal-actions > * { pointer-events: auto; }
+    #editModal .modal-actions::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -28px; bottom: 0; pointer-events: none; background: linear-gradient(to top, var(--bg-top) 55%, transparent); }
     #saveEditBtn { flex: 1; margin-left: 10px; min-height: 52px; font-size: 1rem; }
     /* Apertura e chiusura */
     #editModal.open .modal-card { animation: sheetIn 0.38s var(--ease) both; }
@@ -982,7 +986,13 @@
     }
     #editModal .hero { background: none; border-radius: 0; padding: 8px 0 20px; }
     #editModal .modal-head { background: transparent; transition: background-color 0.2s ease; }
-    #editModal .modal-head.scrolled { background: var(--bg-top); }
+    /* nessun riquadro dietro: restano solo i due pulsanti sospesi, pieni per restare leggibili */
+    #editModal .modal-head { pointer-events: none; }
+    #editModal .modal-head > * { pointer-events: auto; }
+    #editModal .modal-head.scrolled > * { background: var(--tonal-2); }
+    /* sfumatura da bordo a bordo, così il testo che scorre non si scontra con i pulsanti */
+    #editModal .modal-head::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -40px; bottom: -20px; pointer-events: none; background: linear-gradient(to bottom, var(--bg-top) 65%, transparent); opacity: 0; transition: opacity 0.2s ease; }
+    #editModal .modal-head.scrolled::before { opacity: 1; }
     #editModal .google-btn, #closeEditBtn { background: color-mix(in srgb, var(--surface) 65%, transparent); }
     #editModal .done-chip span { background: color-mix(in srgb, var(--surface) 70%, transparent); }
     #editModal .done-chip input:checked + span { background: var(--strong); }
