@@ -785,6 +785,44 @@
       transition: background-color 0.2s ease, padding 0.35s var(--spring);
     }
     .tab-btn.active .ico-nav { background: var(--accent); color: var(--accent-ink); padding: 5px 22px; }
+    /* Menu a tendina ridisegnati (dove il browser non li supporta restano quelli di sistema) */
+    @supports (appearance: base-select) {
+      select.input-dark, select.sort-select, select.input-dark::picker(select), select.sort-select::picker(select) {
+        appearance: base-select;
+      }
+      select.input-dark, select.sort-select { display: flex; align-items: center; color: var(--text); cursor: pointer; }
+      select::picker-icon { display: none; }
+      select::picker(select) {
+        background: var(--tonal-1);
+        color: var(--text);
+        border: none;
+        border-radius: 24px;
+        padding: 6px;
+        margin-block: 6px;
+        min-width: anchor-size(width);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+        opacity: 0;
+        transform: scale(0.94) translateY(-4px);
+        transition: opacity 0.18s ease, transform 0.3s var(--spring), display 0.18s allow-discrete, overlay 0.18s allow-discrete;
+      }
+      select:open::picker(select) { opacity: 1; transform: none; }
+      @starting-style {
+        select:open::picker(select) { opacity: 0; transform: scale(0.94) translateY(-4px); }
+      }
+      select option {
+        display: flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 0 16px;
+        margin: 2px 0;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      select option::checkmark { display: none; }
+      select option:hover, select option:focus-visible { background: var(--tonal-2); outline: none; }
+      select option:checked { background: var(--accent); color: var(--accent-ink); border-radius: 18px; }
+    }
   </style>
 </head>
 <body>
