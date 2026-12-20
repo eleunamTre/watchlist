@@ -1103,6 +1103,12 @@
     .st-tile { padding: 16px 16px 14px; border-radius: 28px; background: var(--tonal-2); }
     .st-tile span { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
     .st-tile b { display: block; margin-top: 8px; font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    button.st-tile { border: none; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: transform .18s var(--ease); }
+    button.st-tile:active { transform: scale(.96); }
+    .skip-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 18px; margin-bottom: 8px; border-radius: 999px; background: var(--tonal-3); font-weight: 800; }
+    .skip-banner[hidden] { display: none !important; }
+    .st-link, .st-row[data-st] { cursor: pointer; }
+    .st-row[data-st]:active, .st-hero.st-link:active { opacity: .7; }
     .st-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 12px; padding: 9px 0; }
     .st-row .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .st-row .nu { font-weight: 800; color: var(--muted); font-size: 0.9rem; }
@@ -1175,9 +1181,9 @@
         <div class="row-2">
           <select class="input-dark" id="priorityInput" aria-label="Priorità">
             <option value="">Priorità</option>
-            <option value="ALTA">ALTA</option>
-            <option value="MEDIA">MEDIA</option>
-            <option value="BASSA">BASSA</option>
+            <option value="ALTA">Alta</option>
+            <option value="MEDIA">Media</option>
+            <option value="BASSA">Bassa</option>
           </select>
           <select class="input-dark" id="qualityInput" aria-label="Qualità">
             <option value="">Qualità</option>
@@ -1190,7 +1196,7 @@
           <select class="input-dark" id="typeInput" aria-label="Tipo">
             <option value="movie">Film</option>
             <option value="series">Serie TV</option>
-            <option value="saga">Saga</option>
+            <option value="saga">Collezione</option>
           </select>
           <input class="input-dark" id="yearInput" type="text" inputmode="numeric" maxlength="4" placeholder="Anno" aria-label="Anno di uscita" />
         </div>
@@ -1202,11 +1208,13 @@
         <button class="chip-btn" id="hideDoneBtn" type="button">Da recuperare</button>
       </div>
 
+      <div class="skip-banner" id="skipBanner" hidden><span>Esclusi</span><button class="action-btn" id="skipBannerClose" type="button">Mostra tutti</button></div>
+
       <div class="chips-strip">
         <div class="chips-left">
           <button class="chip-btn" id="onlyMovieBtn" type="button">Film</button>
           <button class="chip-btn" id="onlySeriesBtn" type="button">Serie</button>
-          <button class="chip-btn" id="onlySagaBtn" type="button">Saga</button>
+          <button class="chip-btn" id="onlySagaBtn" type="button">Collezioni</button>
         </div>
         <select class="sort-select" id="sortSelect" aria-label="Ordina per">
           <option value="priority">Ordina: Priorità</option>
@@ -1378,7 +1386,7 @@
         <label class="tile"><span>Tipo</span><select class="input-dark row-input" id="editType">
 <option value="movie">Film</option>
             <option value="series">Serie TV</option>
-            <option value="saga">Saga</option>
+            <option value="saga">Collezione</option>
 </select></label>
         <label class="tile"><span>Piattaforma</span><input class="row-input" id="editWhere" type="text" placeholder="—" /></label>
         <label class="tile"><span>Qualità</span><select class="input-dark row-input" id="editQuality">
@@ -1389,9 +1397,9 @@
 </select></label>
         <label class="tile"><span>Priorità</span><select class="input-dark row-input" id="editPriority">
 <option value="">Nessuna</option>
-            <option value="ALTA">ALTA</option>
-            <option value="MEDIA">MEDIA</option>
-            <option value="BASSA">BASSA</option>
+            <option value="ALTA">Alta</option>
+            <option value="MEDIA">Media</option>
+            <option value="BASSA">Bassa</option>
 </select></label>
         <label class="tile"><span>Visto con</span><input class="row-input" id="editWith" type="text" placeholder="—" /></label>
         </div>
@@ -1421,7 +1429,7 @@
     <div class="sel-bar" id="selBar" hidden>
     <span id="selCount">0</span>
     <button class="action-btn" id="selCancel" type="button">Annulla</button>
-    <button class="action-btn primary" id="selCreate" type="button">Crea saga</button>
+    <button class="action-btn primary" id="selCreate" type="button">Crea collezione</button>
   </div>
   <nav class="bottom-nav" aria-label="Navigazione principale">
       <button class="tab-btn active" data-tab="queue" type="button">
@@ -1496,7 +1504,7 @@
     let searchAvail = "";
     let hideDone = false;
     let selMode = false, lpFired = false; const selected = new Set();
-    let showSkipped = false;
+    let showSkipped = false, statView = null; // statView: elenco aperto da un numero delle statistiche
     // film "non da recuperare": nascosti dalla lista e non contati
     const skippedTitles = () => new Set(items.filter(x => x.skip).map(x => normTitle(x.title)));
     const skippedIdx = (films) => { const sk = skippedTitles(); return new Set(films.map((f, i) => sk.has(normTitle(f.t)) ? i : -1).filter(i => i >= 0)); };
@@ -1687,7 +1695,7 @@
       if (b.classList.contains("film-chk")) { editFilmHave.has(i) ? editFilmHave.delete(i) : editFilmHave.add(i); b.classList.toggle("on"); b.setAttribute("aria-pressed", editFilmHave.has(i)); paintSagaCount(); autoSave(); }
       else if (b.classList.contains("film-del")) {
         const name = (editFilms[i] && editFilms[i].t) || "questo film";
-        if (!await uiConfirm(`Rimuovere «${name}» dalla saga?`, { ok: "Rimuovi", danger: true })) return;
+        if (!await uiConfirm(`Rimuovere «${name}» dalla collezione?`, { ok: "Rimuovi", danger: true })) return;
         editFilms.splice(i, 1);
         editFilmHave = new Set([...editFilmHave].filter(k => k !== i).map(k => k > i ? k - 1 : k));
         renderFilms();
@@ -1700,7 +1708,7 @@
     });
     document.getElementById("filmAdd").addEventListener("click", async () => {
       if (editFilms.length >= 40) return;
-      const t = ((await uiPrompt("Titolo del film da aggiungere alla saga", { ok: "Aggiungi" })) || "").trim().slice(0, 120);
+      const t = ((await uiPrompt("Titolo del film da aggiungere alla collezione", { ok: "Aggiungi" })) || "").trim().slice(0, 120);
       if (!t) return;
       editFilms.push({ t, y: "" }); renderFilms();
     });
@@ -1716,7 +1724,7 @@
     // Riga sotto il titolo e stelle del voto
     function paintHero() {
       const val = id => document.getElementById(id).value.trim();
-      const type = { series: "Serie TV", saga: "Saga" }[val("editType")] || "Film";
+      const type = { series: "Serie TV", saga: "Collezione" }[val("editType")] || "Film";
       document.getElementById("heroMeta").textContent =
         [val("editYear"), type, val("editDirector"), val("editQuality")].filter(Boolean).join(" · ");
       const rating = Number(val("editRating"));
@@ -2039,7 +2047,7 @@
       else if (prio === "MEDIA") toneClass = "tone-yellow";
 
       const prioBadge = prio ? `<span class="pill pill-${prio.toLowerCase()}">${esc(prio)}</span>` : "";
-      const typeBadge = `<span class="pill pill-qual">${{ series: "SERIE", saga: "SAGA" }[item.mediaType] || "FILM"}</span>`;
+      const typeBadge = `<span class="pill pill-qual">${{ series: "SERIE", saga: "COLLEZIONE" }[item.mediaType] || "FILM"}</span>`;
       const seasons = item.mediaType === "series" ? cleanSeasons(item.seasons) : [];
       const total = seasons.reduce((a, b) => a + b, 0);
       const films = item.mediaType === "saga" ? cleanFilms(item.films) : [];
@@ -2108,8 +2116,8 @@
 
       const sagaIds = new Set(items.filter(x => x.mediaType === "saga").map(x => x.id));
       const filteredQueue = sortList(items.filter(it => {
-        if (hiddenBySaga(it, sagaIds)) return false;
-        if (it.skip && !showSkipped) return false;
+        if (statView) { if (!statView.test(it)) return false; }
+        else if (hiddenBySaga(it, sagaIds) || (it.skip && !showSkipped)) return false;
         if (hideDone && isItemAvailable(it)) return false;
         if (typeFilter && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== typeFilter) return false;
         if (only4k && String(it.quality || "").trim().toUpperCase() !== "4K") return false;
@@ -2168,33 +2176,33 @@
       const u = statUnits(), total = u.length, avail = u.filter(x => x.avail).length, pend = u.filter(x => !x.avail);
       const pct = n => total ? Math.round(n / total * 100) : 0;
       const bar = (n, t, alt) => `<div class="bar${alt ? " alt" : ""}"><i style="--p:${t ? Math.round(n / t * 100) : 0}%"></i></div>`;
-      const row = (name, n, t, label, alt) => `<div class="st-row"><span class="nm">${name}</span><span class="nu">${label || `${n}/${t}`}</span>${bar(n, t, alt)}</div>`;
+      const row = (name, n, t, label, alt, key) => `<div class="st-row"${key ? ` data-st="${key}"` : ""}><span class="nm">${name}</span><span class="nu">${label || `${n}/${t}`}</span>${bar(n, t, alt)}</div>`;
       const cnt = (list, f) => list.filter(f).length;
       const skipped = items.filter(x => x.skip && x.mediaType !== "saga").length;
       const prioOf = x => String(x.priority || "").trim().toUpperCase();
       const qualOf = x => { const q = String(x.quality || "").trim().toUpperCase(); return q === "1080P" ? "1080p" : q === "720P" ? "720p" : q === "4K" ? "4K" : ""; };
 
-      const types = [["Film", "movie"], ["Serie", "series"]].map(([nm, t]) => { const l = u.filter(x => x.type === t); return l.length ? row(nm, cnt(l, x => x.avail), l.length) : ""; }).join("");
+      const types = [["Film", "movie"], ["Serie", "series"]].map(([nm, t]) => { const l = u.filter(x => x.type === t); return l.length ? row(nm, cnt(l, x => x.avail), l.length, "", false, "type:" + t) : ""; }).join("");
       const sagas = items.filter(x => x.mediaType === "saga" && !x.skip).map(it => ({ it, p: sagaProgress(it) })).filter(x => x.p.total);
       let eps = 0, epsHave = 0;
       items.filter(x => x.mediaType === "series" && !x.skip).forEach(it => { const se = cleanSeasons(it.seasons); eps += se.reduce((a, b) => a + b, 0); epsHave += cleanHave(it.have, se).length; });
-      const qual = [["4K", "4K"], ["1080p", "1080p"], ["720p", "720p"], ["Non specificata", ""]].map(([nm, q]) => row(nm, cnt(u, x => qualOf(x) === q), total || 1, String(cnt(u, x => qualOf(x) === q)), true)).join("");
-      const prio = [["ALTA", "ALTA"], ["MEDIA", "MEDIA"], ["BASSA", "BASSA"], ["Nessuna", ""]].map(([nm, p]) => row(nm, cnt(pend, x => prioOf(x) === p), pend.length || 1, String(cnt(pend, x => prioOf(x) === p)), true)).join("");
+      const qual = [["4K", "4K"], ["1080p", "1080p"], ["720p", "720p"], ["Non specificata", ""]].map(([nm, q]) => row(nm, cnt(u, x => qualOf(x) === q), total || 1, String(cnt(u, x => qualOf(x) === q)), true, "qual:" + q)).join("");
+      const prio = [["Alta", "ALTA"], ["Media", "MEDIA"], ["Bassa", "BASSA"], ["Nessuna", ""]].map(([nm, p]) => row(nm, cnt(pend, x => prioOf(x) === p), pend.length || 1, String(cnt(pend, x => prioOf(x) === p)), true, "prio:" + p)).join("");
 
       const html = `
-        <div class="st-hero">
+        <div class="st-hero st-link" data-st="avail">
           <div class="big">${avail}<small>su ${total}</small></div>
           <div class="cap">${total ? `${pct(avail)}% disponibili` : "Ancora nessun titolo"}</div>
           ${bar(avail, total)}
         </div>
         <div class="st-tiles">
-          <div class="st-tile"><span>Da recuperare</span><b>${pend.length}</b></div>
-          <div class="st-tile"><span>ALTA da recuperare</span><b>${cnt(pend, x => prioOf(x) === "ALTA")}</b></div>
-          <div class="st-tile"><span>Esclusi</span><b>${skipped}</b></div>
+          <button class="st-tile" type="button" data-st="pend"><span>Da recuperare</span><b>${pend.length}</b></button>
+          <button class="st-tile" type="button" data-st="urgent"><span>Urgenti</span><b>${cnt(pend, x => prioOf(x) === "ALTA")}</b></button>
+          <button class="st-tile" type="button" data-st="skipped"><span>Esclusi</span><b>${skipped}</b></button>
         </div>
         ${types ? `<div class="panel"><h2 class="panel-title">Disponibili per tipo</h2>${types}</div>` : ""}
-        ${sagas.length ? `<div class="panel"><h2 class="panel-title">Collezioni</h2>${sagas.map(x => row(esc(x.it.title), x.p.have, x.p.total, `${x.p.have}/${x.p.total} film`)).join("")}</div>` : ""}
-        ${eps ? `<div class="panel"><h2 class="panel-title">Episodi</h2>${row("Visti", epsHave, eps)}</div>` : ""}
+        ${sagas.length ? `<div class="panel"><h2 class="panel-title">Collezioni</h2>${sagas.map(x => row(esc(x.it.title), x.p.have, x.p.total, `${x.p.have}/${x.p.total} film`, false, "saga:" + x.it.id)).join("")}</div>` : ""}
+        ${eps ? `<div class="panel"><h2 class="panel-title">Episodi</h2>${row("Visti", epsHave, eps, "", false, "eps")}</div>` : ""}
         <div class="panel"><h2 class="panel-title">Da recuperare per priorità</h2>${pend.length ? prio : `<div class="st-empty">Niente da recuperare</div>`}</div>
         <div class="panel"><h2 class="panel-title">Qualità</h2>${total ? qual : `<div class="st-empty">—</div>`}</div>`;
       if (body.lastKey !== html) { body.lastKey = html; body.innerHTML = html; }
@@ -2340,7 +2348,7 @@
           const t = document.createElement("span");
           const name = document.createElement("b"); name.textContent = r.title || r.name || "";
           const sub = document.createElement("small");
-          sub.textContent = isSaga ? "Saga" : (cleanYear((r.release_date || r.first_air_date || "").slice(0, 4)) || "—");
+          sub.textContent = isSaga ? "Collezione" : (cleanYear((r.release_date || r.first_air_date || "").slice(0, 4)) || "—");
           t.append(name, sub); b.append(pic, t);
           b.addEventListener("click", () => isSaga ? applySaga(r.id, b) : applyTmdb(r.id, isSeries, b));
           box.append(b);
@@ -2793,7 +2801,7 @@
             if (p) { pic = document.createElement("img"); pic.src = "https://image.tmdb.org/t/p/w92" + p; pic.alt = ""; } else { pic = document.createElement("div"); pic.className = "noimg"; }
             const t = document.createElement("span"), n = document.createElement("b"), y = document.createElement("small");
             const name = r.title || r.name || ""; const yr = cleanYear((r.release_date || r.first_air_date || "").slice(0, 4));
-            n.textContent = name; y.textContent = yr || (kind === "saga" ? "Saga" : "—"); t.append(n, y); b.append(pic, t);
+            n.textContent = name; y.textContent = yr || (kind === "saga" ? "Collezione" : "—"); t.append(n, y); b.append(pic, t);
             b.addEventListener("click", () => {
               titleInputEl.value = name; document.getElementById("yearInput").value = yr;
               sugMeta = { id: r.id, title: name, poster: p, plot: cleanPlot(r.overview) }; hideSug();
@@ -2894,6 +2902,41 @@
       document.getElementById("selCreate").disabled = selected.size < 2;
       renderAll();
     }
+    function paintSkipBanner() {
+      document.getElementById("skipBanner").hidden = !statView;
+      if (statView) document.querySelector("#skipBanner span").textContent = statView.label;
+    }
+    // Quello che contempla ogni numero delle statistiche
+    const isFilmLike = it => it.mediaType !== "saga";
+    const prioKey = it => String(it.priority || "").trim().toUpperCase();
+    const qualKey = it => { const q = String(it.quality || "").trim().toUpperCase(); return q === "1080P" ? "1080p" : q === "720P" ? "720p" : q === "4K" ? "4K" : ""; };
+    function statViewFor(key) {
+      const live = it => isFilmLike(it) && !it.skip;
+      const [k, v] = key.split(":");
+      if (k === "avail") return { label: "Disponibili", test: it => live(it) && isItemAvailable(it) };
+      if (k === "pend") return { label: "Da recuperare", test: it => live(it) && !isItemAvailable(it) };
+      if (k === "urgent") return { label: "Urgenti", test: it => live(it) && !isItemAvailable(it) && prioKey(it) === "ALTA" };
+      if (k === "skipped") return { label: "Esclusi", test: it => isFilmLike(it) && it.skip };
+      if (k === "type") return { label: v === "series" ? "Serie" : "Film", test: it => live(it) && (v === "series" ? it.mediaType === "series" : it.mediaType !== "series") };
+      if (k === "prio") return { label: "Priorità " + ({ ALTA: "alta", MEDIA: "media", BASSA: "bassa" }[v] || "non indicata"), test: it => live(it) && !isItemAvailable(it) && prioKey(it) === v };
+      if (k === "qual") return { label: v ? "Qualità " + v : "Qualità non specificata", test: it => live(it) && qualKey(it) === v };
+      if (k === "eps") return { label: "Serie con episodi", test: it => live(it) && it.mediaType === "series" && cleanSeasons(it.seasons).length > 0 };
+      return null;
+    }
+    document.getElementById("statsBody").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-st]"); if (!el) return;
+      const key = el.dataset.st;
+      if (key.startsWith("saga:")) { window.openEdit(key.slice(5)); return; }
+      const v = statViewFor(key); if (!v) return;
+      statView = v;
+      // niente filtri precedenti che nascondano cose
+      typeFilter = null; hideDone = false; searchQueue = "";
+      document.getElementById("searchQueueInput").value = "";
+      document.getElementById("hideDoneBtn").classList.remove("active");
+      Object.values(typeButtons).forEach(b => b.classList.remove("active"));
+      paintSkipBanner(); document.querySelector('.tab-btn[data-tab="queue"]').click(); renderAll();
+    });
+    document.getElementById("skipBannerClose").addEventListener("click", () => { statView = null; paintSkipBanner(); renderAll(); });
     document.getElementById("menuSkipped").addEventListener("click", () => {
       showSkipped = !showSkipped;
       document.getElementById("menuSkipped").textContent = showSkipped ? "Nascondi esclusi" : "Mostra esclusi";
@@ -2943,7 +2986,7 @@
       const colRef = getItemsRef(); if (!colRef || !currentUser) return;
       const picked = items.filter(x => selected.has(x.id)).sort((a, b) => String(cleanYear(a.year) || "9999").localeCompare(String(cleanYear(b.year) || "9999")));
       if (picked.length < 2) return;
-      const name = (await uiPrompt("Nome della saga", { value: picked[0].title, ok: "Crea" }) || "").trim().slice(0, 200);
+      const name = (await uiPrompt("Nome della collezione", { value: picked[0].title, ok: "Crea" }) || "").trim().slice(0, 200);
       if (!name) return;
       const films = cleanFilms(picked.map(x => ({ t: x.title, y: cleanYear(x.year) })));
       const have = picked.map((x, i) => isItemAvailable(x) ? i : -1).filter(i => i >= 0);
