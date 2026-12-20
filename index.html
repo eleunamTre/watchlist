@@ -2959,6 +2959,7 @@
     document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
+        try { sessionStorage.setItem("lf-tab", tab); } catch {}
         document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         if (tab === "settings" && currentUser) loadSpaces();
@@ -2968,6 +2969,12 @@
         });
       });
     });
+
+    // dopo un ricaricamento (tirando giù) si torna alla scheda in cui eri
+    try {
+      const t = sessionStorage.getItem("lf-tab");
+      if (t && t !== "queue") document.querySelector(`.tab-btn[data-tab="${t}"]`)?.click();
+    } catch {}
 
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       if (!currentUser) return await uiAlert("Accedi prima con Google.");
