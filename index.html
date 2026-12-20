@@ -2322,7 +2322,7 @@
     const cleanPoster = v => /^\/[A-Za-z0-9_-]{5,60}\.(jpg|png)$/.test(String(v || "")) ? String(v) : "";
     const tmdbKey = () => { try { return (localStorage.getItem("lf-tmdb") || "").trim(); } catch { return ""; } };
     let coverColor = "";
-    // Colore medio della parte alta della locandina (se il browser lo consente)
+    // Colore del bordo più alto della locandina (se il browser lo consente)
     const coverCache = new Map();
     function sampleCover(url) {
       if (coverCache.has(url)) return Promise.resolve(coverCache.get(url));
@@ -2332,9 +2332,10 @@
         im.onerror = () => res("");
         im.onload = () => {
           try {
-            const c = document.createElement("canvas"), w = 20, h = 30; c.width = w; c.height = h;
-            const x = c.getContext("2d"); x.drawImage(im, 0, 0, w, h);
-            const d = x.getImageData(0, 0, w, 5).data; let r = 0, g = 0, b = 0, n = 0;
+            const w = im.naturalWidth || 154, h = 2; // solo il bordo più alto, a grandezza reale: è quello accanto alla barra di stato
+            const c = document.createElement("canvas"); c.width = w; c.height = h;
+            const x = c.getContext("2d"); x.drawImage(im, 0, 0, w, h, 0, 0, w, h);
+            const d = x.getImageData(0, 0, w, h).data; let r = 0, g = 0, b = 0, n = 0;
             for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
             res(`rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`);
           } catch { res(""); }
