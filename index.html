@@ -3230,16 +3230,16 @@
     } catch {}
 
     // il cursore nella ricerca occupa un passo di cronologia, così «indietro» lo toglie senza uscire dalla schermata
-    ["searchQueueInput", "searchAvailInput"].forEach(id => {
+    ["searchQueueInput", "searchAvailInput", "titleInput"].forEach(id => {
       const inp = document.getElementById(id);
       inp.addEventListener("focus", () => { const st = history.state || {}; if (!(st.sheet || st.statdetail || st.sel || st.find)) history.pushState({ ...st, find: true }, ""); });
-      inp.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (history.state?.find && !(a && a.matches && a.matches("#searchQueueInput, #searchAvailInput"))) history.back(); }, 0));
+      inp.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (history.state?.find && !(a && a.matches && a.matches("#searchQueueInput, #searchAvailInput, #titleInput"))) history.back(); }, 0));
     });
     // quando la tastiera si chiude (anche col tasto indietro di sistema) il cursore esce dalla ricerca
     if (window.visualViewport) {
       let full = visualViewport.height, shrunk = false;
       visualViewport.addEventListener("resize", () => {
-        const h = visualViewport.height, ae = document.activeElement, inSearch = ae && ae.matches && ae.matches("#searchQueueInput, #searchAvailInput");
+        const h = visualViewport.height, ae = document.activeElement, inSearch = ae && ae.matches && ae.matches("#searchQueueInput, #searchAvailInput, #titleInput");
         if (!inSearch) { full = h; shrunk = false; return; }
         if (h < full - 120) shrunk = true;
         else if (shrunk && h >= full - 60) { shrunk = false; ae.blur(); }
@@ -3251,7 +3251,7 @@
       if (st.sheet || st.statdetail) return;
       // con il cursore nella ricerca, «indietro» toglie solo il cursore
       const ae = document.activeElement;
-      if (!st.find && ae && ae.matches && ae.matches("#searchQueueInput, #searchAvailInput")) { ae.blur(); return; }
+      if (!st.find && ae && ae.matches && ae.matches("#searchQueueInput, #searchAvailInput, #titleInput")) { ae.blur(); return; }
       popping = true;
       try {
         if (selMode && !st.sel) { selMode = false; selected.clear(); paintSel(); }
