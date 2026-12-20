@@ -1076,6 +1076,14 @@
     .locked .film-row { grid-template-columns: 34px 1fr 58px; }
     .locked .film-row input { pointer-events: none; }
     .locked .film-row { cursor: pointer; }
+    /* sola lettura: niente freccette sui menu, compaiono con la modifica */
+    #editModal .locked .tile select.row-input { background-image: none; padding-right: 0; }
+    #editModal .tile select.row-input { transition: padding 0.2s ease; }
+    #editModal .locked .tile, #editModal .locked #editNotes { cursor: pointer; }
+    /* modifica attiva: tessere evidenziate con un contorno morbido che pulsa una volta */
+    #editModal .modal-card:not(.locked) .tile, #editModal .modal-card:not(.locked) #editNotes { cursor: text; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--strong) 45%, transparent); animation: editPulse 0.5s var(--ease); }
+    @keyframes editPulse { 0% { box-shadow: inset 0 0 0 2px transparent; transform: scale(0.985); } 60% { box-shadow: inset 0 0 0 3px var(--strong); } 100% { transform: none; } }
+    #editModal .modal-card:not(.locked) .done-edit { animation: editPulse 0.5s var(--ease); }
   </style>
 </head>
 <body>
@@ -1235,6 +1243,11 @@
           <button class="action-btn" id="createRoomBtn" type="button">+ Nuova stanza</button>
           <button class="action-btn" id="joinRoomBtn" type="button">Entra con invito</button>
         </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Collezioni</h2>
+        <div class="btn-row" style="margin-top:10px;"><button class="chip-btn" id="onlySagasBtn" type="button">Nascondi i film delle collezioni</button></div>
       </div>
 
       <div class="panel">
@@ -1443,6 +1456,16 @@
     let searchQueue = "";
     let searchAvail = "";
     let hideDone = false;
+    let hideSagaFilms = false;
+    function paintSagaToggle() { document.getElementById("onlySagasBtn").classList.toggle("active", hideSagaFilms); }
+    document.getElementById("onlySagasBtn").addEventListener("click", () => {
+      hideSagaFilms = !hideSagaFilms;
+      try { localStorage.setItem("lf-hide-saga-films", hideSagaFilms ? "1" : "0"); } catch {}
+      paintSagaToggle(); renderAll();
+    });
+    try { hideSagaFilms = localStorage.getItem("lf-hide-saga-films") === "1"; } catch {}
+    queueMicrotask(paintSagaToggle);
+    const hiddenBySaga = (it, sagaIds) => hideSagaFilms && it.saga && sagaIds.has(it.saga);
     let only4k = false;
     let onlyAlta = false;
     const seenIds = new Set(); // schede già mostrate: non si rianimano
@@ -1607,7 +1630,7 @@
       if (found) { window.openEdit(found.id); return; }
       if (!await uiConfirm(`Aggiungere «${f.t}» alla lista?`, { ok: "Aggiungi" })) return;
       const colRef = getItemsRef(); if (!colRef || !currentUser) return;
-      const ref = await addDoc(colRef, { title: f.t, mediaType: "movie", year: y, status: "pending", available: false, priority: "", quality: "", where: "", notes: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
+      const ref = await addDoc(colRef, { title: f.t, mediaType: "movie", year: y, saga: editingId, status: "pending", available: false, priority: "", quality: "", where: "", notes: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
       for (let t = 0; t < 20 && !items.some(x => x.id === ref.id); t++) await new Promise(r => setTimeout(r, 100));
       window.openEdit(ref.id);
     }
@@ -2031,7 +2054,9 @@
         return;
       }
 
+      const sagaIds = new Set(items.filter(x => x.mediaType === "saga").map(x => x.id));
       const filteredQueue = sortList(items.filter(it => {
+        if (hiddenBySaga(it, sagaIds)) return false;
         if (hideDone && isItemAvailable(it)) return false;
         if (typeFilter && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== typeFilter) return false;
         if (only4k && String(it.quality || "").trim().toUpperCase() !== "4K") return false;
@@ -2046,6 +2071,7 @@
 
       const filteredAvail = sortList(items.filter(it => {
         if (!isItemAvailable(it)) return false;
+        if (hiddenBySaga(it, sagaIds)) return false;
         if (!matchesSearch(it, searchAvail)) return false;
         return true;
       }));
@@ -2097,7 +2123,7 @@
     };
 
     // ---- TMDB (chiave facoltativa, salvata solo su questo dispositivo) ----
-    let editPoster = "", editTmdbAt = 0, editPlot = "";
+    let editPoster = "", editTmdbAt = 0, editPlot = "", editSagaParts = [];
     const cleanPlot = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 700);
     function paintPlot() { const t = document.getElementById("plotText"); t.textContent = editPlot; document.getElementById("plotSec").hidden = !editPlot; }
     const cleanPoster = v => /^\/[A-Za-z0-9_-]{5,60}\.(jpg|png)$/.test(String(v || "")) ? String(v) : "";
@@ -2227,6 +2253,8 @@
         const parts = (d.parts || []).filter(x => x.title).sort((a, b) => String(a.release_date || "9999").localeCompare(String(b.release_date || "9999")));
         const old = new Map(editFilms.map((f, i) => [normTitle(f.t), editFilmHave.has(i)]));
         editFilms = cleanFilms(parts.map(x => ({ t: x.title, y: (x.release_date || "").slice(0, 4) })));
+        editSagaParts = parts.slice(0, 40).map(x => ({ t: String(x.title).slice(0, 200), y: cleanYear((x.release_date || "").slice(0, 4)), poster: cleanPoster(x.poster_path), plot: cleanPlot(x.overview) }));
+        if (d.name) document.getElementById("editTitle").value = String(d.name).slice(0, 200);
         editFilmHave = new Set(editFilms.map((f, i) => old.get(normTitle(f.t)) ? i : -1).filter(i => i >= 0));
         editPoster = cleanPoster(d.poster_path); editTmdbAt = Date.now();
         paintPoster(); paintTmdbNote(); renderFilms();
@@ -2326,6 +2354,7 @@
       if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
       if (old || !cleanYear(it.year)) { const yy = cleanYear(yearOf(d)); if (yy) upd.year = yy; }
       if ((old || !it.plot) && cleanPlot(d.overview)) upd.plot = cleanPlot(d.overview);
+      { const nt = String(d.title || d.name || "").trim().slice(0, 200); if (nt && nt !== it.title) upd.title = nt; }
       if (old || !it.director) {
         const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ") : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
         if (dir) upd.director = dir.slice(0, 120);
@@ -2388,7 +2417,7 @@
       document.getElementById("editAvailable").checked = isItemAvailable(item);
       document.getElementById("editYear").value = cleanYear(item.year);
       document.getElementById("editDirector").value = item.director || "";
-      editPoster = cleanPoster(item.poster); editTmdbAt = Number(item.tmdbAt) || 0; editPlot = cleanPlot(item.plot); paintPlot();
+      editPoster = cleanPoster(item.poster); editTmdbAt = Number(item.tmdbAt) || 0; editPlot = cleanPlot(item.plot); editSagaParts = []; paintPlot();
       paintPoster(); paintTmdbBox(); paintTmdbNote();
       document.getElementById("editRating").value = cleanRating(item.rating) || "";
       document.getElementById("editWith").value = item.withWho || "";
@@ -2596,8 +2625,19 @@
         status: avail ? "collection" : "pending",
         updatedAt: serverTimestamp()
       });
+      if (editSagaParts.length && document.getElementById("editType").value === "saga") await addSagaFilms(colRef, editingId, editSagaParts);
+      editSagaParts = [];
       editSnap = snap();
       return true;
+    }
+    // Aggiunge alla lista i film della collezione che non ci sono ancora e li collega alla collezione
+    async function addSagaFilms(colRef, sagaId, parts) {
+      for (const p of parts) {
+        const key = normTitle(p.t);
+        const found = items.find(x => x.mediaType !== "saga" && x.mediaType !== "series" && normTitle(x.title) === key && (!p.y || !cleanYear(x.year) || cleanYear(x.year) === p.y));
+        if (found) { if (found.saga !== sagaId) await updateDoc(doc(colRef, found.id), { saga: sagaId }); continue; }
+        await addDoc(colRef, { title: p.t, mediaType: "movie", year: p.y, poster: p.poster, plot: p.plot, tmdbAt: Date.now(), saga: sagaId, status: "pending", available: false, priority: "", quality: "", where: "", notes: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
+      }
     }
     document.getElementById("saveEditBtn").addEventListener("click", async () => { if (await saveAll()) closeSheet(); });
 
