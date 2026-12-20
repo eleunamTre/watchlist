@@ -370,6 +370,7 @@
       border-color: var(--accent);
     }
 
+    .pill-coll { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cards {
       display: flex;
       flex-direction: column;
@@ -2082,6 +2083,8 @@
       const films = item.mediaType === "saga" ? cleanFilms(item.films) : [];
       const epBadge = total ? `<span class="pill pill-qual">${cleanHave(item.have, seasons).length}/${total} ep.</span>`
         : films.length ? (() => { const p = sagaProgress(item); return `<span class="pill pill-qual">${p.have}/${p.total} film</span>`; })() : "";
+      const parent = item.saga && item.mediaType !== "saga" ? items.find(x => x.id === item.saga) : null;
+      const sagaBadge = parent ? `<span class="pill pill-qual pill-coll">${esc(parent.title)}</span>` : "";
       const skipBadge = item.skip ? `<span class="pill pill-qual">ESCLUSO</span>` : "";
       const rating = cleanRating(item.rating);
       const ratingBadge = rating ? `<span class="pill pill-qual">${"★".repeat(rating)}</span>` : "";
@@ -2104,6 +2107,7 @@
               ${qualBadge}
               ${epBadge}
               ${skipBadge}
+              ${sagaBadge}
               ${ratingBadge}
               ${extraBadge}
             </div>
