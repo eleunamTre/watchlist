@@ -1090,7 +1090,7 @@
     /* Finestre dell'app */
     .dlg-bg { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, #000 38%, transparent); animation: dlgFade 0.18s ease; }
     .dlg-bg.out { opacity: 0; transition: opacity 0.16s ease; }
-    .dlg { width: min(100%, 360px); max-height: 86vh; overflow-y: auto; border-radius: 28px; padding: 22px; background: var(--bg-top); color: var(--text); display: grid; gap: 16px; animation: dlgPop 0.26s var(--ease); }
+    .dlg { width: min(100%, 360px); max-height: 100%; overflow-y: auto; border-radius: 28px; padding: 22px; background: var(--bg-top); color: var(--text); display: grid; gap: 16px; animation: dlgPop 0.26s var(--ease); }
     .dlg-wide { width: min(100%, 420px); }
     .dlg-msg { margin: 0; font-weight: 700; font-size: 1.02rem; white-space: pre-line; }
     .dlg-title { margin: 0; font-size: 1.2rem; }
@@ -2571,6 +2571,13 @@
     }
 
     // Finestre dell'app al posto di quelle del browser
+    // Le finestre seguono l'area visibile: con la tastiera aperta restano sopra di essa
+    function fitDialog(bg) {
+      const vv = window.visualViewport; if (!vv) return () => {};
+      const fit = () => { bg.style.inset = "auto"; bg.style.left = vv.offsetLeft + "px"; bg.style.top = vv.offsetTop + "px"; bg.style.width = vv.width + "px"; bg.style.height = vv.height + "px"; };
+      fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+      return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); };
+    }
     function dialog({ message, input = false, value = "", readonly = false, ok = "OK", cancel = "Annulla", danger = false, noCancel = false, strict = false }) {
       return new Promise(resolve => {
         const bg = document.createElement("div"); bg.className = "dlg-bg";
@@ -2582,14 +2589,14 @@
         const no = document.createElement("button"); no.type = "button"; no.className = "action-btn"; no.textContent = cancel;
         const yes = document.createElement("button"); yes.type = "button"; yes.className = "action-btn " + (danger ? "danger" : "primary"); yes.textContent = ok;
         if (!noCancel) row.append(no); row.append(yes); box.append(row); bg.append(box);
-        const finish = v => { document.removeEventListener("keydown", key, true); bg.classList.add("out"); setTimeout(() => bg.remove(), 160); resolve(v); };
+        const finish = v => { document.removeEventListener("keydown", key, true); bg.dispatchEvent(new Event("remove-fit")); bg.classList.add("out"); setTimeout(() => bg.remove(), 160); resolve(v); };
         const accept = () => finish(input ? field.value : true);
         const refuse = () => finish(input ? null : false);
         const key = e => { if (e.key === "Escape" && strict) { e.preventDefault(); e.stopPropagation(); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); noCancel ? accept() : refuse(); } else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); accept(); } };
         document.addEventListener("keydown", key, true);
         yes.addEventListener("click", accept); no.addEventListener("click", refuse);
         bg.addEventListener("pointerdown", e => { if (e.target === bg && !strict) noCancel ? accept() : refuse(); });
-        document.body.append(bg);
+        document.body.append(bg); const unfit = fitDialog(bg); bg.addEventListener("remove-fit", unfit);
         (field || yes).focus(); if (field && readonly) field.select();
       });
     }
