@@ -914,8 +914,9 @@
     .hero textarea {
       width: 100%; border: none; background: none; color: var(--text); resize: none; outline: none;
       font-family: inherit; font-size: 2.3rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; text-align: center;
-      field-sizing: content; padding: 0;
+      field-sizing: content; padding: 0; overflow: hidden; scrollbar-width: none;
     }
+    .hero textarea::-webkit-scrollbar { display: none; }
     /* in modifica il titolo diventa un campo tonale come gli altri */
     #editModal .modal-card:not(.locked) .hero textarea {
       background: var(--tonal-2); border-radius: 22px; padding: 12px 18px; font-size: 1.7rem; letter-spacing: -0.02em;
@@ -2830,7 +2831,8 @@
       if (history.state?.sheet) history.back();
     }
     window.addEventListener("popstate", () => {
-      if (editMode && snap() !== editSnap && editModal.classList.contains("open")) { history.pushState({ sheet: true }, ""); requestClose(); return; }
+      // in modifica, «indietro» fa come «Fine»: esce dalla modifica restando nella scheda
+      if (editMode && editModal.classList.contains("open")) { history.pushState({ sheet: true }, ""); finishEdit(); return; }
       if (returnToId && items.some(x => x.id === returnToId)) { history.pushState({ sheet: true }, ""); backToParent(); return; }
       hideSheet();
     });
