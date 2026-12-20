@@ -1148,7 +1148,9 @@
     .sel-bar { pointer-events: auto; width: 100%; max-width: 520px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 18px; border-radius: 28px; background: var(--bg-top); box-shadow: 0 8px 28px rgba(0,0,0,.18); animation: dlgPop 0.25s var(--ease); }
     .sel-bar[hidden] { display: none !important; }
     .sel-bar span { flex: 1; font-weight: 800; }
-    .film-row.skipped { opacity: .4; }
+    .film-row.skipped { opacity: .6; filter: grayscale(1); }
+    .film-row.skipped input { color: var(--muted); text-decoration: line-through; }
+    .movie-card.is-skip { filter: grayscale(1); opacity: .6; }
     .movie-card.selectable { cursor: pointer; }
     .movie-card.selected { outline: 3px solid var(--strong); outline-offset: -3px; }
     .movie-card .sel-box { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; }
@@ -2077,6 +2079,20 @@
       return hay.includes(term);
     }
 
+    // Priorità di un titolo: una collezione prende la più alta tra i suoi film non ancora disponibili e non esclusi
+    function effPrio(it) {
+      const own = String(it.priority || "").trim().toUpperCase();
+      if (it.mediaType !== "saga") return own;
+      const rank = { ALTA: 0, MEDIA: 1, BASSA: 2 }, titles = new Set(cleanFilms(it.films).map(f => normTitle(f.t)));
+      let best = null;
+      items.forEach(x => {
+        if (x.mediaType === "saga" || x.skip || isItemAvailable(x)) return;
+        if (x.saga !== it.id && !titles.has(normTitle(x.title))) return;
+        const p = String(x.priority || "").trim().toUpperCase();
+        if (p in rank && (best === null || rank[p] < rank[best])) best = p;
+      });
+      return best || own;
+    }
     function sortList(arr) {
       const prioRank = { ALTA: 0, MEDIA: 1, BASSA: 2 };
       return [...arr].sort((a, b) => {
@@ -2090,8 +2106,8 @@
           return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
         }
         if (currentSort === "priority") {
-          const pA = prioRank[String(a.priority || "").trim().toUpperCase()] ?? 3;
-          const pB = prioRank[String(b.priority || "").trim().toUpperCase()] ?? 3;
+          const pA = prioRank[effPrio(a)] ?? 3;
+          const pB = prioRank[effPrio(b)] ?? 3;
           if (pA !== pB) return pA - pB;
           return String(a.title || "").localeCompare(String(b.title || ""), "it", { sensitivity: "base" });
         }
@@ -2101,7 +2117,7 @@
 
     function buildCardHtml(item, idx) {
       const done = isItemAvailable(item);
-      const rawPrio = String(item.priority || "").trim().toUpperCase();
+      const rawPrio = effPrio(item);
       const prio = ["ALTA", "MEDIA", "BASSA"].includes(rawPrio) ? rawPrio : "";
       const qual = String(item.quality || "").trim();
       const where = String(item.where || "").trim();
@@ -2130,7 +2146,7 @@
       const extraBadge = extraText ? `<span class="pill pill-info">${esc(extraText)}</span>` : "";
 
       return `
-        <div class="movie-card${selMode ? " selectable" : ""}${selMode && selected.has(item.id) ? " selected" : ""} ${toneClass} ${done ? "is-done" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" data-id="${item.id}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
+        <div class="movie-card${selMode ? " selectable" : ""}${selMode && selected.has(item.id) ? " selected" : ""} ${toneClass} ${done ? "is-done" : ""}${item.skip ? " is-skip" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" data-id="${item.id}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
           ${selMode ? `<span class="check-box sel-box${selected.has(item.id) ? " on" : ""}${["series", "saga"].includes(item.mediaType) ? " off" : ""}" aria-hidden="true">${selected.has(item.id) ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}</span>` : `<button class="check-box" type="button" aria-label="Segna disponibile" onclick="toggleDone('${item.id}', ${!done})">
             ${done ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
           </button>`}
@@ -2236,8 +2252,9 @@
       const have = new Set(real.filter(x => x.mediaType !== "saga").map(x => normTitle(x.title)));
       real.forEach(it => {
         if (it.mediaType !== "saga") { units.push({ type: it.mediaType === "series" ? "series" : "movie", avail: isItemAvailable(it), priority: it.priority, quality: it.quality }); return; }
+        const sp = effPrio(it);
         const films = cleanFilms(it.films), sk = skippedIdx(films), got = new Set(cleanFilmHave(it.filmHave, films.length));
-        films.forEach((f, i) => { if (!sk.has(i) && !have.has(normTitle(f.t))) units.push({ type: "movie", avail: false, priority: it.priority, quality: it.quality }); });
+        films.forEach((f, i) => { if (!sk.has(i) && !have.has(normTitle(f.t))) units.push({ type: "movie", avail: false, priority: sp, quality: it.quality }); });
       });
       return units;
     }
@@ -3076,7 +3093,7 @@
     }
     // Quello che contempla ogni numero delle statistiche
     const isFilmLike = it => it.mediaType !== "saga";
-    const prioKey = it => String(it.priority || "").trim().toUpperCase();
+    const prioKey = it => effPrio(it);
     const qualKey = it => { const q = String(it.quality || "").trim().toUpperCase(); return q === "1080P" ? "1080p" : q === "720P" ? "720p" : q === "4K" ? "4K" : ""; };
     // Duplicati: stesso titolo e stesso tipo; con anni diversi (entrambi indicati) sono titoli diversi
     const dupKey = it => normTitle(it.title).replace(/[^\p{L}\p{N} ]/gu, "").trim() + "|" + (it.mediaType || "movie");
