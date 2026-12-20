@@ -989,7 +989,7 @@
     /* nessun riquadro dietro: restano solo i due pulsanti sospesi, pieni per restare leggibili */
     #editModal .modal-head { pointer-events: none; }
     #editModal .modal-head > * { pointer-events: auto; }
-    #editModal .modal-head.scrolled > * { background: var(--tonal-2); }
+    #editModal .modal-head.scrolled > .edit-btn, #editModal .modal-head.scrolled .head-right > * { background: var(--tonal-2); }
     /* sfumatura da bordo a bordo, così il testo che scorre non si scontra con i pulsanti */
     #editModal .modal-head::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -40px; bottom: -20px; pointer-events: none; background: linear-gradient(to bottom, var(--bg-top) 65%, transparent); opacity: 0; transition: opacity 0.2s ease; }
     #editModal .modal-head.scrolled::before { opacity: 1; }
@@ -999,14 +999,16 @@
     /* TMDB */
     /* Copertina sfumata dietro l'intestazione */
     #editModal .modal-card { position: relative; }
-    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 480px; pointer-events: none; background-size: cover; background-position: center 18%; opacity: 0.42;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 35%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 35%, transparent 100%); }
+    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 360px; pointer-events: none; background-size: cover; background-position: center 22%;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 80%, transparent 100%); }
+    #editModal .modal-card.has-cover .hero { margin-top: 270px; }
+    #editModal .modal-card.has-cover .google-btn, #editModal .modal-card.has-cover #closeEditBtn { background: color-mix(in srgb, var(--bg-top) 88%, transparent); }
     .backdrop[hidden] { display: none; }
     #editModal .modal-card > :not(.backdrop) { position: relative; z-index: 1; }
-    #editModal .modal-head { position: sticky; z-index: 3; }
+    #editModal .modal-card > .modal-head { position: sticky; z-index: 4; }
+    #editModal .modal-card > .modal-actions { position: sticky; z-index: 3; }
     .tmdb-box { margin: 0 0 18px; }
     .tmdb-box[hidden] { display: none; }
-    .tmdb-box .action-btn { width: 100%; }
     .tmdb-results { display: grid; gap: 8px; margin-top: 10px; }
     .tmdb-res { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; width: 100%; text-align: left; border: none; border-radius: 18px; padding: 8px; background: var(--tonal-1); color: var(--text); font: inherit; cursor: pointer; }
     .tmdb-res img, .tmdb-res .noimg { width: 44px; aspect-ratio: 2 / 3; border-radius: 10px; object-fit: cover; background: var(--tonal-2); }
@@ -1027,6 +1029,30 @@
     .film-row input:focus-visible { box-shadow: 0 2px 0 0 var(--accent); }
     .film-del { border: none; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; padding: 0; }
     .panel [hidden] { display: none !important; }
+    /* Finestre dell'app */
+    .dlg-bg { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, #000 38%, transparent); animation: dlgFade 0.18s ease; }
+    .dlg-bg.out { opacity: 0; transition: opacity 0.16s ease; }
+    .dlg { width: min(100%, 360px); max-height: 86vh; overflow-y: auto; border-radius: 28px; padding: 22px; background: var(--bg-top); color: var(--text); display: grid; gap: 16px; animation: dlgPop 0.26s var(--ease); }
+    .dlg-wide { width: min(100%, 420px); }
+    .dlg-msg { margin: 0; font-weight: 700; font-size: 1.02rem; white-space: pre-line; }
+    .dlg-title { margin: 0; font-size: 1.2rem; }
+    .dlg input { width: 100%; }
+    .dlg-btns { display: flex; gap: 10px; justify-content: flex-end; }
+    .dlg-btns .action-btn { width: auto; margin: 0; min-width: 92px; }
+    .rev-list { display: grid; gap: 10px; }
+    .rev-item { border-radius: 20px; padding: 12px; background: var(--tonal-1); display: grid; gap: 8px; }
+    .rev-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rev-opt { border: none; border-radius: 999px; padding: 8px 12px; background: var(--tonal-2); color: var(--text); font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; text-align: left; }
+    .rev-opt.on { background: var(--strong); color: var(--accent-ink); }
+    @keyframes dlgFade { from { opacity: 0; } }
+    @keyframes dlgPop { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+    .head-right { display: flex; align-items: center; gap: 8px; position: relative; }
+    .head-right [hidden] { display: none !important; }
+    #editModal .modal-card #moreBtn { background: color-mix(in srgb, var(--surface) 65%, transparent); }
+    #editModal .modal-card.has-cover #moreBtn { background: color-mix(in srgb, var(--bg-top) 88%, transparent); }
+    .more-menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 190px; padding: 6px; border-radius: 22px; background: var(--bg-top); z-index: 6; animation: dlgPop 0.2s var(--ease); }
+    .more-menu button { display: block; width: 100%; text-align: left; border: none; background: none; color: var(--text); font: inherit; font-weight: 700; padding: 13px 16px; border-radius: 16px; cursor: pointer; }
+    .more-menu button:hover, .more-menu button:focus-visible { background: var(--tonal-1); outline: none; }
   </style>
 </head>
 <body>
@@ -1175,22 +1201,6 @@
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Catalogo TMDB</h2>
-        <div class="btn-row" id="tmdbKeyRow" style="margin-top:10px;">
-          <input class="input-dark" id="tmdbKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Chiave API" aria-label="Chiave API TMDB" style="flex:1; min-width:0;" />
-          <button class="action-btn primary" id="tmdbKeySave" type="button" style="width:auto;">Salva</button>
-        </div>
-        <div class="setting-line" id="tmdbKeyUsed" hidden>
-          <span>Chiave in uso</span>
-          <button class="action-btn danger" id="tmdbKeyRemove" type="button" style="width:auto; margin-top:0;">Rimuovi</button>
-        </div>
-        <p class="muted" id="tmdbKeyState" style="margin-top:8px;"></p>
-        <button class="action-btn" id="tmdbBulkBtn" type="button" style="margin-top:6px; width:100%;">Aggiorna lista</button>
-        <p class="muted" id="tmdbBulkState" style="margin-top:8px;"></p>
-        <div class="tmdb-credit"><svg class="tmdb-logo" viewBox="0 0 190.24 81.52" role="img" aria-label="TMDB"><defs><linearGradient id="tmdbGrad" y1="40.76" x2="190.24" y2="40.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><path fill="url(#tmdbGrad)" d="M105.67,36.06h66.9A17.67,17.67,0,0,0,190.24,18.4h0A17.67,17.67,0,0,0,172.57.73h-66.9A17.67,17.67,0,0,0,88,18.4h0A17.67,17.67,0,0,0,105.67,36.06Zm-88,45h76.9A17.67,17.67,0,0,0,112.24,63.4h0A17.67,17.67,0,0,0,94.57,45.73H17.67A17.67,17.67,0,0,0,0,63.4H0A17.67,17.67,0,0,0,17.67,81.06ZM10.41,35.42h7.8V6.92h10.1V0H.31v6.9h10.1Zm28.1,0h7.8V8.25h.1l9,27.15h6l9.3-27.15h.1V35.4h7.8V0H66.76l-8.2,23.1h-.1L50.31,0H38.51ZM152.43,55.67a15.07,15.07,0,0,0-4.52-5.52,18.57,18.57,0,0,0-6.68-3.08,33.54,33.54,0,0,0-8.07-1h-11.7v35.4h12.75a24.58,24.58,0,0,0,7.55-1.15A19.34,19.34,0,0,0,148.11,77a16.27,16.27,0,0,0,4.37-5.5,16.91,16.91,0,0,0,1.63-7.58A18.5,18.5,0,0,0,152.43,55.67ZM145,68.6A8.8,8.8,0,0,1,142.36,72a10.7,10.7,0,0,1-4,1.82,21.57,21.57,0,0,1-5,.55h-4.05v-21h4.6a17,17,0,0,1,4.67.63,11.66,11.66,0,0,1,3.88,1.87A9.14,9.14,0,0,1,145,59a9.87,9.87,0,0,1,1,4.52A11.89,11.89,0,0,1,145,68.6Zm44.63-.13a8,8,0,0,0-1.58-2.62A8.38,8.38,0,0,0,185.63,64a10.31,10.31,0,0,0-3.17-1v-.1a9.22,9.22,0,0,0,4.42-2.82,7.43,7.43,0,0,0,1.68-5,8.42,8.42,0,0,0-1.15-4.65,8.09,8.09,0,0,0-3-2.72,12.56,12.56,0,0,0-4.18-1.3,32.84,32.84,0,0,0-4.62-.33h-13.2v35.4h14.5a22.41,22.41,0,0,0,4.72-.5,13.53,13.53,0,0,0,4.28-1.65,9.42,9.42,0,0,0,3.1-3,8.52,8.52,0,0,0,1.2-4.68A9.39,9.39,0,0,0,189.66,68.47ZM170.21,52.72h5.3a10,10,0,0,1,1.85.18,6.18,6.18,0,0,1,1.7.57,3.39,3.39,0,0,1,1.22,1.13,3.22,3.22,0,0,1,.48,1.82,3.63,3.63,0,0,1-.43,1.8,3.4,3.4,0,0,1-1.12,1.2,4.92,4.92,0,0,1-1.58.65,7.51,7.51,0,0,1-1.77.2h-5.65Zm11.72,20a3.9,3.9,0,0,1-1.22,1.3,4.64,4.64,0,0,1-1.68.7,8.18,8.18,0,0,1-1.82.2h-7v-8h5.9a15.35,15.35,0,0,1,2,.15,8.47,8.47,0,0,1,2.05.55,4,4,0,0,1,1.57,1.18,3.11,3.11,0,0,1,.63,2A3.71,3.71,0,0,1,181.93,72.72Z"/></svg><p class="muted">Questa app usa TMDB e le API di TMDB ma non è approvata, certificata o altrimenti autorizzata da TMDB.</p></div>
-      </div>
-
-      <div class="panel">
         <h2 class="panel-title">Condivisione</h2>
         <div class="setting-line">
           <span>Account</span>
@@ -1208,6 +1218,22 @@
           <button class="action-btn" id="createRoomBtn" type="button">+ Nuova stanza</button>
           <button class="action-btn" id="joinRoomBtn" type="button">Entra con invito</button>
         </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Catalogo TMDB</h2>
+        <div class="btn-row" id="tmdbKeyRow" style="margin-top:10px;">
+          <input class="input-dark" id="tmdbKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Chiave API" aria-label="Chiave API TMDB" style="flex:1; min-width:0;" />
+          <button class="action-btn primary" id="tmdbKeySave" type="button" style="width:auto;">Salva</button>
+        </div>
+        <div class="setting-line" id="tmdbKeyUsed" hidden>
+          <span>Chiave in uso</span>
+          <button class="action-btn danger" id="tmdbKeyRemove" type="button" style="width:auto; margin-top:0;">Rimuovi</button>
+        </div>
+        <p class="muted" id="tmdbKeyState" style="margin-top:8px;"></p>
+        <button class="action-btn" id="tmdbBulkBtn" type="button" style="margin-top:6px; width:100%;">Aggiorna lista</button>
+        <p class="muted" id="tmdbBulkState" style="margin-top:8px;"></p>
+        <div class="tmdb-credit"><svg class="tmdb-logo" viewBox="0 0 190.24 81.52" role="img" aria-label="TMDB"><defs><linearGradient id="tmdbGrad" y1="40.76" x2="190.24" y2="40.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><path fill="url(#tmdbGrad)" d="M105.67,36.06h66.9A17.67,17.67,0,0,0,190.24,18.4h0A17.67,17.67,0,0,0,172.57.73h-66.9A17.67,17.67,0,0,0,88,18.4h0A17.67,17.67,0,0,0,105.67,36.06Zm-88,45h76.9A17.67,17.67,0,0,0,112.24,63.4h0A17.67,17.67,0,0,0,94.57,45.73H17.67A17.67,17.67,0,0,0,0,63.4H0A17.67,17.67,0,0,0,17.67,81.06ZM10.41,35.42h7.8V6.92h10.1V0H.31v6.9h10.1Zm28.1,0h7.8V8.25h.1l9,27.15h6l9.3-27.15h.1V35.4h7.8V0H66.76l-8.2,23.1h-.1L50.31,0H38.51ZM152.43,55.67a15.07,15.07,0,0,0-4.52-5.52,18.57,18.57,0,0,0-6.68-3.08,33.54,33.54,0,0,0-8.07-1h-11.7v35.4h12.75a24.58,24.58,0,0,0,7.55-1.15A19.34,19.34,0,0,0,148.11,77a16.27,16.27,0,0,0,4.37-5.5,16.91,16.91,0,0,0,1.63-7.58A18.5,18.5,0,0,0,152.43,55.67ZM145,68.6A8.8,8.8,0,0,1,142.36,72a10.7,10.7,0,0,1-4,1.82,21.57,21.57,0,0,1-5,.55h-4.05v-21h4.6a17,17,0,0,1,4.67.63,11.66,11.66,0,0,1,3.88,1.87A9.14,9.14,0,0,1,145,59a9.87,9.87,0,0,1,1,4.52A11.89,11.89,0,0,1,145,68.6Zm44.63-.13a8,8,0,0,0-1.58-2.62A8.38,8.38,0,0,0,185.63,64a10.31,10.31,0,0,0-3.17-1v-.1a9.22,9.22,0,0,0,4.42-2.82,7.43,7.43,0,0,0,1.68-5,8.42,8.42,0,0,0-1.15-4.65,8.09,8.09,0,0,0-3-2.72,12.56,12.56,0,0,0-4.18-1.3,32.84,32.84,0,0,0-4.62-.33h-13.2v35.4h14.5a22.41,22.41,0,0,0,4.72-.5,13.53,13.53,0,0,0,4.28-1.65,9.42,9.42,0,0,0,3.1-3,8.52,8.52,0,0,0,1.2-4.68A9.39,9.39,0,0,0,189.66,68.47ZM170.21,52.72h5.3a10,10,0,0,1,1.85.18,6.18,6.18,0,0,1,1.7.57,3.39,3.39,0,0,1,1.22,1.13,3.22,3.22,0,0,1,.48,1.82,3.63,3.63,0,0,1-.43,1.8,3.4,3.4,0,0,1-1.12,1.2,4.92,4.92,0,0,1-1.58.65,7.51,7.51,0,0,1-1.77.2h-5.65Zm11.72,20a3.9,3.9,0,0,1-1.22,1.3,4.64,4.64,0,0,1-1.68.7,8.18,8.18,0,0,1-1.82.2h-7v-8h5.9a15.35,15.35,0,0,1,2,.15,8.47,8.47,0,0,1,2.05.55,4,4,0,0,1,1.57,1.18,3.11,3.11,0,0,1,.63,2A3.71,3.71,0,0,1,181.93,72.72Z"/></svg><p class="muted">Questa app usa TMDB e le API di TMDB ma non è approvata, certificata o altrimenti autorizzata da TMDB.</p></div>
       </div>
 
       <div class="panel">
@@ -1230,7 +1256,11 @@
       <div class="backdrop" id="backdrop" hidden></div>
       <div class="modal-head">
         <button class="edit-btn" id="closeEditBtn" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
+        <div class="head-right">
         <button class="google-btn" id="googleBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>Cerca su Google</button>
+        <button class="edit-btn" id="moreBtn" type="button" aria-label="Altro" aria-haspopup="menu" hidden><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg></button>
+        <div class="more-menu" id="moreMenu" role="menu" hidden><button type="button" role="menuitem" id="menuTmdb">Cerca su TMDB</button></div>
+        </div>
       </div>
 
       <header class="hero">
@@ -1251,7 +1281,10 @@
       </header>
 
       <section class="tmdb-box" id="tmdbBox" hidden>
-        <button class="action-btn" id="tmdbBtn" type="button">Compila da TMDB</button>
+        <div class="btn-row">
+          <input class="input-dark" id="tmdbQuery" type="search" placeholder="Cerca su TMDB" aria-label="Cerca su TMDB" style="flex:1; min-width:0;" />
+          <button class="action-btn primary" id="tmdbBtn" type="button" style="width:auto;">Cerca</button>
+        </div>
         <div class="tmdb-results" id="tmdbResults"></div>
       </section>
       <section id="sagaBox" hidden>
@@ -1748,9 +1781,9 @@
     async function copyText(text) {
       try {
         await navigator.clipboard.writeText(text);
-        alert("Invito copiato!");
+        await uiAlert("Invito copiato!");
       } catch {
-        prompt("Copia l'invito:", text);
+        await uiPrompt("Copia l'invito", { value: text, readonly: true });
       }
     }
 
@@ -1760,7 +1793,7 @@
         await updateDoc(doc(db, "sharedSpaces", id), changes);
       } catch (err) {
         console.error(err);
-        alert("Operazione non riuscita.");
+        await uiAlert("Operazione non riuscita.");
       }
       await loadSpaces();
     }
@@ -1792,12 +1825,12 @@
         const { act, uid } = btn.dataset;
         if (act === "copy") return copyText(`${sp.id}:${code}`);
         if (act === "new") {
-          if (code && !confirm("Il vecchio invito smetterà di funzionare. Continuare?")) return;
+          if (code && !await uiConfirm("Il vecchio invito smetterà di funzionare. Continuare?", { ok: "Continua" })) return;
           return updateRoom(sp.id, { inviteCode: newInviteCode() });
         }
         if (act === "off") return updateRoom(sp.id, { inviteCode: null });
         if (act === "kick") {
-          if (!confirm("Rimuovere questo membro dalla stanza?")) return;
+          if (!await uiConfirm("Rimuovere questo membro dalla stanza?", { ok: "Rimuovi", danger: true })) return;
           const changes = { members: arrayRemove(uid), [`memberNames.${uid}`]: deleteField() };
           // Cambia anche il codice, così chi è stato rimosso non può rientrare
           if (code) changes.inviteCode = newInviteCode();
@@ -2029,14 +2062,18 @@
     function paintPoster() {
       const bd = document.getElementById("backdrop");
       bd.hidden = !editPoster;
-      bd.style.backgroundImage = editPoster ? `url("https://image.tmdb.org/t/p/w500${editPoster}")` : "";
+      editModal.querySelector(".modal-card").classList.toggle("has-cover", Boolean(editPoster));
+      bd.style.backgroundImage = editPoster ? `url("https://image.tmdb.org/t/p/w780${editPoster}")` : "";
     }
     function paintTmdbNote() {
       document.getElementById("tmdbNote").hidden = !(editPoster || editTmdbAt);
     }
     function paintTmdbBox() {
-      document.getElementById("tmdbBox").hidden = !tmdbKey();
+      document.getElementById("tmdbBox").hidden = true;
+      document.getElementById("moreBtn").hidden = !tmdbKey();
+      document.getElementById("moreMenu").hidden = true;
       document.getElementById("tmdbResults").replaceChildren();
+      document.getElementById("tmdbQuery").value = document.getElementById("editTitle").value.trim();
     }
     const SIX_MONTHS = 180 * 86400000;
     const isStale = it => Number(it.tmdbAt) > 0 && Date.now() - Number(it.tmdbAt) > SIX_MONTHS;
@@ -2058,25 +2095,34 @@
       return r.json();
     }
     paintTmdbState();
-    document.getElementById("tmdbKeySave").addEventListener("click", () => {
+    document.getElementById("tmdbKeySave").addEventListener("click", async () => {
       const inp = document.getElementById("tmdbKeyInput");
       const v = inp.value.trim();
-      if (v && !/^[A-Za-z0-9]{16,64}$/.test(v)) { alert("Chiave non valida."); return; }
+      if (v && !/^[A-Za-z0-9]{16,64}$/.test(v)) { await uiAlert("Chiave non valida."); return; }
       try { v ? localStorage.setItem("lf-tmdb", v) : localStorage.removeItem("lf-tmdb"); } catch {}
       inp.value = "";
       paintTmdbState();
     });
-    document.getElementById("tmdbKeyRemove").addEventListener("click", () => {
-      if (!confirm("Rimuovere la chiave?")) return;
+    document.getElementById("tmdbKeyRemove").addEventListener("click", async () => {
+      if (!await uiConfirm("Rimuovere la chiave?", { ok: "Rimuovi", danger: true })) return;
       try { localStorage.removeItem("lf-tmdb"); } catch {}
       paintTmdbState();
     });
+    document.getElementById("moreBtn").addEventListener("click", (e) => { e.stopPropagation(); const m = document.getElementById("moreMenu"); m.hidden = !m.hidden; });
+    document.addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; });
+    document.getElementById("menuTmdb").addEventListener("click", () => {
+      document.getElementById("moreMenu").hidden = true;
+      const box = document.getElementById("tmdbBox"); box.hidden = false;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("tmdbQuery").focus({ preventScroll: true });
+    });
+    document.getElementById("tmdbQuery").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("tmdbBtn").click(); } });
     document.getElementById("tmdbBtn").addEventListener("click", async () => {
       const box = document.getElementById("tmdbResults");
-      const title = document.getElementById("editTitle").value.trim();
+      const title = document.getElementById("tmdbQuery").value.trim();
       if (!title) return;
       const kind = document.getElementById("editType").value, isSeries = kind === "series", isSaga = kind === "saga";
-      const year = cleanYear(document.getElementById("editYear").value);
+      const year = normTitle(title) === normTitle(document.getElementById("editTitle").value) ? cleanYear(document.getElementById("editYear").value) : "";
       box.textContent = "Ricerca…";
       try {
         const data = await tmdb(isSaga ? "/search/collection" : isSeries ? "/search/tv" : "/search/movie", isSaga ? { query: title } : { query: title, ...(year ? { [isSeries ? "first_air_date_year" : "year"]: year } : {}) });
@@ -2111,7 +2157,7 @@
         editFilmHave = new Set(editFilms.map((f, i) => old.get(normTitle(f.t)) ? i : -1).filter(i => i >= 0));
         editPoster = cleanPoster(d.poster_path); editTmdbAt = Date.now();
         paintPoster(); paintTmdbNote(); renderFilms();
-        box.replaceChildren();
+        box.replaceChildren(); document.getElementById("tmdbBox").hidden = true;
       } catch (e) { btn.disabled = false; box.textContent = e.message; }
     }
     async function applyTmdb(id, isSeries, btn) {
@@ -2133,52 +2179,127 @@
           }
         }
         paintPoster(); paintTmdbNote(); renderEpisodes();
-        box.replaceChildren();
+        box.replaceChildren(); document.getElementById("tmdbBox").hidden = true;
       } catch (e) { btn.disabled = false; box.textContent = e.message; }
     }
 
-    // Aggiornamento di tutta la lista: certi = applicati da soli, dubbi = chiesta conferma
+    // Finestre dell'app al posto di quelle del browser
+    function dialog({ message, input = false, value = "", readonly = false, ok = "OK", cancel = "Annulla", danger = false, noCancel = false }) {
+      return new Promise(resolve => {
+        const bg = document.createElement("div"); bg.className = "dlg-bg";
+        const box = document.createElement("div"); box.className = "dlg"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+        const p = document.createElement("p"); p.className = "dlg-msg"; p.textContent = message; box.append(p);
+        let field = null;
+        if (input) { field = document.createElement("input"); field.className = "input-dark"; field.value = value; field.readOnly = readonly; field.autocomplete = "off"; box.append(field); }
+        const row = document.createElement("div"); row.className = "dlg-btns";
+        const no = document.createElement("button"); no.type = "button"; no.className = "action-btn"; no.textContent = cancel;
+        const yes = document.createElement("button"); yes.type = "button"; yes.className = "action-btn " + (danger ? "danger" : "primary"); yes.textContent = ok;
+        if (!noCancel) row.append(no); row.append(yes); box.append(row); bg.append(box);
+        const finish = v => { document.removeEventListener("keydown", key, true); bg.classList.add("out"); setTimeout(() => bg.remove(), 160); resolve(v); };
+        const accept = () => finish(input ? field.value : true);
+        const refuse = () => finish(input ? null : false);
+        const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); noCancel ? accept() : refuse(); } else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); accept(); } };
+        document.addEventListener("keydown", key, true);
+        yes.addEventListener("click", accept); no.addEventListener("click", refuse);
+        bg.addEventListener("pointerdown", e => { if (e.target === bg) noCancel ? accept() : refuse(); });
+        document.body.append(bg);
+        (field || yes).focus(); if (field && readonly) field.select();
+      });
+    }
+    const uiAlert = (message) => dialog({ message, noCancel: true });
+    const uiConfirm = (message, o = {}) => dialog({ message, ...o });
+    const uiPrompt = (message, o = {}) => dialog({ message, input: true, ...o });
+
+    // Finestra per i titoli dubbi: per ognuno si sceglie il risultato giusto, oppure nessuno
+    function uiReview(list) {
+      return new Promise(resolve => {
+        const bg = document.createElement("div"); bg.className = "dlg-bg";
+        const box = document.createElement("div"); box.className = "dlg dlg-wide"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+        const h = document.createElement("h3"); h.className = "dlg-title"; h.textContent = "Da controllare"; box.append(h);
+        const wrap = document.createElement("div"); wrap.className = "rev-list";
+        const choice = list.map(x => x.cands[0].id);
+        list.forEach((x, i) => {
+          const card = document.createElement("div"); card.className = "rev-item";
+          const t = document.createElement("b"); t.textContent = x.it.title + (cleanYear(x.it.year) ? ` (${cleanYear(x.it.year)})` : ""); card.append(t);
+          const opts = document.createElement("div"); opts.className = "rev-opts";
+          const mk = (label, id) => {
+            const b = document.createElement("button"); b.type = "button"; b.className = "rev-opt" + (choice[i] === id ? " on" : ""); b.textContent = label;
+            b.addEventListener("click", () => { choice[i] = id; opts.querySelectorAll(".rev-opt").forEach(o => o.classList.remove("on")); b.classList.add("on"); });
+            return b;
+          };
+          x.cands.forEach(c => opts.append(mk(`${c.title || c.name} · ${yearOf(c) || "—"}`, c.id)));
+          opts.append(mk("Nessuno", null));
+          card.append(opts); wrap.append(card);
+        });
+        box.append(wrap);
+        const row = document.createElement("div"); row.className = "dlg-btns";
+        const no = document.createElement("button"); no.type = "button"; no.className = "action-btn"; no.textContent = "Annulla";
+        const yes = document.createElement("button"); yes.type = "button"; yes.className = "action-btn primary"; yes.textContent = "Applica";
+        row.append(no, yes); box.append(row); bg.append(box);
+        const finish = v => { bg.classList.add("out"); setTimeout(() => bg.remove(), 160); resolve(v); };
+        yes.addEventListener("click", () => finish(list.map((x, i) => ({ it: x.it, isSeries: x.isSeries, id: choice[i] }))));
+        no.addEventListener("click", () => finish(null));
+        document.body.append(bg); yes.focus();
+      });
+    }
+
+    // Aggiornamento di tutta la lista: i titoli sicuri si aggiornano da soli, i dubbi si rivedono in una finestra
     let bulkBusy = false;
+    const yearOf = r => (r.release_date || r.first_air_date || "").slice(0, 4);
+    async function applyToItem(colRef, it, id, isSeries) {
+      const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), isSeries ? {} : { append_to_response: "credits" });
+      const upd = {}, old = isStale(it);
+      if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
+      if (old || !cleanYear(it.year)) { const yy = cleanYear(yearOf(d)); if (yy) upd.year = yy; }
+      if (old || !it.director) {
+        const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ") : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
+        if (dir) upd.director = dir.slice(0, 120);
+      }
+      if (isSeries && !cleanSeasons(it.seasons).length) {
+        const eps = cleanSeasons((d.seasons || []).filter(x => x.season_number > 0).sort((a, b) => a.season_number - b.season_number).map(x => Number(x.episode_count) || 0));
+        if (eps.length) upd.seasons = eps;
+      }
+      if (!Object.keys(upd).length) return false;
+      await updateDoc(doc(colRef, it.id), { ...upd, tmdbAt: Date.now(), updatedAt: serverTimestamp() });
+      return true;
+    }
     document.getElementById("tmdbBulkBtn").addEventListener("click", async () => {
       if (bulkBusy) return;
       const colRef = getItemsRef();
-      if (!tmdbKey()) { alert("Inserire la chiave TMDB."); return; }
-      if (!colRef) { alert("Aprire una lista."); return; }
+      if (!tmdbKey()) { await uiAlert("Inserire la chiave TMDB."); return; }
+      if (!colRef) { await uiAlert("Aprire una lista."); return; }
       const todo = items.filter(it => it.title && it.mediaType !== "saga" && (isStale(it) || !cleanPoster(it.poster) || !cleanYear(it.year) || (it.mediaType === "series" && !cleanSeasons(it.seasons).length)));
-      if (!todo.length) { alert("Nessun titolo da aggiornare."); return; }
-      if (!confirm(`Aggiornare ${todo.length} titoli?`)) return;
+      if (!todo.length) { await uiAlert("Nessun titolo da aggiornare."); return; }
+      if (!await uiConfirm(`Aggiornare ${todo.length} titoli?`, { ok: "Aggiorna" })) return;
       bulkBusy = true;
-      try {
       const state = document.getElementById("tmdbBulkState");
-      let done = 0, skipped = 0, n = 0;
-      for (const it of todo) {
-        n++; state.textContent = `${n}/${todo.length} · ${it.title}`;
-        try {
+      try {
+        let done = 0, skipped = 0, n = 0;
+        const doubtful = [];
+        for (const it of todo) {
+          n++; state.textContent = `${n}/${todo.length} · ${it.title}`;
           const isSeries = it.mediaType === "series", y = cleanYear(it.year);
           const found = (await tmdb(isSeries ? "/search/tv" : "/search/movie", { query: it.title, ...(y ? { [isSeries ? "first_air_date_year" : "year"]: y } : {}) })).results || [];
           const top = found[0];
           if (!top) { skipped++; continue; }
-          const sure = found.length === 1 || (normTitle(top.title || top.name) === normTitle(it.title) && !found.slice(1).some(r => normTitle(r.title || r.name) === normTitle(it.title) && (r.release_date || r.first_air_date || "").slice(0, 4) !== (top.release_date || top.first_air_date || "").slice(0, 4)));
-          if (!sure && !confirm(`«${it.title}» è «${top.title || top.name}» (${(top.release_date || top.first_air_date || "").slice(0, 4) || "—"})?`)) { skipped++; continue; }
-          const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(top.id), isSeries ? {} : { append_to_response: "credits" });
-          const upd = {};
-          const old = isStale(it);
-          if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
-          if (old || !cleanYear(it.year)) { const yy = cleanYear((d.release_date || d.first_air_date || "").slice(0, 4)); if (yy) upd.year = yy; }
-          if (old || !it.director) {
-            const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ") : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
-            if (dir) upd.director = dir.slice(0, 120);
+          const nm = r => normTitle(r.title || r.name);
+          const sure = found.length === 1 || (nm(top) === normTitle(it.title) && !found.slice(1).some(r => nm(r) === normTitle(it.title) && yearOf(r) !== yearOf(top)));
+          if (sure) { if (await applyToItem(colRef, it, top.id, isSeries)) done++; }
+          else doubtful.push({ it, isSeries, cands: found.slice(0, 4) });
+          await new Promise(r => setTimeout(r, 120));
+        }
+        if (doubtful.length) {
+          state.textContent = `${doubtful.length} da controllare`;
+          const picks = await uiReview(doubtful);
+          if (picks) for (const p of picks) {
+            if (!p.id) { skipped++; continue; }
+            if (await applyToItem(colRef, p.it, p.id, p.isSeries)) done++;
           }
-          if (isSeries && !cleanSeasons(it.seasons).length) {
-            const eps = cleanSeasons((d.seasons || []).filter(x => x.season_number > 0).sort((a, b) => a.season_number - b.season_number).map(x => Number(x.episode_count) || 0));
-            if (eps.length) upd.seasons = eps;
-          }
-          if (Object.keys(upd).length) { await updateDoc(doc(colRef, it.id), { ...upd, tmdbAt: Date.now(), updatedAt: serverTimestamp() }); done++; }
-        } catch (e) { state.textContent = e.message; return; }
-        await new Promise(r => setTimeout(r, 120));
-      }
-      state.textContent = `${done} aggiornati, ${skipped} saltati`;
-      } finally { bulkBusy = false; }
+          else skipped += doubtful.length;
+        }
+        state.textContent = `${done} aggiornati, ${skipped} saltati`;
+      } catch (e) { state.textContent = e.message; }
+      finally { bulkBusy = false; }
     });
 
     window.openEdit = function(id) {
@@ -2230,7 +2351,7 @@
       tab.nextElementSibling.style.setProperty("--p", `${editList[editSeason - 1] ? have / editList[editSeason - 1] * 100 : 0}%`);
       tab.textContent = `${seasonKeys(editSeason).filter(k => editHave.has(k)).length}/${editList[editSeason - 1]}`;
     });
-    document.getElementById("episodeList").addEventListener("click", (e) => {
+    document.getElementById("episodeList").addEventListener("click", async (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
       const { ep, pick, act } = btn.dataset;
@@ -2244,7 +2365,7 @@
         editList.push(0);
         editSeason = editList.length;
       } else if (act === "remove") {
-        if (!confirm(`Rimuovere la stagione ${editSeason}?`)) return;
+        if (!await uiConfirm(`Rimuovere la stagione ${editSeason}?`)) return;
         seasonKeys(editSeason).forEach(k => editHave.delete(k));
         editList.pop();
       } else if (act === "all") {
@@ -2348,15 +2469,15 @@
       if (!editingId) return;
       const colRef = getItemsRef();
       if (!colRef) return;
-      if (!confirm("Vuoi eliminare definitivamente questo titolo?")) return;
+      if (!await uiConfirm("Eliminare definitivamente questo titolo?", { ok: "Elimina", danger: true })) return;
       await deleteDoc(doc(colRef, editingId));
       closeSheet();
     });
 
     document.getElementById("addBtn").addEventListener("click", async () => {
-      if (!currentUser) return alert("Accedi prima con Google.");
+      if (!currentUser) return await uiAlert("Accedi prima con Google.");
       const colRef = getItemsRef();
-      if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
+      if (!colRef) return await uiAlert("Seleziona o crea prima una stanza condivisa.");
       const title = document.getElementById("titleInput").value.trim();
       if (!title) return;
 
@@ -2429,8 +2550,8 @@
       });
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", () => {
-      if (!currentUser) return alert("Accedi prima con Google.");
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      if (!currentUser) return await uiAlert("Accedi prima con Google.");
       subscribeItems();
       syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
     });
@@ -2450,7 +2571,7 @@
     });
     document.getElementById("createRoomBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const name = prompt("Nome stanza condivisa:");
+      const name = await uiPrompt("Nome della stanza");
       if (!name || !name.trim()) return;
       const ref = await addDoc(collection(db, "sharedSpaces"), {
         name: name.trim(),
@@ -2465,14 +2586,14 @@
       savePrefs();
       await loadSpaces();
       subscribeItems();
-      alert("Stanza creata! Copia l'invito dalle Impostazioni.");
+      await uiAlert("Stanza creata! Copia l'invito dalle Impostazioni.");
     });
     document.getElementById("joinRoomBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const invite = prompt("Incolla l'invito:");
+      const invite = await uiPrompt("Incollare l'invito");
       if (!invite || !invite.trim()) return;
       const [clean, code] = invite.trim().split(":");
-      if (!isSafeId(clean) || !code) return alert("Invito non valido.");
+      if (!isSafeId(clean) || !code) return await uiAlert("Invito non valido.");
       if (!sharedSpaces.some(s => s.id === clean)) {
         try {
           await updateDoc(doc(db, "sharedSpaces", clean), {
@@ -2482,7 +2603,7 @@
           });
         } catch (err) {
           console.error(err);
-          return alert("Invito non valido o revocato.");
+          return await uiAlert("Invito non valido o revocato.");
         }
       }
       activeSharedId = clean;
@@ -2493,9 +2614,9 @@
     });
 
     const importInput = document.getElementById("importJsonInput");
-    document.getElementById("importJsonBtn").addEventListener("click", () => {
-      if (!currentUser) return alert("Accedi prima con Google.");
-      if (!getItemsRef()) return alert("Seleziona o crea prima una stanza condivisa.");
+    document.getElementById("importJsonBtn").addEventListener("click", async () => {
+      if (!currentUser) return await uiAlert("Accedi prima con Google.");
+      if (!getItemsRef()) return await uiAlert("Seleziona o crea prima una stanza condivisa.");
       importInput.value = "";
       importInput.click();
     });
@@ -2506,8 +2627,8 @@
       if (!file || !colRef) return;
       try {
         const parsed = JSON.parse(await file.text());
-        if (!Array.isArray(parsed)) return alert("Il JSON deve essere un array [...]");
-        const overwrite = confirm("Vuoi aggiornare/sovrascrivere i titoli con lo stesso nome?\nOK = aggiorna esistenti, Annulla = aggiungi tutti");
+        if (!Array.isArray(parsed)) return await uiAlert("Il file deve contenere un elenco.");
+        const overwrite = await uiConfirm("Aggiornare i titoli che hanno già lo stesso nome?", { ok: "Aggiorna", cancel: "Aggiungi tutti" });
         const existingSnap = overwrite ? await getDocs(colRef) : null;
         const mapByTitle = new Map();
         if (existingSnap) {
@@ -2555,16 +2676,16 @@
             added++;
           }
         }
-        alert(`Importazione completata!\nAggiunti: ${added}\nAggiornati: ${updated}`);
+        await uiAlert(`Importazione completata!\nAggiunti: ${added}\nAggiornati: ${updated}`);
       } catch (err) {
         console.error(err);
-        alert("Errore durante l'importazione JSON.");
+        await uiAlert("Errore durante l'importazione JSON.");
       }
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", async () => {
       const colRef = getItemsRef();
-      if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
+      if (!colRef) return await uiAlert("Seleziona o crea prima una stanza condivisa.");
       const snap = await getDocs(colRef);
       const data = snap.docs.map(d => {
         const x = d.data() || {};
@@ -2601,17 +2722,17 @@
     });
 
     deleteAllBtn.addEventListener("click", async () => {
-      if (!currentUser) return alert("Accedi prima con Google.");
-      if (!canDeleteAll()) return alert("Solo il creatore può svuotare la lista");
+      if (!currentUser) return await uiAlert("Accedi prima con Google.");
+      if (!canDeleteAll()) return await uiAlert("Solo il creatore può svuotare la lista");
       const colRef = getItemsRef();
-      if (!colRef) return alert("Seleziona o crea prima una stanza condivisa.");
-      if (!confirm("Vuoi eliminare TUTTI i titoli dallo spazio attivo?")) return;
-      if (prompt("Scrivi ELIMINA per confermare:") !== "ELIMINA") return;
+      if (!colRef) return await uiAlert("Seleziona o crea prima una stanza condivisa.");
+      if (!await uiConfirm("Eliminare TUTTI i titoli dello spazio attivo?", { ok: "Elimina", danger: true })) return;
+      if (await uiPrompt("Scrivere ELIMINA per confermare") !== "ELIMINA") return;
       const snap = await getDocs(colRef);
       for (const docSnap of snap.docs) {
         await deleteDoc(docSnap.ref);
       }
-      alert(`Eliminati ${snap.size} titoli.`);
+      await uiAlert(`Eliminati ${snap.size} titoli.`);
     });
 
     authBtn.addEventListener("click", async () => {
