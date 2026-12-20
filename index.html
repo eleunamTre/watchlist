@@ -2059,11 +2059,38 @@
     let editPoster = "", editTmdbAt = 0;
     const cleanPoster = v => /^\/[A-Za-z0-9_-]{5,60}\.(jpg|png)$/.test(String(v || "")) ? String(v) : "";
     const tmdbKey = () => { try { return (localStorage.getItem("lf-tmdb") || "").trim(); } catch { return ""; } };
+    let coverColor = "";
+    // Colore medio della parte alta della locandina (se il browser lo consente)
+    function sampleCover(url) {
+      return new Promise(res => {
+        const im = new Image(); im.crossOrigin = "anonymous";
+        im.onerror = () => res("");
+        im.onload = () => {
+          try {
+            const c = document.createElement("canvas"), w = 20, h = 30; c.width = w; c.height = h;
+            const x = c.getContext("2d"); x.drawImage(im, 0, 0, w, h);
+            const d = x.getImageData(0, 0, w, 5).data; let r = 0, g = 0, b = 0, n = 0;
+            for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+            res(`rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`);
+          } catch { res(""); }
+        };
+        im.src = url;
+      });
+    }
     function paintPoster() {
       const bd = document.getElementById("backdrop");
       bd.hidden = !editPoster;
       editModal.querySelector(".modal-card").classList.toggle("has-cover", Boolean(editPoster));
-      bd.style.backgroundImage = editPoster ? `url("https://image.tmdb.org/t/p/w780${editPoster}")` : "";
+      coverColor = "";
+      bd.dataset.p = editPoster;
+      if (!editPoster) { bd.style.backgroundImage = ""; return; }
+      bd.style.setProperty("--cover", "var(--tonal-3)");
+      bd.style.backgroundImage = `linear-gradient(to bottom, var(--cover) 0, var(--cover) 58px, transparent 150px), url("https://image.tmdb.org/t/p/w780${editPoster}")`;
+      sampleCover("https://image.tmdb.org/t/p/w92" + editPoster).then(c => {
+        if (!c || bd.dataset.p !== editPoster) return;
+        coverColor = c; bd.style.setProperty("--cover", c);
+        if (editModal.classList.contains("open") && !editModal.querySelector(".modal-head").classList.contains("scrolled")) setStatusColor(c);
+      });
     }
     function paintTmdbNote() {
       document.getElementById("tmdbNote").hidden = !(editPoster || editTmdbAt);
@@ -2334,7 +2361,7 @@
       editModal.classList.remove("closing");
       editModal.classList.add("open");
       editModal.querySelector(".modal-head").classList.remove("scrolled");
-      setStatusColor("var(--tonal-3)");
+      setStatusColor(coverColor || "var(--tonal-3)");
       editModal.querySelector(".modal-card").scrollTop = 0;
       document.body.style.overflow = "hidden";
       history.pushState({ sheet: true }, "");
@@ -2422,7 +2449,7 @@
     editModal.querySelector(".modal-card").addEventListener("scroll", (e) => {
       const scrolled = e.target.scrollTop > 8;
       editModal.querySelector(".modal-head").classList.toggle("scrolled", scrolled);
-      setStatusColor(scrolled ? "var(--bg-top)" : "var(--tonal-3)");
+      setStatusColor(scrolled ? "var(--bg-top)" : (coverColor || "var(--tonal-3)"));
     });
     function closeSheet() {
       hideSheet();
