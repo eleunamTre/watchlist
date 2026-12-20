@@ -884,7 +884,7 @@
       mask-image: linear-gradient(to bottom, transparent, #000 45%);
     }
     /* La scheda è una pagina intera */
-    #editModal { padding: 0; align-items: stretch; backdrop-filter: none; background: var(--bg-top); }
+    #editModal { padding: 0; align-items: stretch; backdrop-filter: none; background: transparent; }
     #editModal .modal-card, [data-mode="light"] body #editModal .modal-card {
       max-width: none; height: 100%; max-height: none; border: none; border-radius: 0;
       background: var(--bg-top); overflow-y: auto; overscroll-behavior: contain;
@@ -993,8 +993,8 @@
     #editModal.closing { pointer-events: none; animation: sheetFade 0.22s ease forwards; }
     #editModal.closing .modal-card { animation: sheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards; }
     .season.unfold > :not(.season-row) { animation: viewIn 0.25s ease backwards; }
-    @keyframes sheetIn { from { opacity: 0; transform: translateY(48px) scale(0.97); } }
-    @keyframes sheetOut { to { opacity: 0; transform: translateY(48px) scale(0.97); } }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes sheetOut { to { opacity: 0; transform: translateY(6px); } }
     @keyframes sheetFade { to { opacity: 0; } }
     /* Il colore parte dal bordo alto e sfuma verso il basso */
     #editModal .modal-card, [data-mode="light"] body #editModal .modal-card {
@@ -1098,8 +1098,8 @@
     #editModal .modal-card.slide-fwd > :not(.backdrop) { animation: slideFwd .38s var(--ease); }
     #editModal .modal-card.slide-back > :not(.backdrop) { animation: slideBack .38s var(--ease); }
     #editModal .modal-card.slide-fwd .backdrop, #editModal .modal-card.slide-back .backdrop { animation: fadeIn .38s ease; }
-    @keyframes slideFwd { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
-    @keyframes slideBack { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+    @keyframes slideFwd { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes slideBack { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     /* Statistiche */
     .st-hero { padding: 22px 24px; border-radius: 36px; background: var(--tonal-3); margin-bottom: 10px; }
@@ -1127,7 +1127,7 @@
     /* elenco di dettaglio aperto dalle statistiche */
     .stat-detail { position: fixed; inset: 0; z-index: 40; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 16px 40px; background: var(--bg-top); animation: slideFwd .3s var(--ease); }
     .stat-detail.closing { animation: statOut .22s cubic-bezier(.4,0,1,1) forwards; pointer-events: none; }
-    @keyframes statOut { to { opacity: 0; transform: translateX(40px); } }
+    @keyframes statOut { to { opacity: 0; transform: translateY(6px); } }
     @media (prefers-reduced-motion: reduce) { .stat-detail.closing { animation: none; } }
     .stat-detail[hidden] { display: none !important; }
     .stat-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
