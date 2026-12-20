@@ -3132,28 +3132,35 @@
       const addYear = cleanYear(document.getElementById("yearInput").value);
       const twin = items.find(x => normTitle(x.title) === normTitle(title) && (x.mediaType || "movie") === addKind && (!addYear || !cleanYear(x.year) || cleanYear(x.year) === addYear));
       if (twin && !await uiConfirm(`«${twin.title}» è già in lista${twin.skip ? " (escluso)" : isItemAvailable(twin) ? " (disponibile)" : ""}. Aggiungerlo lo stesso?`, { ok: "Aggiungi" })) return;
-      const newRef = await addDoc(colRef, {
-        title,
-        mediaType: addKind,
-        year: cleanYear(document.getElementById("yearInput").value),
-        status: "pending",
-        available: false,
-        priority: document.getElementById("priorityInput").value,
-        quality: document.getElementById("qualityInput").value,
-        where: "",
-        notes: "",
-        ...(sugMeta && sugMeta.title === title ? { poster: sugMeta.poster, plot: sugMeta.plot } : {}),
-        createdBy: currentUser.uid,
-        createdAt: serverTimestamp()
-      });
-      sugMeta = null; hideSug();
+      const f = { prio: document.getElementById("priorityInput").value, qual: document.getElementById("qualityInput").value, year: document.getElementById("yearInput").value };
+      const sm = meta; sugMeta = null; sugSeq++; clearTimeout(sugTimer); hideSug();
+      // il campo si svuota subito e si vede che il titolo è stato aggiunto
+      ["titleInput", "yearInput", "priorityInput", "qualityInput"].forEach(id => { document.getElementById(id).value = ""; });
+      document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      const newRef = doc(colRef);
+      showToast(`Aggiunto: ${title}`, () => deleteDoc(newRef).catch(() => {}));
+      try {
+        await setDoc(newRef, {
+          title,
+          mediaType: addKind,
+          year: addYear,
+          status: "pending",
+          available: false,
+          priority: f.prio,
+          quality: f.qual,
+          where: "",
+          notes: "",
+          ...(sm ? { poster: sm.poster, plot: sm.plot } : {}),
+          createdBy: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        document.getElementById("titleInput").value = title; document.getElementById("yearInput").value = f.year;
+        document.getElementById("priorityInput").value = f.prio; document.getElementById("qualityInput").value = f.qual;
+        return await uiAlert("Non è stato aggiunto. Riprova.");
+      }
       // scelto da un suggerimento: completa subito regista, trama, episodi ecc.
-      if (meta && meta.id && addKind !== "saga") applyToItem(colRef, { id: newRef.id, title, mediaType: addKind }, meta.id, addKind === "series").catch(() => {});
-
-      document.getElementById("titleInput").value = "";
-      document.getElementById("yearInput").value = "";
-      document.getElementById("priorityInput").value = "";
-      document.getElementById("qualityInput").value = "";
+      if (sm && sm.id && addKind !== "saga") applyToItem(colRef, { id: newRef.id, title, mediaType: addKind }, sm.id, addKind === "series").catch(() => {});
     });
 
     document.getElementById("searchQueueInput").addEventListener("input", (e) => {
