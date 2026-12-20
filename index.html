@@ -2282,9 +2282,9 @@
         const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ") : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
         if (dir) upd.director = dir.slice(0, 120);
       }
-      if (isSeries && !cleanSeasons(it.seasons).length) {
+      if (isSeries && (old || !cleanSeasons(it.seasons).length)) {
         const eps = cleanSeasons((d.seasons || []).filter(x => x.season_number > 0).sort((a, b) => a.season_number - b.season_number).map(x => Number(x.episode_count) || 0));
-        if (eps.length) upd.seasons = eps;
+        if (eps.length) { upd.seasons = eps; upd.have = cleanHave(it.have, eps); }
       }
       if (!Object.keys(upd).length) return false;
       await updateDoc(doc(colRef, it.id), { ...upd, tmdbAt: Date.now(), updatedAt: serverTimestamp() });
