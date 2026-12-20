@@ -1147,7 +1147,7 @@
     /* modifica attiva: gli elementi modificabili tremolano, come la home di un iPhone */
     #editModal .modal-card:not(.locked) :is(.tile, #editNotes, #editTitle, .film-row, .season-row, #filmAdd) { animation: wiggleA .26s ease-in-out infinite alternate; transform-origin: 50% 60%; }
     #editModal .modal-card:not(.locked) :is(.tile:nth-child(even), .film-row:nth-child(even), .season:nth-child(even) .season-row) { animation-name: wiggleB; animation-duration: .31s; }
-    #editModal .modal-card:not(.locked) :is(.tile, #editNotes, #editTitle, .film-row):focus-within { animation: none; }
+    #editModal .modal-card:not(.locked) :is(.tile, #editNotes, #editTitle, .film-row):is(:focus-within, .calm, :has(select:open)) { animation: none; transform: none; }
     @keyframes wiggleA { from { transform: rotate(-.55deg); } to { transform: rotate(.55deg); } }
     @keyframes wiggleB { from { transform: rotate(.5deg); } to { transform: rotate(-.5deg); } }
     @media (prefers-reduced-motion: reduce) { #editModal .modal-card:not(.locked) * { animation: none !important; } }
@@ -1434,7 +1434,7 @@
       <button class="edit-btn" id="statDetailBack" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
       <h2 id="statDetailTitle"></h2>
     </div>
-    <div id="statDetailList"></div>
+    <div class="cards" id="statDetailList"></div>
   </div>
 
   <!-- Bottom Navigation flottante a pillola -->
@@ -2172,6 +2172,7 @@
 
       updateStats();
       if (window.renderStatDetail) window.renderStatDetail();
+      if (window.syncOldSagas) window.syncOldSagas();
       items.forEach(it => seenIds.add(it.id));
       toggledId = null;
     }
@@ -2250,6 +2251,18 @@
       }
       await updateDoc(doc(colRef, saga.id), { available: next, status: next ? "collection" : "pending", updatedAt: serverTimestamp() });
     }
+    // una sola volta: le collezioni già segnate disponibili portano con sé tutti i loro film
+    let sagaSyncing = false;
+    window.syncOldSagas = async function() {
+      let done = false; try { done = localStorage.getItem("lf-saga-sync-1") === "1"; } catch {}
+      if (done || sagaSyncing || !currentUser || !items.length) return;
+      const colRef = getItemsRef(); if (!colRef) return;
+      sagaSyncing = true;
+      try {
+        for (const sg of items.filter(x => x.mediaType === "saga" && isItemAvailable(x))) await setSagaAvailability(colRef, sg, true);
+        try { localStorage.setItem("lf-saga-sync-1", "1"); } catch {}
+      } catch {} finally { sagaSyncing = false; }
+    };
     window.toggleDone = async function(id, nextDone) {
       const colRef = getItemsRef();
       if (!colRef) return;
@@ -2257,7 +2270,7 @@
       const isS = cur && cur.mediaType === "saga";
       if (!await uiConfirm(isS ? (nextDone ? `Segnare tutti i film di «${nm}» come disponibili?` : `Rimettere tutti i film di «${nm}» da recuperare?`) : (nextDone ? `Segnare «${nm}» come disponibile?` : `Rimettere «${nm}» da recuperare?`), { ok: nextDone ? "Disponibile" : "Da recuperare" })) return;
       toggledId = id;
-      if (isS) { await setSagaAvailability(colRef, cur, nextDone); return; }
+      if (isS) { try { await setSagaAvailability(colRef, cur, nextDone); } catch (e) { await uiAlert("Non sono riuscito ad aggiornare tutti i film. Riprova."); } return; }
       await updateDoc(doc(colRef, id), {
         available: nextDone,
         status: nextDone ? "collection" : "pending",
@@ -2702,7 +2715,7 @@
     // In sola lettura, toccare un campo bloccato attiva la modifica
     document.querySelector("#editModal .modal-card").addEventListener("click", (e) => {
       if (editMode) return;
-      if (e.target.closest("button, a, .stars, .more-menu, .modal-head, .film-row, .season, .ep-btn")) return;
+      if (e.target.closest("button, a, label, .done-chip, .stars, .more-menu, .modal-head, .film-row, .season, .ep-btn")) return;
       if (!e.target.closest("section:has(.tiles), section:has(#editNotes), .hero")) return;
       const tile = e.target.closest(".tile"), x = e.clientX, y = e.clientY;
       const hit = el => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
@@ -2710,8 +2723,20 @@
       setEditMode(true);
       if (target) setTimeout(() => { try { target.focus(); } catch {} }, 30);
     });
+    // il campo che stai usando (anche un menu a tendina) smette di tremare finché non tocchi altrove o scegli
+    { const card = document.querySelector("#editModal .modal-card");
+      const clearCalm = () => card.querySelectorAll(".calm").forEach(x => x.classList.remove("calm"));
+      card.addEventListener("pointerdown", (e) => {
+        if (editMode === false) return;
+        const f = e.target.closest(".tile, #editNotes, #editTitle, .film-row");
+        if (f && f.classList.contains("calm")) return;
+        clearCalm(); if (f) f.classList.add("calm");
+      });
+      card.addEventListener("change", (e) => { const f = e.target.closest(".tile"); if (f) setTimeout(() => f.classList.remove("calm"), 250); });
+    }
     function setEditMode(on) {
       editMode = on;
+      editModal.querySelectorAll(".calm").forEach(x => x.classList.remove("calm"));
       editModal.querySelector(".modal-card").classList.toggle("locked", !on);
       document.getElementById("editTitle").inert = !on;
       document.getElementById("editNotes").inert = !on;
@@ -2788,6 +2813,8 @@
       const avail = document.getElementById("editAvailable").checked;
 
       const seasons = cleanSeasons(editList);
+      const prevItem = items.find(x => x.id === editingId);
+      const sagaFlip = prevItem && prevItem.mediaType === "saga" && document.getElementById("editType").value === "saga" && avail !== isItemAvailable(prevItem);
       await updateDoc(doc(colRef, editingId), {
         year: cleanYear(document.getElementById("editYear").value),
         director: document.getElementById("editDirector").value.trim(),
@@ -2812,6 +2839,8 @@
       });
       if (editSagaParts.length && document.getElementById("editType").value === "saga") await addSagaFilms(colRef, editingId, editSagaParts);
       editSagaParts = [];
+      // "Completato" su una collezione, salvato dalla modifica: vale per tutti i suoi film
+      if (sagaFlip) { try { await setSagaAvailability(colRef, { ...prevItem, films: cleanFilms(editFilms) }, avail); } catch {} }
       editSnap = snap();
       return true;
     }
