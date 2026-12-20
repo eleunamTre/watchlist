@@ -883,6 +883,14 @@
       font-weight: 800; cursor: pointer; transition: border-radius 0.3s var(--spring), background-color 0.2s ease;
     }
     .ep-btn.on { background: var(--strong); color: var(--accent-ink); border-radius: 50%; }
+    .ep-btn { position: relative; }
+    .ep-btn.av::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--ok-prio, #5fae82); }
+    .ep-btn.on.av::after { background: var(--accent-ink); }
+    .ep-grid.av-mode .ep-btn.on { background: var(--ok-prio, #5fae82); color: #fff; }
+    .ep-grid.av-mode .ep-btn.av::after { display: none; }
+    .ep-mode { display: flex; gap: 6px; margin: 12px 0 0; }
+    .ep-mode button { border: none; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .82rem; font-weight: 800; background: var(--tonal-2); color: var(--text); cursor: pointer; }
+    .ep-mode button.on { background: var(--strong); color: var(--accent-ink); }
     /* La lista sfuma e si sfoca passando dietro la barra */
     .floating-nav-wrap::before {
       content: "";
@@ -945,13 +953,12 @@
     .stars button.on { color: var(--strong); }
     .stars button:active { transform: scale(1.3); }
     .av-tags { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+    .chips-strip[hidden] { display: none !important; }
     .av-tags[hidden] { display: none !important; }
     .av-tag { border: none; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; color: var(--text); background: var(--tonal-2); transition: background .2s ease, transform .2s var(--spring, ease); }
     .av-tag:active { transform: scale(.95); }
-    .av-tag.on[data-av="library"] { background: color-mix(in srgb, #6f9bd1 62%, var(--surface)); }
-    .av-tag.on[data-av="platform"] { background: color-mix(in srgb, #a58fd0 62%, var(--surface)); }
-    .pill-av-library { background: color-mix(in srgb, #6f9bd1 45%, var(--surface)); }
-    .pill-av-platform { background: color-mix(in srgb, #a58fd0 45%, var(--surface)); }
+    .av-tags { flex-wrap: wrap; }
+    .av-tag.add { background: transparent; box-shadow: inset 0 0 0 2px var(--tonal-2); color: var(--muted); }
     .done-chip { display: inline-block; margin-top: 10px; cursor: pointer; }
     .done-chip input { position: absolute; opacity: 0; }
     .done-chip span { display: inline-block; padding: 10px 22px; border-radius: 999px; background: var(--tonal-2); font-weight: 800; }
@@ -1285,11 +1292,8 @@
           <button class="chip-btn" id="availSagaBtn" type="button">Collezioni</button>
         </div>
       </div>
-      <div class="chips-strip" style="margin-top:-4px;">
-        <div class="chips-left">
-          <button class="chip-btn" id="availLibBtn" type="button">In libreria</button>
-          <button class="chip-btn" id="availPlatBtn" type="button">Non in libreria</button>
-        </div>
+      <div class="chips-strip" id="availTagStrip" style="margin-top:-4px;" hidden>
+        <div class="chips-left" id="availTagChips"></div>
       </div>
       <div class="cards" id="availList"></div>
     </section>
@@ -1354,6 +1358,12 @@
         <p class="muted" style="margin:4px 0 0;">In elenco restano solo le collezioni.</p>
         <button class="action-btn" id="sugColBtn" type="button" style="margin-top:14px; width:100%;">Suggerisci collezioni</button>
         <p class="muted" id="sugColState" style="margin-top:8px;" hidden></p>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Etichette</h2>
+        <div id="labelList"></div>
+        <p class="muted" style="margin:8px 0 0;">Le assegni dalla scheda di un titolo disponibile. Tocca il pallino per cambiare colore.</p>
       </div>
 
       <div class="panel">
@@ -1422,10 +1432,7 @@
             <option value="1">★</option>
         </select>
         <label class="done-chip"><input id="editAvailable" type="checkbox" /><span>Completato</span></label>
-        <div class="av-tags" id="avTags" hidden>
-          <button type="button" class="av-tag" data-av="library">In libreria</button>
-          <button type="button" class="av-tag" data-av="platform">Non in libreria</button>
-        </div>
+        <div class="av-tags" id="avTags" hidden></div>
       </header>
 
       <section class="tmdb-box" id="tmdbBox" hidden>
@@ -1725,7 +1732,7 @@
       return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 0;
     }
 
-    let editHave = new Set();
+    let editHave = new Set(), editEpAv = new Set(), epMode = "seen"; // visti / disponibili, per episodio
     let editSeason = 1;
     let editList = [0]; // episodi di ogni stagione nella scheda aperta
 
@@ -1865,14 +1872,19 @@
     function epAreaHtml() {
       const keys = seasonKeys(editSeason);
       if (!keys.length) return "";
-      const owned = keys.filter(k => editHave.has(k)).length;
+      const av = epMode === "avail", set = av ? editEpAv : editHave;
+      const owned = keys.filter(k => set.has(k)).length;
       return `
+        <div class="ep-mode" role="group" aria-label="Cosa segni">
+          <button type="button" data-mode="seen" class="${av ? "" : "on"}">Visti</button>
+          <button type="button" data-mode="avail" class="${av ? "on" : ""}">Disponibili</button>
+        </div>
         <div class="season-head">
-          <span class="muted">${owned}/${keys.length} spuntati</span>
+          <span class="muted">${owned}/${keys.length} ${av ? "disponibili" : "spuntati"}</span>
           <button class="action-btn" type="button" data-act="all">${owned === keys.length ? "Nessuno" : "Tutti"}</button>
         </div>
-        <div class="ep-grid">
-          ${keys.map((k, e) => `<button class="ep-btn${editHave.has(k) ? " on" : ""}" type="button" data-ep="${k}" aria-pressed="${editHave.has(k)}">${e + 1}</button>`).join("")}
+        <div class="ep-grid${av ? " av-mode" : ""}">
+          ${keys.map((k, e) => `<button class="ep-btn${set.has(k) ? " on" : ""}${!av && editEpAv.has(k) ? " av" : ""}" type="button" data-ep="${k}" aria-pressed="${set.has(k)}">${e + 1}</button>`).join("")}
         </div>`;
     }
 
@@ -1949,7 +1961,9 @@
 
       const q = query(colRef, orderBy("createdAt", "desc"));
       unsubscribeItems = onSnapshot(q, (snap) => {
-        items = snap.docs.filter(d => isSafeId(d.id)).map(d => ({ ...d.data(), id: d.id }));
+        const catDoc = snap.docs.find(d => d.id === "_labels");
+        labelCat = catDoc ? cleanCat(catDoc.data().labels) : [];
+        items = snap.docs.filter(d => d.id !== "_labels" && isSafeId(d.id)).map(d => ({ ...d.data(), id: d.id }));
         if (currentUser) syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
         renderAll();
       }, (err) => {
@@ -2176,7 +2190,7 @@
       const ratingBadge = rating ? `<span class="pill pill-qual">${"★".repeat(rating)}</span>` : "";
       const qualBadge = qual ? `<span class="pill pill-qual">${esc(qual)}</span>` : "";
       const doneBadge = done ? `<span class="pill pill-done">DISPONIBILE</span>` : "";
-      const avBadge = done && item.avKind in AV_KINDS ? `<span class="pill pill-av-${item.avKind}">${AV_KINDS[item.avKind]}</span>` : "";
+      const avBadge = done ? itemLabels(item).map(l => `<span class="pill" ${labelPill(l, false)}>${esc(l)}</span>`).join("") : "";
       const extraText = [where ? `Dove: ${where}` : "", notes].filter(Boolean).join(" • ");
       const extraBadge = extraText ? `<span class="pill pill-info">${esc(extraText)}</span>` : "";
 
@@ -2250,11 +2264,16 @@
         ? filteredQueue.map((it, i) => buildCardHtml(it, i)).join("")
         : `<div class="panel muted" style="text-align:center;">Nessun titolo corrisponde ai filtri.</div>`);
 
+      // filtri per etichetta: solo quelle in uso tra i titoli disponibili
+      const usedLabels = catalogue().map(c => c.name).filter(l => items.some(x => isItemAvailable(x) && itemLabels(x).includes(l)));
+      if (availTag && !usedLabels.includes(availTag)) availTag = null;
+      document.getElementById("availTagStrip").hidden = !usedLabels.length;
+      document.getElementById("availTagChips").innerHTML = usedLabels.map(l => `<button class="chip-btn${l === availTag ? " active" : ""}" type="button" data-label="${esc(l)}">${esc(l)}</button>`).join("");
       const filteredAvail = sortList(items.filter(it => {
         if (!isItemAvailable(it)) return false;
         if (hiddenBySaga(it, sagaIds) && !searchAvail.trim()) return false;
         if (it.skip && !showSkipped) return false;
-        if (availTag && it.avKind !== availTag) return false;
+        if (availTag && !itemLabels(it).includes(availTag)) return false;
         if (availType && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== availType) return false;
         if (!matchesSearch(it, searchAvail)) return false;
         return true;
@@ -2265,6 +2284,7 @@
         : `<div class="panel muted" style="text-align:center;">Nessun titolo segnato come disponibile (${availCount} totali).</div>`);
 
       updateStats();
+      renderLabelPanel();
       if (window.renderStatDetail) window.renderStatDetail();
       if (window.syncOldSagas) window.syncOldSagas();
       items.forEach(it => seenIds.add(it.id));
@@ -2364,7 +2384,8 @@
       if (isS) { try { await setSagaAvailability(colRef, cur, nextDone); } catch (e) { await uiAlert("Non sono riuscito ad aggiornare tutti i film. Riprova."); } return; }
       await updateDoc(doc(colRef, id), {
         available: nextDone,
-        ...(nextDone ? {} : { avKind: "" }),
+        ...(nextDone ? {} : { avLabels: [], avKind: "" }),
+        ...(cur && cur.mediaType === "series" ? { epAv: nextDone ? cleanSeasons(cur.seasons).flatMap((n, i) => Array.from({ length: n }, (_, e) => `${i + 1}x${e + 1}`)) : [] } : {}),
         status: nextDone ? "collection" : "pending",
         updatedAt: serverTimestamp()
       });
@@ -2539,7 +2560,8 @@
         if (isSeries) {
           const eps = (d.seasons || []).filter(x => x.season_number > 0).sort((a, b) => a.season_number - b.season_number).map(x => Math.min(Math.max(Number(x.episode_count) || 0, 0), 200));
           if (eps.length) {
-            editHave = new Set([...editHave].filter(k => { const [sn, en] = k.split("x").map(Number); return en <= (eps[sn - 1] || 0); }));
+            const keep = k => { const [sn, en] = k.split("x").map(Number); return en <= (eps[sn - 1] || 0); };
+            editHave = new Set([...editHave].filter(keep)); editEpAv = new Set([...editEpAv].filter(keep));
             editList = eps; editSeason = 0;
           }
         }
@@ -2624,7 +2646,7 @@
       }
       if (isSeries && (old || !cleanSeasons(it.seasons).length)) {
         const eps = cleanSeasons((d.seasons || []).filter(x => x.season_number > 0).sort((a, b) => a.season_number - b.season_number).map(x => Number(x.episode_count) || 0));
-        if (eps.length) { upd.seasons = eps; upd.have = cleanHave(it.have, eps); }
+        if (eps.length) { upd.seasons = eps; upd.have = cleanHave(it.have, eps); upd.epAv = cleanHave(it.epAv, eps); }
       }
       if (!Object.keys(upd).length) return false;
       await updateDoc(doc(colRef, it.id), { ...upd, tmdbAt: Date.now(), updatedAt: serverTimestamp() });
@@ -2669,17 +2691,86 @@
       finally { bulkBusy = false; }
     });
 
-    // Etichette di disponibilità: in libreria (acquistato, blu-ray…) oppure su una piattaforma
-    let editAv = "";
-    const AV_KINDS = { library: "In libreria", platform: "Non in libreria" };
-    function paintAvTags() {
-      const on = document.getElementById("editAvailable").checked;
-      document.getElementById("avTags").hidden = !on;
-      document.querySelectorAll("#avTags .av-tag").forEach(b => { const sel = b.dataset.av === editAv; b.classList.toggle("on", sel); b.setAttribute("aria-pressed", String(sel)); });
+    // Etichette di disponibilità, come in Gmail: un catalogo nella stanza (colore e nome), più etichette per titolo
+    let editLabels = new Set();
+    const LABEL_COLORS = ["#6f9bd1", "#a58fd0", "#6fb48f", "#d1a15f", "#d17f8f", "#5fb3b3", "#b0a05f", "#8f8fd1"];
+    const DEFAULT_CAT = [{ name: "In libreria", color: LABEL_COLORS[0] }, { name: "Non in libreria", color: LABEL_COLORS[1] }];
+    const LEGACY_AV = { library: "In libreria", platform: "Non in libreria" };
+    let labelCat = [];
+    function cleanLabel(v) { const t = String(v || "").trim(); return (LEGACY_AV[t] || t).replace(/\s+/g, " ").slice(0, 30); }
+    function cleanCat(list) {
+      const seen = new Set(), out = [];
+      (Array.isArray(list) ? list : []).slice(0, 60).forEach(x => {
+        const name = cleanLabel(x && x.name), color = /^#[0-9a-fA-F]{6}$/.test(x && x.color) ? x.color : LABEL_COLORS[out.length % LABEL_COLORS.length];
+        if (name && !seen.has(name)) { seen.add(name); out.push({ name, color }); }
+      });
+      return out;
     }
-    document.getElementById("avTags").addEventListener("click", (e) => {
+    function itemLabels(it) {
+      const l = Array.isArray(it.avLabels) ? it.avLabels.map(cleanLabel) : [cleanLabel(it.avKind)];
+      return [...new Set(l.filter(Boolean))];
+    }
+    // catalogo + etichette già usate dai titoli ma non ancora nel catalogo (vecchie)
+    function catalogue() {
+      const base = labelCat.length ? labelCat : DEFAULT_CAT, names = new Set(base.map(x => x.name)), extra = [];
+      items.forEach(x => itemLabels(x).forEach(l => { if (!names.has(l)) { names.add(l); extra.push({ name: l, color: LABEL_COLORS[(base.length + extra.length) % LABEL_COLORS.length] }); } }));
+      return [...base, ...extra];
+    }
+    const labelColor = l => (catalogue().find(x => x.name === l) || {}).color || "#8f8fd1";
+    async function saveCat(list) {
+      const colRef = getItemsRef(); if (!colRef || !currentUser) return;
+      labelCat = cleanCat(list);
+      await setDoc(doc(colRef, "_labels"), { kind: "labels", labels: labelCat, createdAt: serverTimestamp() });
+      renderAll();
+    }
+    const labelPill = (l, strong) => `style="background:color-mix(in srgb, ${labelColor(l)} ${strong ? 62 : 45}%, var(--surface))"`;
+    function renderLabelPanel() {
+      const box = document.getElementById("labelList"); if (!box) return;
+      const cat = catalogue();
+      box.innerHTML = (cat.length ? cat.map(c => {
+        const n = items.filter(x => itemLabels(x).includes(c.name)).length;
+        return `<div class="setting-line"><span style="display:flex; align-items:center; gap:10px; min-width:0;"><button type="button" data-lab-col="${esc(c.name)}" aria-label="Cambia colore" style="width:22px; height:22px; border-radius:50%; flex:none; border:none; padding:0; cursor:pointer; background:${c.color};"></button><span style="overflow:hidden; text-overflow:ellipsis;">${esc(c.name)}</span><small class="muted">${n}</small></span><span style="display:flex; gap:6px;"><button class="action-btn" type="button" data-lab-ren="${esc(c.name)}" style="width:auto; margin:0; min-height:36px; padding:6px 12px;">Rinomina</button><button class="action-btn danger" type="button" data-lab-del="${esc(c.name)}" style="width:auto; margin:0; min-height:36px; padding:6px 12px;">Elimina</button></span></div>`;
+      }).join("") : `<p class="muted" style="margin:0;">Nessuna etichetta.</p>`) + `<button class="action-btn" type="button" data-lab-new="1" style="margin-top:10px; width:100%;">+ Nuova etichetta</button>`;
+    }
+    document.getElementById("labelList").addEventListener("click", async (e) => {
+      const ren = e.target.closest("[data-lab-ren]"), del = e.target.closest("[data-lab-del]"), col = e.target.closest("[data-lab-col]"), nw = e.target.closest("[data-lab-new]");
+      const colRef = getItemsRef(); if (!colRef || !currentUser) return;
+      const cat = catalogue();
+      if (nw) {
+        const name = cleanLabel(await uiPrompt("Nome dell'etichetta", { ok: "Crea" })); if (!name || cat.some(c => c.name === name)) return;
+        await saveCat([...cat, { name, color: LABEL_COLORS[cat.length % LABEL_COLORS.length] }]); return;
+      }
+      if (col) {
+        const name = col.dataset.labCol, c = cat.find(x => x.name === name); if (!c) return;
+        c.color = LABEL_COLORS[(LABEL_COLORS.indexOf(c.color) + 1) % LABEL_COLORS.length]; await saveCat(cat); return;
+      }
+      if (!ren && !del) return;
+      const old = (ren || del).dataset[ren ? "labRen" : "labDel"], hit = items.filter(x => itemLabels(x).includes(old));
+      if (ren) {
+        const name = cleanLabel(await uiPrompt("Nuovo nome dell'etichetta", { value: old, ok: "Rinomina" }));
+        if (!name || name === old) return;
+        const merged = cat.some(c => c.name === name);
+        await saveCat(merged ? cat.filter(c => c.name !== old) : cat.map(c => c.name === old ? { ...c, name } : c));
+        for (const x of hit) await updateDoc(doc(colRef, x.id), { avLabels: [...new Set(itemLabels(x).map(l => l === old ? name : l))], avKind: "", updatedAt: serverTimestamp() });
+      } else {
+        if (!await uiConfirm(hit.length ? `Eliminare l'etichetta «${old}»? Viene tolta da ${hit.length} ${hit.length === 1 ? "titolo" : "titoli"}.` : `Eliminare l'etichetta «${old}»?`, { ok: "Elimina", danger: true })) return;
+        await saveCat(cat.filter(c => c.name !== old));
+        for (const x of hit) await updateDoc(doc(colRef, x.id), { avLabels: itemLabels(x).filter(l => l !== old), avKind: "", updatedAt: serverTimestamp() });
+      }
+    });
+    function paintAvTags() {
+      const on = document.getElementById("editAvailable").checked, box = document.getElementById("avTags");
+      box.hidden = !on;
+      box.innerHTML = catalogue().map(c => { const sel = editLabels.has(c.name); return `<button type="button" class="av-tag${sel ? " on" : ""}" data-label="${esc(c.name)}" aria-pressed="${sel}"${sel ? " " + labelPill(c.name, true) : ""}>${esc(c.name)}</button>`; }).join("") + `<button type="button" class="av-tag add" data-add="1">+ Etichetta</button>`;
+    }
+    document.getElementById("avTags").addEventListener("click", async (e) => {
       const b = e.target.closest(".av-tag"); if (!b) return;
-      editAv = editAv === b.dataset.av ? "" : b.dataset.av; paintAvTags(); autoSave();
+      if (b.dataset.add) {
+        const name = cleanLabel(await uiPrompt("Nome dell'etichetta", { ok: "Aggiungi" })); if (!name) return;
+        const cat = catalogue(); if (!cat.some(c => c.name === name)) await saveCat([...cat, { name, color: LABEL_COLORS[cat.length % LABEL_COLORS.length] }]);
+        editLabels.add(name);
+      } else { const l = b.dataset.label; editLabels.has(l) ? editLabels.delete(l) : editLabels.add(l); }
+      paintAvTags(); autoSave();
     });
     function fillEdit(item) {
       document.getElementById("editTitle").value = item.title || "";
@@ -2690,7 +2781,7 @@
       document.getElementById("editWhere").value = item.where || "";
       document.getElementById("editNotes").value = item.notes || "";
       document.getElementById("editAvailable").checked = isItemAvailable(item);
-      editAv = item.avKind in AV_KINDS ? item.avKind : ""; paintAvTags();
+      editLabels = new Set(itemLabels(item)); paintAvTags();
       document.getElementById("editYear").value = cleanYear(item.year);
       document.getElementById("editDirector").value = item.director || "";
       { const ms = document.getElementById("menuSkip"); ms.textContent = item.skip ? "Rimetti in lista" : "Non recuperare"; ms.hidden = item.mediaType === "saga"; }
@@ -2700,7 +2791,7 @@
       document.getElementById("editWith").value = item.withWho || "";
       const seasons = cleanSeasons(item.seasons);
       editList = seasons.length ? [...seasons] : [0];
-      editHave = new Set(cleanHave(item.have, seasons));
+      editHave = new Set(cleanHave(item.have, seasons)); editEpAv = new Set(cleanHave(item.epAv, seasons)); epMode = "seen";
       // si apre sulla prima stagione non completa
       // aperta solo la stagione iniziata e non finita; le altre restano compatte (0 = tutte chiuse)
       editSeason = editList.length === 1 ? 1 : editList.findIndex((n, i) => {
@@ -2744,11 +2835,14 @@
     document.getElementById("episodeList").addEventListener("click", async (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
-      const { ep, pick, act } = btn.dataset;
-      if (pick) {
+      const { ep, pick, act, mode } = btn.dataset;
+      const set = () => epMode === "avail" ? editEpAv : editHave;
+      if (mode) {
+        epMode = mode;
+      } else if (pick) {
         editSeason = editSeason === Number(pick) ? 0 : Number(pick);
       } else if (ep) {
-        editHave.has(ep) ? editHave.delete(ep) : editHave.add(ep);
+        set().has(ep) ? set().delete(ep) : set().add(ep);
       } else if (act === "minus" || act === "plus") {
         editList[editSeason - 1] = Math.min(Math.max(editList[editSeason - 1] + (act === "plus" ? 1 : -1), 0), 200);
       } else if (act === "add") {
@@ -2756,12 +2850,12 @@
         editSeason = editList.length;
       } else if (act === "remove") {
         if (!await uiConfirm(`Rimuovere la stagione ${editSeason}?`)) return;
-        seasonKeys(editSeason).forEach(k => editHave.delete(k));
+        seasonKeys(editSeason).forEach(k => { editHave.delete(k); editEpAv.delete(k); });
         editList.pop();
       } else if (act === "all") {
         const keys = seasonKeys(editSeason);
-        const all = keys.every(k => editHave.has(k));
-        keys.forEach(k => all ? editHave.delete(k) : editHave.add(k));
+        const all = keys.every(k => set().has(k));
+        keys.forEach(k => all ? set().delete(k) : set().add(k));
       }
       renderEpisodes();
       if (pick) document.querySelector(".season.open")?.classList.add("unfold");
@@ -2820,7 +2914,7 @@
     const val = id => document.getElementById(id).value;
     function snap() {
       return JSON.stringify([val("editTitle"), val("editYear"), val("editDirector"), val("editWhere"), val("editWith"), val("editNotes"), val("editType"), val("editQuality"), val("editPriority"), val("editRating"),
-        document.getElementById("editAvailable").checked, editAv, editList, [...editHave].sort(), editFilms, [...editFilmHave].sort(), editPoster]);
+        document.getElementById("editAvailable").checked, [...editLabels].sort(), editList, [...editHave].sort(), [...editEpAv].sort(), editFilms, [...editFilmHave].sort(), editPoster]);
     }
     // In sola lettura, toccare un campo bloccato attiva la modifica
     document.querySelector("#editModal .modal-card").addEventListener("click", (e) => {
@@ -2888,14 +2982,23 @@
           renderFilms();
           editSnap = snap(); return;
         }
-        await updateDoc(doc(colRef, editingId), { have: cleanHave([...editHave], seasons), filmHave: cleanFilmHave([...editFilmHave], films.length), rating: cleanRating(val("editRating")), available: avail, avKind: avail ? editAv : "", status: avail ? "collection" : "pending", updatedAt: serverTimestamp() });
+        await updateDoc(doc(colRef, editingId), { have: cleanHave([...editHave], seasons), epAv: cleanHave([...editEpAv], seasons), filmHave: cleanFilmHave([...editFilmHave], films.length), rating: cleanRating(val("editRating")), available: avail, avLabels: avail ? [...editLabels] : [], avKind: "", status: avail ? "collection" : "pending", updatedAt: serverTimestamp() });
         editSnap = snap();
       } catch {}
     }
     document.getElementById("doneEditBtn").addEventListener("click", finishEdit);
     document.getElementById("menuEdit").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; setEditMode(true); });
     document.getElementById("menuDelete").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; document.getElementById("deleteSingleBtn").click(); });
-    document.getElementById("editAvailable").addEventListener("change", () => { if (!document.getElementById("editAvailable").checked) editAv = ""; paintAvTags(); autoSave(); });
+    document.getElementById("editAvailable").addEventListener("change", () => {
+      const on = document.getElementById("editAvailable").checked;
+      if (!on) editLabels = new Set();
+      // una serie segnata disponibile ha tutti gli episodi disponibili (e viceversa)
+      if (document.getElementById("editType").value === "series") {
+        editEpAv = new Set(on ? editList.flatMap((_, i) => seasonKeys(i + 1)) : []);
+        renderEpisodes();
+      }
+      paintAvTags(); autoSave();
+    });
     function backToParent() {
       if (!returnToId) return false;
       const id = returnToId; returnToId = null;
@@ -2933,10 +3036,11 @@
         tmdbAt: editTmdbAt,
         plot: editPlot,
         rating: cleanRating(document.getElementById("editRating").value),
-        avKind: avail ? editAv : "",
+        avLabels: avail ? [...editLabels] : [], avKind: "",
         withWho: document.getElementById("editWith").value.trim(),
         seasons,
         have: cleanHave([...editHave], seasons),
+        epAv: cleanHave([...editEpAv], seasons),
         films: cleanFilms(editFilms),
         filmHave: cleanFilmHave([...editFilmHave], cleanFilms(editFilms).length),
         title,
@@ -3072,12 +3176,10 @@
       renderAll();
     }));
 
-    const availTagBtns = { library: document.getElementById("availLibBtn"), platform: document.getElementById("availPlatBtn") };
-    Object.entries(availTagBtns).forEach(([k, btn]) => btn.addEventListener("click", () => {
-      availTag = availTag === k ? null : k;
-      Object.entries(availTagBtns).forEach(([t, b]) => b.classList.toggle("active", t === availTag));
-      renderAll();
-    }));
+    document.getElementById("availTagChips").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-label]"); if (!b) return;
+      availTag = availTag === b.dataset.label ? null : b.dataset.label; renderAll();
+    });
 
     let popping = false;
     const views = {
