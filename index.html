@@ -138,7 +138,7 @@
 
     @keyframes cardEnter {
       from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      to { transform: translateY(0); }
     }
     @keyframes modalPop {
       from { opacity: 0; transform: translateY(20px) scale(0.98); }
@@ -988,13 +988,16 @@
     #editModal .modal-actions > * { pointer-events: auto; }
     #editModal .modal-actions::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -28px; bottom: 0; pointer-events: none; background: linear-gradient(to top, var(--bg-top) 55%, transparent); }
     #saveEditBtn { flex: 1; margin-left: 10px; min-height: 52px; font-size: 1rem; }
+    /* striscia fissa dietro la scheda: maschera lo stacco con la barra di stato mentre la scheda sale */
+    #editModal::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: calc(70px + env(safe-area-inset-top)); background: var(--sheet-top, var(--tonal-3)); pointer-events: none; }
+    #editModal .modal-card { z-index: 1; }
     /* Apertura e chiusura */
     #editModal.open .modal-card { animation: sheetIn 0.38s var(--ease) both; }
     #editModal.closing { pointer-events: none; animation: sheetFade 0.22s ease forwards; }
     #editModal.closing .modal-card { animation: sheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards; }
     .season.unfold > :not(.season-row) { animation: viewIn 0.25s ease backwards; }
-    @keyframes sheetIn { from { opacity: 0; transform: translateY(6px); } }
-    @keyframes sheetOut { to { opacity: 0; transform: translateY(6px); } }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(48px) scale(0.97); } }
+    @keyframes sheetOut { to { opacity: 0; transform: translateY(48px) scale(0.97); } }
     @keyframes sheetFade { to { opacity: 0; } }
     /* Il colore parte dal bordo alto e sfuma verso il basso */
     #editModal .modal-card, [data-mode="light"] body #editModal .modal-card {
@@ -1246,6 +1249,13 @@
     <section id="viewAvailable" style="display:none;">
       <div class="search-row">
         <input class="input-dark" id="searchAvailInput" type="search" placeholder="Cerca" />
+      </div>
+      <div class="chips-strip">
+        <div class="chips-left">
+          <button class="chip-btn" id="availMovieBtn" type="button">Film</button>
+          <button class="chip-btn" id="availSeriesBtn" type="button">Serie</button>
+          <button class="chip-btn" id="availSagaBtn" type="button">Collezioni</button>
+        </div>
       </div>
       <div class="cards" id="availList"></div>
     </section>
@@ -1546,6 +1556,7 @@
     let onlyAlta = false;
     const seenIds = new Set(); // schede già mostrate: non si rianimano
     let toggledId = null;
+    let availType = null;
     let typeFilter = null; // "movie", "series" oppure nessun filtro
     let currentSort = localStorage.getItem("lf-sort") || "priority";
 
@@ -2176,6 +2187,7 @@
         if (!isItemAvailable(it)) return false;
         if (hiddenBySaga(it, sagaIds)) return false;
         if (it.skip && !showSkipped) return false;
+        if (availType && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== availType) return false;
         if (!matchesSearch(it, searchAvail)) return false;
         return true;
       }));
@@ -2701,6 +2713,7 @@
     }
     // Colore della barra di stato: quello in cima alla pagina dettagli
     function setStatusColor(cssColor) {
+      editModal.style.setProperty("--sheet-top", cssColor);
       const ctx = document.createElement("canvas").getContext("2d");
       const probe = document.createElement("i");
       probe.style.color = cssColor;
@@ -2961,6 +2974,13 @@
     Object.entries(typeButtons).forEach(([type, btn]) => btn.addEventListener("click", () => {
       typeFilter = typeFilter === type ? null : type;
       Object.entries(typeButtons).forEach(([t, b]) => b.classList.toggle("active", t === typeFilter));
+      renderAll();
+    }));
+
+    const availButtons = { movie: document.getElementById("availMovieBtn"), series: document.getElementById("availSeriesBtn"), saga: document.getElementById("availSagaBtn") };
+    Object.entries(availButtons).forEach(([type, btn]) => btn.addEventListener("click", () => {
+      availType = availType === type ? null : type;
+      Object.entries(availButtons).forEach(([t, b]) => b.classList.toggle("active", t === availType));
       renderAll();
     }));
 
