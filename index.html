@@ -1075,11 +1075,20 @@
     .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .toast button { border: none; background: none; color: var(--accent-soft-ink, #e9c9d8); font: inherit; font-weight: 800; cursor: pointer; padding: 4px 2px; }
     .movie-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .sug-wrap { position: relative; }
+    .sug { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; padding: 6px; border-radius: 22px; background: var(--bg-top); box-shadow: 0 12px 30px rgba(0,0,0,.18); animation: dlgPop 0.2s var(--ease); }
+    .sug[hidden] { display: none !important; }
+    .sug button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: none; background: none; color: var(--text); font: inherit; padding: 6px 10px; border-radius: 16px; cursor: pointer; }
+    .sug button:hover, .sug button:focus-visible { background: var(--tonal-1); outline: none; }
+    .sug img, .sug .noimg { width: 32px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--tonal-2); }
+    .sug b { display: block; font-weight: 700; }
+    .sug small { color: var(--muted); }
     .home-more { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; }
     .top-header .more-menu { right: 0; top: calc(100% + 6px); }
     .sel-bar { pointer-events: auto; width: 100%; max-width: 520px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 18px; border-radius: 28px; background: var(--bg-top); box-shadow: 0 8px 28px rgba(0,0,0,.18); animation: dlgPop 0.25s var(--ease); }
     .sel-bar[hidden] { display: none !important; }
     .sel-bar span { flex: 1; font-weight: 800; }
+    .film-row.skipped { opacity: .4; }
     .movie-card.selectable { cursor: pointer; }
     .movie-card.selected { outline: 3px solid var(--strong); outline-offset: -3px; }
     .movie-card .sel-box { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; }
@@ -1124,6 +1133,7 @@
         <div class="more-menu" id="homeMenu" role="menu" hidden>
           <button type="button" role="menuitem" id="menuRefresh">Aggiorna</button>
           <button type="button" role="menuitem" id="menuSelect">Seleziona film</button>
+          <button type="button" role="menuitem" id="menuSkipped">Mostra esclusi</button>
         </div>
       </div>
     </header>
@@ -1131,7 +1141,7 @@
     <!-- VISTA 1: IN CODA -->
     <section id="viewQueue">
       <div class="quick-add-box" id="quickAddBox">
-        <input class="input-dark" id="titleInput" type="text" placeholder="Titolo" />
+        <div class="sug-wrap"><input class="input-dark" id="titleInput" type="text" placeholder="Titolo" autocomplete="off" /><div class="sug" id="titleSug" hidden></div></div>
         <div class="row-2">
           <select class="input-dark" id="priorityInput" aria-label="Priorità">
             <option value="">Priorità</option>
@@ -1312,6 +1322,7 @@
         <div class="more-menu" id="moreMenu" role="menu" hidden>
           <button type="button" role="menuitem" id="menuEdit">Modifica</button>
           <button type="button" role="menuitem" id="menuTmdb" hidden>Recupera metadati</button>
+          <button type="button" role="menuitem" id="menuSkip">Non recuperare</button>
           <button type="button" role="menuitem" id="menuDelete" class="danger-item">Elimina</button>
         </div>
         </div>
@@ -1480,6 +1491,10 @@
     let searchAvail = "";
     let hideDone = false;
     let selMode = false, lpFired = false; const selected = new Set();
+    let showSkipped = false;
+    // film "non da recuperare": nascosti dalla lista e non contati
+    const skippedTitles = () => new Set(items.filter(x => x.skip).map(x => normTitle(x.title)));
+    const skippedIdx = (films) => { const sk = skippedTitles(); return new Set(films.map((f, i) => sk.has(normTitle(f.t)) ? i : -1).filter(i => i >= 0)); };
     let hideSagaFilms = false;
     function paintSagaToggle() { document.getElementById("onlySagasBtn").classList.toggle("active", hideSagaFilms); }
     document.getElementById("onlySagasBtn").addEventListener("click", () => {
@@ -1632,7 +1647,7 @@
       const list = document.getElementById("filmList");
       list.replaceChildren();
       editFilms.forEach((f, i) => {
-        const row = document.createElement("div"); row.className = "film-row"; row.dataset.i = i;
+        const row = document.createElement("div"); row.className = "film-row" + (skippedIdx(editFilms).has(i) ? " skipped" : ""); row.dataset.i = i;
         const chk = document.createElement("button"); chk.type = "button"; chk.className = "film-chk" + (editFilmHave.has(i) ? " on" : ""); chk.textContent = "✓"; chk.dataset.i = i;
         chk.setAttribute("aria-pressed", editFilmHave.has(i)); chk.setAttribute("aria-label", "Visto");
         const t = document.createElement("input"); t.value = f.t; t.placeholder = "Titolo"; t.maxLength = 120; t.dataset.i = i; t.className = "film-t"; t.setAttribute("aria-label", "Titolo film");
@@ -1643,8 +1658,9 @@
       paintSagaCount();
     }
     function paintSagaCount() {
-      document.getElementById("sagaCount").textContent = `${editFilmHave.size}/${editFilms.length} visti`;
-      document.getElementById("sagaAll").textContent = editFilms.length && editFilmHave.size === editFilms.length ? "Nessuno" : "Tutti";
+      const sk = skippedIdx(editFilms), tot = editFilms.length - sk.size, got = [...editFilmHave].filter(i => !sk.has(i)).length;
+      document.getElementById("sagaCount").textContent = `${got}/${tot} visti`;
+      document.getElementById("sagaAll").textContent = tot && got === tot ? "Nessuno" : "Tutti";
     }
     // Dalla saga, un tocco sul film apre la sua scheda (la crea se non è ancora in lista)
     async function openFilm(i) {
@@ -2019,7 +2035,8 @@
       const total = seasons.reduce((a, b) => a + b, 0);
       const films = item.mediaType === "saga" ? cleanFilms(item.films) : [];
       const epBadge = total ? `<span class="pill pill-qual">${cleanHave(item.have, seasons).length}/${total} ep.</span>`
-        : films.length ? `<span class="pill pill-qual">${cleanFilmHave(item.filmHave, films.length).length}/${films.length} film</span>` : "";
+        : films.length ? (() => { const sk = skippedIdx(films); return `<span class="pill pill-qual">${cleanFilmHave(item.filmHave, films.length).filter(i => !sk.has(i)).length}/${films.length - sk.size} film</span>`; })() : "";
+      const skipBadge = item.skip ? `<span class="pill pill-qual">ESCLUSO</span>` : "";
       const rating = cleanRating(item.rating);
       const ratingBadge = rating ? `<span class="pill pill-qual">${"★".repeat(rating)}</span>` : "";
       const qualBadge = qual ? `<span class="pill pill-qual">${esc(qual)}</span>` : "";
@@ -2040,6 +2057,7 @@
               ${prioBadge}
               ${qualBadge}
               ${epBadge}
+              ${skipBadge}
               ${ratingBadge}
               ${extraBadge}
             </div>
@@ -2058,8 +2076,9 @@
     }
 
     function renderAll() {
-      const total = items.length;
-      const availCount = items.filter(isItemAvailable).length;
+      const live = items.filter(x => !x.skip);
+      const total = live.length;
+      const availCount = live.filter(isItemAvailable).length;
       countPill.textContent = `${total}/${total}`;
 
       if (!currentUser) {
@@ -2081,6 +2100,7 @@
       const sagaIds = new Set(items.filter(x => x.mediaType === "saga").map(x => x.id));
       const filteredQueue = sortList(items.filter(it => {
         if (hiddenBySaga(it, sagaIds)) return false;
+        if (it.skip && !showSkipped) return false;
         if (hideDone && isItemAvailable(it)) return false;
         if (typeFilter && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== typeFilter) return false;
         if (only4k && String(it.quality || "").trim().toUpperCase() !== "4K") return false;
@@ -2096,6 +2116,7 @@
       const filteredAvail = sortList(items.filter(it => {
         if (!isItemAvailable(it)) return false;
         if (hiddenBySaga(it, sagaIds)) return false;
+        if (it.skip && !showSkipped) return false;
         if (!matchesSearch(it, searchAvail)) return false;
         return true;
       }));
@@ -2110,10 +2131,11 @@
     }
 
     function updateStats() {
-      const total = items.length;
-      const avail = items.filter(isItemAvailable).length;
+      const live = items.filter(x => !x.skip);
+      const total = live.length;
+      const avail = live.filter(isItemAvailable).length;
       const pending = total - avail;
-      const alta = items.filter(it => String(it.priority || "").trim().toUpperCase() === "ALTA").length;
+      const alta = live.filter(it => String(it.priority || "").trim().toUpperCase() === "ALTA").length;
 
       document.getElementById("stTotal").textContent = total;
       document.getElementById("stPending").textContent = pending;
@@ -2454,6 +2476,7 @@
       document.getElementById("editAvailable").checked = isItemAvailable(item);
       document.getElementById("editYear").value = cleanYear(item.year);
       document.getElementById("editDirector").value = item.director || "";
+      { const ms = document.getElementById("menuSkip"); ms.textContent = item.skip ? "Rimetti in lista" : "Non recuperare"; ms.hidden = item.mediaType === "saga"; }
       editPoster = cleanPoster(item.poster); editTmdbAt = Number(item.tmdbAt) || 0; editPlot = cleanPlot(item.plot); editSagaParts = []; paintPlot();
       paintPoster(); paintTmdbBox(); paintTmdbNote();
       document.getElementById("editRating").value = cleanRating(item.rating) || "";
@@ -2687,6 +2710,40 @@
       closeSheet();
     });
 
+    // Suggerimenti TMDB mentre scrivi il titolo (solo con la chiave)
+    let sugMeta = null, sugTimer = 0, sugSeq = 0;
+    const titleInputEl = document.getElementById("titleInput"), sugBox = document.getElementById("titleSug");
+    const hideSug = () => { sugBox.hidden = true; sugBox.replaceChildren(); };
+    titleInputEl.addEventListener("input", () => {
+      sugMeta = null; clearTimeout(sugTimer);
+      const q = titleInputEl.value.trim();
+      if (!tmdbKey() || q.length < 3) { hideSug(); return; }
+      sugTimer = setTimeout(async () => {
+        const my = ++sugSeq, kind = document.getElementById("typeInput").value;
+        try {
+          const d = await tmdb(kind === "saga" ? "/search/collection" : kind === "series" ? "/search/tv" : "/search/movie", { query: q });
+          if (my !== sugSeq || titleInputEl.value.trim() !== q) return;
+          const list = (d.results || []).slice(0, 5);
+          sugBox.replaceChildren();
+          list.forEach(r => {
+            const b = document.createElement("button"); b.type = "button";
+            const p = cleanPoster(r.poster_path); let pic;
+            if (p) { pic = document.createElement("img"); pic.src = "https://image.tmdb.org/t/p/w92" + p; pic.alt = ""; } else { pic = document.createElement("div"); pic.className = "noimg"; }
+            const t = document.createElement("span"), n = document.createElement("b"), y = document.createElement("small");
+            const name = r.title || r.name || ""; const yr = cleanYear((r.release_date || r.first_air_date || "").slice(0, 4));
+            n.textContent = name; y.textContent = yr || (kind === "saga" ? "Saga" : "—"); t.append(n, y); b.append(pic, t);
+            b.addEventListener("click", () => {
+              titleInputEl.value = name; document.getElementById("yearInput").value = yr;
+              sugMeta = { title: name, poster: p, plot: cleanPlot(r.overview) }; hideSug();
+            });
+            sugBox.append(b);
+          });
+          sugBox.hidden = !list.length;
+        } catch { hideSug(); }
+      }, 350);
+    });
+    sugBox.addEventListener("pointerdown", (e) => e.preventDefault());
+    titleInputEl.addEventListener("blur", () => setTimeout(hideSug, 250));
     document.getElementById("addBtn").addEventListener("click", async () => {
       if (!currentUser) return await uiAlert("Accedi prima con Google.");
       const colRef = getItemsRef();
@@ -2704,9 +2761,11 @@
         quality: document.getElementById("qualityInput").value,
         where: "",
         notes: "",
+        ...(sugMeta && sugMeta.title === title ? { poster: sugMeta.poster, plot: sugMeta.plot } : {}),
         createdBy: currentUser.uid,
         createdAt: serverTimestamp()
       });
+      sugMeta = null; hideSug();
 
       document.getElementById("titleInput").value = "";
       document.getElementById("yearInput").value = "";
@@ -2770,6 +2829,19 @@
       document.getElementById("selCreate").disabled = selected.size < 2;
       renderAll();
     }
+    document.getElementById("menuSkipped").addEventListener("click", () => {
+      showSkipped = !showSkipped;
+      document.getElementById("menuSkipped").textContent = showSkipped ? "Nascondi esclusi" : "Mostra esclusi";
+      renderAll();
+    });
+    document.getElementById("menuSkip").addEventListener("click", async () => {
+      const colRef = getItemsRef(); const it = items.find(x => x.id === editingId); if (!colRef || !it) return;
+      const next = !it.skip;
+      document.getElementById("moreMenu").hidden = true;
+      await updateDoc(doc(colRef, it.id), { skip: next, updatedAt: serverTimestamp() });
+      closeSheet();
+      showToast(next ? `«${it.title}» non è più in lista` : `«${it.title}» è di nuovo in lista`, async () => { await updateDoc(doc(colRef, it.id), { skip: !next, updatedAt: serverTimestamp() }); });
+    });
     document.getElementById("menuSelect").addEventListener("click", () => { selMode = true; selected.clear(); paintSel(); });
     document.getElementById("selCancel").addEventListener("click", () => { selMode = false; selected.clear(); paintSel(); });
     // in selezione, un tocco su una scheda la seleziona (solo film singoli)
