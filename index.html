@@ -561,6 +561,17 @@
     .switch i { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s var(--spring, ease); }
     .switch.active { background: var(--strong); }
     .switch.active i { transform: translateX(20px); }
+    /* la X della ricerca: sempre visibile se c'è testo, nei colori dell'app */
+    input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: none; appearance: none; opacity: 1; pointer-events: auto; cursor: pointer;
+      width: 22px; height: 22px; margin-left: 8px;
+      background-color: color-mix(in srgb, var(--muted) 70%, transparent);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3C/svg%3E") center / 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / 10px no-repeat;
+      -webkit-mask-composite: xor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3C/svg%3E") center / 22px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / 10px no-repeat;
+      mask-composite: exclude;
+    }
+    input[type="search"]::-webkit-search-cancel-button:hover { background-color: var(--strong); }
     .setting-line {
       display: flex;
       justify-content: space-between;
@@ -933,6 +944,14 @@
     .stars button { border: none; background: none; font-size: 2rem; line-height: 1; padding: 4px 6px; cursor: pointer; color: color-mix(in srgb, var(--muted) 30%, transparent); transition: transform 0.25s var(--spring); }
     .stars button.on { color: var(--strong); }
     .stars button:active { transform: scale(1.3); }
+    .av-tags { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+    .av-tags[hidden] { display: none !important; }
+    .av-tag { border: none; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; color: var(--text); background: var(--tonal-2); transition: background .2s ease, transform .2s var(--spring, ease); }
+    .av-tag:active { transform: scale(.95); }
+    .av-tag.on[data-av="library"] { background: color-mix(in srgb, #6f9bd1 62%, var(--surface)); }
+    .av-tag.on[data-av="platform"] { background: color-mix(in srgb, #a58fd0 62%, var(--surface)); }
+    .pill-av-library { background: color-mix(in srgb, #6f9bd1 45%, var(--surface)); }
+    .pill-av-platform { background: color-mix(in srgb, #a58fd0 45%, var(--surface)); }
     .done-chip { display: inline-block; margin-top: 10px; cursor: pointer; }
     .done-chip input { position: absolute; opacity: 0; }
     .done-chip span { display: inline-block; padding: 10px 22px; border-radius: 999px; background: var(--tonal-2); font-weight: 800; }
@@ -1266,6 +1285,12 @@
           <button class="chip-btn" id="availSagaBtn" type="button">Collezioni</button>
         </div>
       </div>
+      <div class="chips-strip" style="margin-top:-4px;">
+        <div class="chips-left">
+          <button class="chip-btn" id="availLibBtn" type="button">In libreria</button>
+          <button class="chip-btn" id="availPlatBtn" type="button">Non in libreria</button>
+        </div>
+      </div>
       <div class="cards" id="availList"></div>
     </section>
 
@@ -1397,6 +1422,10 @@
             <option value="1">★</option>
         </select>
         <label class="done-chip"><input id="editAvailable" type="checkbox" /><span>Completato</span></label>
+        <div class="av-tags" id="avTags" hidden>
+          <button type="button" class="av-tag" data-av="library">In libreria</button>
+          <button type="button" class="av-tag" data-av="platform">Non in libreria</button>
+        </div>
       </header>
 
       <section class="tmdb-box" id="tmdbBox" hidden>
@@ -1573,7 +1602,7 @@
     let onlyAlta = false;
     const seenIds = new Set(); // schede già mostrate: non si rianimano
     let toggledId = null;
-    let availType = null;
+    let availType = null, availTag = null;
     let typeFilter = null; // "movie", "series" oppure nessun filtro
     let currentSort = localStorage.getItem("lf-sort") || "priority";
 
@@ -2147,6 +2176,7 @@
       const ratingBadge = rating ? `<span class="pill pill-qual">${"★".repeat(rating)}</span>` : "";
       const qualBadge = qual ? `<span class="pill pill-qual">${esc(qual)}</span>` : "";
       const doneBadge = done ? `<span class="pill pill-done">DISPONIBILE</span>` : "";
+      const avBadge = done && item.avKind in AV_KINDS ? `<span class="pill pill-av-${item.avKind}">${AV_KINDS[item.avKind]}</span>` : "";
       const extraText = [where ? `Dove: ${where}` : "", notes].filter(Boolean).join(" • ");
       const extraBadge = extraText ? `<span class="pill pill-info">${esc(extraText)}</span>` : "";
 
@@ -2160,6 +2190,7 @@
             <div class="badges">
               ${typeBadge}
               ${doneBadge}
+              ${avBadge}
               ${prioBadge}
               ${qualBadge}
               ${epBadge}
@@ -2223,6 +2254,7 @@
         if (!isItemAvailable(it)) return false;
         if (hiddenBySaga(it, sagaIds) && !searchAvail.trim()) return false;
         if (it.skip && !showSkipped) return false;
+        if (availTag && it.avKind !== availTag) return false;
         if (availType && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== availType) return false;
         if (!matchesSearch(it, searchAvail)) return false;
         return true;
@@ -2332,6 +2364,7 @@
       if (isS) { try { await setSagaAvailability(colRef, cur, nextDone); } catch (e) { await uiAlert("Non sono riuscito ad aggiornare tutti i film. Riprova."); } return; }
       await updateDoc(doc(colRef, id), {
         available: nextDone,
+        ...(nextDone ? {} : { avKind: "" }),
         status: nextDone ? "collection" : "pending",
         updatedAt: serverTimestamp()
       });
@@ -2636,6 +2669,18 @@
       finally { bulkBusy = false; }
     });
 
+    // Etichette di disponibilità: in libreria (acquistato, blu-ray…) oppure su una piattaforma
+    let editAv = "";
+    const AV_KINDS = { library: "In libreria", platform: "Non in libreria" };
+    function paintAvTags() {
+      const on = document.getElementById("editAvailable").checked;
+      document.getElementById("avTags").hidden = !on;
+      document.querySelectorAll("#avTags .av-tag").forEach(b => { const sel = b.dataset.av === editAv; b.classList.toggle("on", sel); b.setAttribute("aria-pressed", String(sel)); });
+    }
+    document.getElementById("avTags").addEventListener("click", (e) => {
+      const b = e.target.closest(".av-tag"); if (!b) return;
+      editAv = editAv === b.dataset.av ? "" : b.dataset.av; paintAvTags(); autoSave();
+    });
     function fillEdit(item) {
       document.getElementById("editTitle").value = item.title || "";
       document.getElementById("editPriority").value = String(item.priority || "").trim().toUpperCase();
@@ -2645,6 +2690,7 @@
       document.getElementById("editWhere").value = item.where || "";
       document.getElementById("editNotes").value = item.notes || "";
       document.getElementById("editAvailable").checked = isItemAvailable(item);
+      editAv = item.avKind in AV_KINDS ? item.avKind : ""; paintAvTags();
       document.getElementById("editYear").value = cleanYear(item.year);
       document.getElementById("editDirector").value = item.director || "";
       { const ms = document.getElementById("menuSkip"); ms.textContent = item.skip ? "Rimetti in lista" : "Non recuperare"; ms.hidden = item.mediaType === "saga"; }
@@ -2774,7 +2820,7 @@
     const val = id => document.getElementById(id).value;
     function snap() {
       return JSON.stringify([val("editTitle"), val("editYear"), val("editDirector"), val("editWhere"), val("editWith"), val("editNotes"), val("editType"), val("editQuality"), val("editPriority"), val("editRating"),
-        document.getElementById("editAvailable").checked, editList, [...editHave].sort(), editFilms, [...editFilmHave].sort(), editPoster]);
+        document.getElementById("editAvailable").checked, editAv, editList, [...editHave].sort(), editFilms, [...editFilmHave].sort(), editPoster]);
     }
     // In sola lettura, toccare un campo bloccato attiva la modifica
     document.querySelector("#editModal .modal-card").addEventListener("click", (e) => {
@@ -2842,14 +2888,14 @@
           renderFilms();
           editSnap = snap(); return;
         }
-        await updateDoc(doc(colRef, editingId), { have: cleanHave([...editHave], seasons), filmHave: cleanFilmHave([...editFilmHave], films.length), rating: cleanRating(val("editRating")), available: avail, status: avail ? "collection" : "pending", updatedAt: serverTimestamp() });
+        await updateDoc(doc(colRef, editingId), { have: cleanHave([...editHave], seasons), filmHave: cleanFilmHave([...editFilmHave], films.length), rating: cleanRating(val("editRating")), available: avail, avKind: avail ? editAv : "", status: avail ? "collection" : "pending", updatedAt: serverTimestamp() });
         editSnap = snap();
       } catch {}
     }
     document.getElementById("doneEditBtn").addEventListener("click", finishEdit);
     document.getElementById("menuEdit").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; setEditMode(true); });
     document.getElementById("menuDelete").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; document.getElementById("deleteSingleBtn").click(); });
-    document.getElementById("editAvailable").addEventListener("change", autoSave);
+    document.getElementById("editAvailable").addEventListener("change", () => { if (!document.getElementById("editAvailable").checked) editAv = ""; paintAvTags(); autoSave(); });
     function backToParent() {
       if (!returnToId) return false;
       const id = returnToId; returnToId = null;
@@ -2887,6 +2933,7 @@
         tmdbAt: editTmdbAt,
         plot: editPlot,
         rating: cleanRating(document.getElementById("editRating").value),
+        avKind: avail ? editAv : "",
         withWho: document.getElementById("editWith").value.trim(),
         seasons,
         have: cleanHave([...editHave], seasons),
@@ -3025,6 +3072,13 @@
       renderAll();
     }));
 
+    const availTagBtns = { library: document.getElementById("availLibBtn"), platform: document.getElementById("availPlatBtn") };
+    Object.entries(availTagBtns).forEach(([k, btn]) => btn.addEventListener("click", () => {
+      availTag = availTag === k ? null : k;
+      Object.entries(availTagBtns).forEach(([t, b]) => b.classList.toggle("active", t === availTag));
+      renderAll();
+    }));
+
     let popping = false;
     const views = {
       queue: document.getElementById("viewQueue"),
@@ -3059,10 +3113,19 @@
       if (t && t !== "queue") document.querySelector(`.tab-btn[data-tab="${t}"]`)?.click();
     } catch {}
 
+    // il cursore nella ricerca occupa un passo di cronologia, così «indietro» lo toglie senza uscire dalla schermata
+    ["searchQueueInput", "searchAvailInput"].forEach(id => {
+      const inp = document.getElementById(id);
+      inp.addEventListener("focus", () => { const st = history.state || {}; if (!(st.sheet || st.statdetail || st.sel || st.find)) history.pushState({ ...st, find: true }, ""); });
+      inp.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (history.state?.find && !(a && a.matches && a.matches("#searchQueueInput, #searchAvailInput"))) history.back(); }, 0));
+    });
     // indietro di Android: prima chiude ciò che è aperto, poi la selezione, poi torna alla home, infine esce
     window.addEventListener("popstate", () => {
       const st = history.state || {};
       if (st.sheet || st.statdetail) return;
+      // con il cursore nella ricerca, «indietro» toglie solo il cursore
+      const ae = document.activeElement;
+      if (!st.find && ae && ae.matches && ae.matches("#searchQueueInput, #searchAvailInput")) { ae.blur(); return; }
       popping = true;
       try {
         if (selMode && !st.sel) { selMode = false; selected.clear(); paintSel(); }
