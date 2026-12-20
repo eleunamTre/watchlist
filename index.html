@@ -1126,6 +1126,9 @@
     .st-empty { color: var(--muted); font-weight: 600; padding: 6px 0 2px; }
     /* elenco di dettaglio aperto dalle statistiche */
     .stat-detail { position: fixed; inset: 0; z-index: 40; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 16px 40px; background: var(--bg-top); animation: slideFwd .3s var(--ease); }
+    .stat-detail.closing { animation: statOut .22s cubic-bezier(.4,0,1,1) forwards; pointer-events: none; }
+    @keyframes statOut { to { opacity: 0; transform: translateX(40px); } }
+    @media (prefers-reduced-motion: reduce) { .stat-detail.closing { animation: none; } }
     .stat-detail[hidden] { display: none !important; }
     .stat-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .stat-detail-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
@@ -3059,15 +3062,18 @@
       setCards(document.getElementById("statDetailList"), list.length ? list.map((it, i) => buildCardHtml(it, i)).join("") : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
     }
     function openStatDetail(v) {
-      statView = v; statDetail.hidden = false; statDetail.scrollTop = 0;
+      statView = v; clearTimeout(statDetail._t); statDetail.classList.remove("closing"); statDetail.hidden = false; statDetail.scrollTop = 0;
       statDetail.style.animation = "none"; void statDetail.offsetWidth; statDetail.style.animation = "";
       document.getElementById("statDetailList").lastKey = null;
       history.pushState({ statdetail: true }, "");
       renderStatDetail();
     }
     function closeStatDetail(fromBack) {
-      if (statDetail.hidden) return;
-      statDetail.hidden = true; statView = null;
+      if (statDetail.hidden || statDetail.classList.contains("closing")) return;
+      statView = null;
+      statDetail.classList.add("closing");
+      clearTimeout(statDetail._t);
+      statDetail._t = setTimeout(() => { statDetail.hidden = true; statDetail.classList.remove("closing"); }, 220);
       if (!fromBack && history.state?.statdetail) history.back();
     }
     document.getElementById("statDetailBack").addEventListener("click", () => closeStatDetail(false));
