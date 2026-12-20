@@ -996,6 +996,19 @@
     #editModal .google-btn, #closeEditBtn { background: color-mix(in srgb, var(--surface) 65%, transparent); }
     #editModal .done-chip span { background: color-mix(in srgb, var(--surface) 70%, transparent); }
     #editModal .done-chip input:checked + span { background: var(--strong); }
+    /* TMDB */
+    .poster { display: block; width: 112px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 18px; margin: 0 auto 14px; background: var(--tonal-2); }
+    .poster[hidden] { display: none; }
+    .tmdb-box { margin: 0 0 18px; }
+    .tmdb-box[hidden] { display: none; }
+    .tmdb-box .action-btn { width: 100%; }
+    .tmdb-results { display: grid; gap: 8px; margin-top: 10px; }
+    .tmdb-res { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; width: 100%; text-align: left; border: none; border-radius: 18px; padding: 8px; background: var(--tonal-1); color: var(--text); font: inherit; cursor: pointer; }
+    .tmdb-res img, .tmdb-res .noimg { width: 44px; aspect-ratio: 2 / 3; border-radius: 10px; object-fit: cover; background: var(--tonal-2); }
+    .tmdb-res b { display: block; }
+    .tmdb-res small { color: var(--muted); }
+    .tmdb-credit { margin-top: 14px; display: grid; gap: 8px; justify-items: start; }
+    .tmdb-logo { width: 96px; height: auto; }
   </style>
 </head>
 <body>
@@ -1143,6 +1156,20 @@
       </div>
 
       <div class="panel">
+        <h2 class="panel-title">Catalogo TMDB</h2>
+        <p class="muted">Facoltativo: compila in automatico anno, regista, locandina ed episodi. La chiave resta solo su questo dispositivo.</p>
+        <div class="btn-row" style="margin-top:10px;">
+          <input id="tmdbKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Chiave API TMDB" style="flex:1; min-width:0;" />
+          <button class="action-btn primary" id="tmdbKeySave" type="button" style="width:auto;">Salva</button>
+        </div>
+        <p class="muted" id="tmdbKeyState" style="margin-top:8px;"></p>
+        <button class="action-btn" id="tmdbBulkBtn" type="button" style="margin-top:6px;">Aggiorna tutta la lista da TMDB</button>
+        <p class="muted" id="tmdbBulkState" style="margin-top:8px;"></p>
+        <p class="muted">Chiave gratuita da themoviedb.org → Impostazioni → API.</p>
+        <div class="tmdb-credit"><svg class="tmdb-logo" viewBox="0 0 190.24 81.52" role="img" aria-label="TMDB"><defs><linearGradient id="tmdbGrad" y1="40.76" x2="190.24" y2="40.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><path fill="url(#tmdbGrad)" d="M105.67,36.06h66.9A17.67,17.67,0,0,0,190.24,18.4h0A17.67,17.67,0,0,0,172.57.73h-66.9A17.67,17.67,0,0,0,88,18.4h0A17.67,17.67,0,0,0,105.67,36.06Zm-88,45h76.9A17.67,17.67,0,0,0,112.24,63.4h0A17.67,17.67,0,0,0,94.57,45.73H17.67A17.67,17.67,0,0,0,0,63.4H0A17.67,17.67,0,0,0,17.67,81.06ZM10.41,35.42h7.8V6.92h10.1V0H.31v6.9h10.1Zm28.1,0h7.8V8.25h.1l9,27.15h6l9.3-27.15h.1V35.4h7.8V0H66.76l-8.2,23.1h-.1L50.31,0H38.51ZM152.43,55.67a15.07,15.07,0,0,0-4.52-5.52,18.57,18.57,0,0,0-6.68-3.08,33.54,33.54,0,0,0-8.07-1h-11.7v35.4h12.75a24.58,24.58,0,0,0,7.55-1.15A19.34,19.34,0,0,0,148.11,77a16.27,16.27,0,0,0,4.37-5.5,16.91,16.91,0,0,0,1.63-7.58A18.5,18.5,0,0,0,152.43,55.67ZM145,68.6A8.8,8.8,0,0,1,142.36,72a10.7,10.7,0,0,1-4,1.82,21.57,21.57,0,0,1-5,.55h-4.05v-21h4.6a17,17,0,0,1,4.67.63,11.66,11.66,0,0,1,3.88,1.87A9.14,9.14,0,0,1,145,59a9.87,9.87,0,0,1,1,4.52A11.89,11.89,0,0,1,145,68.6Zm44.63-.13a8,8,0,0,0-1.58-2.62A8.38,8.38,0,0,0,185.63,64a10.31,10.31,0,0,0-3.17-1v-.1a9.22,9.22,0,0,0,4.42-2.82,7.43,7.43,0,0,0,1.68-5,8.42,8.42,0,0,0-1.15-4.65,8.09,8.09,0,0,0-3-2.72,12.56,12.56,0,0,0-4.18-1.3,32.84,32.84,0,0,0-4.62-.33h-13.2v35.4h14.5a22.41,22.41,0,0,0,4.72-.5,13.53,13.53,0,0,0,4.28-1.65,9.42,9.42,0,0,0,3.1-3,8.52,8.52,0,0,0,1.2-4.68A9.39,9.39,0,0,0,189.66,68.47ZM170.21,52.72h5.3a10,10,0,0,1,1.85.18,6.18,6.18,0,0,1,1.7.57,3.39,3.39,0,0,1,1.22,1.13,3.22,3.22,0,0,1,.48,1.82,3.63,3.63,0,0,1-.43,1.8,3.4,3.4,0,0,1-1.12,1.2,4.92,4.92,0,0,1-1.58.65,7.51,7.51,0,0,1-1.77.2h-5.65Zm11.72,20a3.9,3.9,0,0,1-1.22,1.3,4.64,4.64,0,0,1-1.68.7,8.18,8.18,0,0,1-1.82.2h-7v-8h5.9a15.35,15.35,0,0,1,2,.15,8.47,8.47,0,0,1,2.05.55,4,4,0,0,1,1.57,1.18,3.11,3.11,0,0,1,.63,2A3.71,3.71,0,0,1,181.93,72.72Z"/></svg><p class="muted">Questo prodotto usa le API di TMDB ma non è approvato né certificato da TMDB.</p></div>
+      </div>
+
+      <div class="panel">
         <h2 class="panel-title">Condivisione</h2>
         <div class="setting-line">
           <span>Account</span>
@@ -1185,6 +1212,7 @@
       </div>
 
       <header class="hero">
+        <img class="poster" id="poster" alt="" hidden />
         <textarea id="editTitle" rows="1" aria-label="Titolo" placeholder="Titolo"></textarea>
         <div class="hero-meta" id="heroMeta"></div>
         <div class="stars" id="stars" role="group" aria-label="Voto">
@@ -1201,6 +1229,10 @@
         <label class="done-chip"><input id="editAvailable" type="checkbox" /><span>Completato</span></label>
       </header>
 
+      <section class="tmdb-box" id="tmdbBox" hidden>
+        <button class="action-btn" id="tmdbBtn" type="button">Compila da TMDB</button>
+        <div class="tmdb-results" id="tmdbResults"></div>
+      </section>
       <section id="episodesBox">
         <h4 class="sec-title">Episodi</h4>
         <div id="episodeList"></div>
@@ -1904,6 +1936,133 @@
       });
     };
 
+    // ---- TMDB (chiave facoltativa, salvata solo su questo dispositivo) ----
+    let editPoster = "";
+    const cleanPoster = v => /^\/[A-Za-z0-9_-]{5,60}\.(jpg|png)$/.test(String(v || "")) ? String(v) : "";
+    const tmdbKey = () => { try { return (localStorage.getItem("lf-tmdb") || "").trim(); } catch { return ""; } };
+    function paintPoster() {
+      const img = document.getElementById("poster");
+      img.hidden = !editPoster;
+      if (editPoster) img.src = "https://image.tmdb.org/t/p/w342" + editPoster;
+    }
+    function paintTmdbBox() {
+      document.getElementById("tmdbBox").hidden = !tmdbKey();
+      document.getElementById("tmdbResults").replaceChildren();
+    }
+    function paintTmdbState() {
+      document.getElementById("tmdbKeyState").textContent = tmdbKey() ? "Chiave salvata su questo dispositivo." : "Nessuna chiave: inserimento a mano.";
+    }
+    async function tmdb(path, params = {}) {
+      const u = new URL("https://api.themoviedb.org/3" + path);
+      Object.entries({ api_key: tmdbKey(), language: "it-IT", ...params }).forEach(([k, v]) => u.searchParams.set(k, v));
+      const r = await fetch(u);
+      if (r.status === 401) throw new Error("Chiave TMDB non valida");
+      if (!r.ok) throw new Error("TMDB non risponde");
+      return r.json();
+    }
+    paintTmdbState();
+    document.getElementById("tmdbKeySave").addEventListener("click", () => {
+      const inp = document.getElementById("tmdbKeyInput");
+      const v = inp.value.trim();
+      if (v && !/^[A-Za-z0-9]{16,64}$/.test(v)) { alert("La chiave TMDB non sembra valida (sono lettere e numeri, senza spazi)."); return; }
+      try { v ? localStorage.setItem("lf-tmdb", v) : localStorage.removeItem("lf-tmdb"); } catch {}
+      inp.value = "";
+      paintTmdbState();
+    });
+    document.getElementById("tmdbBtn").addEventListener("click", async () => {
+      const box = document.getElementById("tmdbResults");
+      const title = document.getElementById("editTitle").value.trim();
+      if (!title) return;
+      const isSeries = document.getElementById("editType").value === "series";
+      const year = cleanYear(document.getElementById("editYear").value);
+      box.textContent = "Ricerca…";
+      try {
+        const data = await tmdb(isSeries ? "/search/tv" : "/search/movie", { query: title, ...(year ? { [isSeries ? "first_air_date_year" : "year"]: year } : {}) });
+        const list = (data.results || []).slice(0, 6);
+        box.replaceChildren();
+        if (!list.length) { box.textContent = "Nessun risultato"; return; }
+        list.forEach(r => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "tmdb-res";
+          const p = cleanPoster(r.poster_path);
+          let pic;
+          if (p) { pic = document.createElement("img"); pic.src = "https://image.tmdb.org/t/p/w92" + p; pic.alt = ""; }
+          else { pic = document.createElement("div"); pic.className = "noimg"; }
+          const t = document.createElement("span");
+          const name = document.createElement("b"); name.textContent = r.title || r.name || "";
+          const sub = document.createElement("small");
+          sub.textContent = cleanYear((r.release_date || r.first_air_date || "").slice(0, 4)) || "—";
+          t.append(name, sub); b.append(pic, t);
+          b.addEventListener("click", () => applyTmdb(r.id, isSeries, b));
+          box.append(b);
+        });
+      } catch (e) { box.textContent = e.message; }
+    });
+    async function applyTmdb(id, isSeries, btn) {
+      const box = document.getElementById("tmdbResults");
+      btn.disabled = true;
+      try {
+        const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), isSeries ? {} : { append_to_response: "credits" });
+        document.getElementById("editTitle").value = d.title || d.name || document.getElementById("editTitle").value;
+        document.getElementById("editYear").value = cleanYear((d.release_date || d.first_air_date || "").slice(0, 4));
+        const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ")
+          : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
+        document.getElementById("editDirector").value = String(dir).slice(0, 120);
+        editPoster = cleanPoster(d.poster_path);
+        if (isSeries) {
+          const eps = (d.seasons || []).filter(x => x.season_number > 0).sort((a, b) => a.season_number - b.season_number).map(x => Math.min(Math.max(Number(x.episode_count) || 0, 0), 200));
+          if (eps.length) {
+            editHave = new Set([...editHave].filter(k => { const [sn, en] = k.split("x").map(Number); return en <= (eps[sn - 1] || 0); }));
+            editList = eps; editSeason = 0;
+          }
+        }
+        paintPoster(); renderEpisodes();
+        box.replaceChildren();
+      } catch (e) { btn.disabled = false; box.textContent = e.message; }
+    }
+
+    // Aggiornamento di tutta la lista: certi = applicati da soli, dubbi = chiesta conferma
+    let bulkBusy = false;
+    document.getElementById("tmdbBulkBtn").addEventListener("click", async () => {
+      if (bulkBusy) return;
+      const colRef = getItemsRef();
+      if (!tmdbKey()) { alert("Inserire prima la chiave TMDB."); return; }
+      if (!colRef) { alert("Aprire prima una lista o una stanza."); return; }
+      const todo = items.filter(it => it.title && (!cleanPoster(it.poster) || !cleanYear(it.year) || (it.mediaType === "series" && !cleanSeasons(it.seasons).length)));
+      if (!todo.length) { alert("Tutti i titoli hanno già i dati principali."); return; }
+      if (!confirm(`Aggiornare ${todo.length} titoli? Vengono compilati solo i campi vuoti; per i casi dubbi verrà chiesta conferma.`)) return;
+      bulkBusy = true;
+      const state = document.getElementById("tmdbBulkState");
+      let done = 0, skipped = 0, n = 0;
+      for (const it of todo) {
+        n++; state.textContent = `${n}/${todo.length} · ${it.title}`;
+        try {
+          const isSeries = it.mediaType === "series", y = cleanYear(it.year);
+          const found = (await tmdb(isSeries ? "/search/tv" : "/search/movie", { query: it.title, ...(y ? { [isSeries ? "first_air_date_year" : "year"]: y } : {}) })).results || [];
+          const top = found[0];
+          if (!top) { skipped++; continue; }
+          const sure = found.length === 1 || (normTitle(top.title || top.name) === normTitle(it.title) && !found.slice(1).some(r => normTitle(r.title || r.name) === normTitle(it.title) && (r.release_date || r.first_air_date || "").slice(0, 4) !== (top.release_date || top.first_air_date || "").slice(0, 4)));
+          if (!sure && !confirm(`«${it.title}» è «${top.title || top.name}» (${(top.release_date || top.first_air_date || "").slice(0, 4) || "—"})?\nOK = sì, Annulla = salta`)) { skipped++; continue; }
+          const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(top.id), isSeries ? {} : { append_to_response: "credits" });
+          const upd = {};
+          if (!cleanPoster(it.poster) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
+          if (!cleanYear(it.year)) { const yy = cleanYear((d.release_date || d.first_air_date || "").slice(0, 4)); if (yy) upd.year = yy; }
+          if (!it.director) {
+            const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ") : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
+            if (dir) upd.director = dir.slice(0, 120);
+          }
+          if (isSeries && !cleanSeasons(it.seasons).length) {
+            const eps = cleanSeasons((d.seasons || []).filter(x => x.season_number > 0).sort((a, b) => a.season_number - b.season_number).map(x => Number(x.episode_count) || 0));
+            if (eps.length) upd.seasons = eps;
+          }
+          if (Object.keys(upd).length) { await updateDoc(doc(colRef, it.id), { ...upd, updatedAt: serverTimestamp() }); done++; }
+        } catch (e) { state.textContent = e.message; bulkBusy = false; return; }
+        await new Promise(r => setTimeout(r, 120));
+      }
+      bulkBusy = false;
+      state.textContent = `Fatto: ${done} aggiornati, ${skipped} saltati.`;
+    });
+
     window.openEdit = function(id) {
       const item = items.find(x => x.id === id);
       if (!item) return;
@@ -1917,6 +2076,8 @@
       document.getElementById("editAvailable").checked = isItemAvailable(item);
       document.getElementById("editYear").value = cleanYear(item.year);
       document.getElementById("editDirector").value = item.director || "";
+      editPoster = cleanPoster(item.poster);
+      paintPoster(); paintTmdbBox();
       document.getElementById("editRating").value = cleanRating(item.rating) || "";
       document.getElementById("editWith").value = item.withWho || "";
       const seasons = cleanSeasons(item.seasons);
@@ -2042,6 +2203,7 @@
       await updateDoc(doc(colRef, editingId), {
         year: cleanYear(document.getElementById("editYear").value),
         director: document.getElementById("editDirector").value.trim(),
+        poster: editPoster,
         rating: cleanRating(document.getElementById("editRating").value),
         withWho: document.getElementById("editWith").value.trim(),
         seasons,
@@ -2249,6 +2411,7 @@
           };
           if (cleanYear(row.year)) payload.year = cleanYear(row.year);
           if (row.director) payload.director = String(row.director).trim();
+          if (cleanPoster(row.poster)) payload.poster = cleanPoster(row.poster);
           if (row.rating) payload.rating = cleanRating(row.rating);
           if (row.withWho) payload.withWho = String(row.withWho).trim();
           if (row.seasons) {
@@ -2288,6 +2451,7 @@
           notes: x.notes || "",
           year: x.year || "",
           director: x.director || "",
+          poster: cleanPoster(x.poster),
           rating: x.rating || 0,
           withWho: x.withWho || "",
           seasons: x.seasons || [],
