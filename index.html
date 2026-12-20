@@ -1070,6 +1070,11 @@
     .more-menu { border: none; }
     .more-menu .danger-item { color: var(--danger, #c94a64); }
     .more-menu [hidden] { display: none !important; }
+    .toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); z-index: 60; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 12px 14px 12px 18px; border-radius: 22px; background: var(--text); color: var(--bg-top); font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 28px rgba(0,0,0,.22); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .3s var(--spring); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toast button { border: none; background: none; color: var(--accent-soft-ink, #e9c9d8); font: inherit; font-weight: 800; cursor: pointer; padding: 4px 2px; }
+    .movie-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     .home-more { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; }
     .top-header .more-menu { right: 0; top: calc(100% + 6px); }
     .sel-bar { pointer-events: auto; width: 100%; max-width: 520px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 18px; border-radius: 28px; background: var(--bg-top); box-shadow: 0 8px 28px rgba(0,0,0,.18); animation: dlgPop 0.25s var(--ease); }
@@ -1077,7 +1082,9 @@
     .sel-bar span { flex: 1; font-weight: 800; }
     .movie-card.selectable { cursor: pointer; }
     .movie-card.selected { outline: 3px solid var(--strong); outline-offset: -3px; }
-    .movie-card.selected .check-box { background: var(--strong); border-color: var(--strong); }
+    .movie-card .sel-box { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; }
+    .movie-card .sel-box.on { background: var(--strong); border-color: var(--strong); color: var(--accent-ink); }
+    .movie-card .sel-box.off { opacity: .3; }
     .done-edit { font-weight: 800; background: var(--strong) !important; color: var(--accent-ink); }
     #editModal .modal-actions { display: none !important; }
     /* Sola lettura: restano attive spunte, stelle e Completato */
@@ -1472,7 +1479,7 @@
     let searchQueue = "";
     let searchAvail = "";
     let hideDone = false;
-    let selMode = false; const selected = new Set();
+    let selMode = false, lpFired = false; const selected = new Set();
     let hideSagaFilms = false;
     function paintSagaToggle() { document.getElementById("onlySagasBtn").classList.toggle("active", hideSagaFilms); }
     document.getElementById("onlySagasBtn").addEventListener("click", () => {
@@ -2022,9 +2029,9 @@
 
       return `
         <div class="movie-card${selMode ? " selectable" : ""}${selMode && selected.has(item.id) ? " selected" : ""} ${toneClass} ${done ? "is-done" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" data-id="${item.id}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
-          <button class="check-box" type="button" aria-label="Segna disponibile" onclick="toggleDone('${item.id}', ${!done})">
+          ${selMode ? `<span class="check-box sel-box${selected.has(item.id) ? " on" : ""}${["series", "saga"].includes(item.mediaType) ? " off" : ""}" aria-hidden="true">${selected.has(item.id) ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}</span>` : `<button class="check-box" type="button" aria-label="Segna disponibile" onclick="toggleDone('${item.id}', ${!done})">
             ${done ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
-          </button>
+          </button>`}
           <div class="movie-body" role="button" tabindex="0" style="cursor:pointer;" onclick="openEdit('${item.id}')">
             <div class="movie-title">${esc(item.title)}${cleanYear(item.year) ? ` <span class="muted">(${cleanYear(item.year)})</span>` : ""}</div>
             <div class="badges">
@@ -2137,7 +2144,20 @@
         status: nextDone ? "collection" : "pending",
         updatedAt: serverTimestamp()
       });
+      const it = items.find(x => x.id === id);
+      showToast(nextDone ? `«${it ? it.title : ""}» è disponibile` : "Di nuovo da recuperare", () => window.toggleDone(id, !nextDone));
     };
+    // Avviso in basso con «Annulla»
+    let toastTimer = 0;
+    function showToast(text, undo) {
+      let t = document.getElementById("toast");
+      if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.append(t); }
+      t.replaceChildren();
+      const sp = document.createElement("span"); sp.textContent = text; t.append(sp);
+      if (undo) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Annulla"; b.addEventListener("click", () => { t.classList.remove("show"); undo(); }); t.append(b); }
+      t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+    }
 
     // ---- TMDB (chiave facoltativa, salvata solo su questo dispositivo) ----
     let editPoster = "", editTmdbAt = 0, editPlot = "", editSagaParts = [];
@@ -2371,7 +2391,7 @@
       if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
       if (old || !cleanYear(it.year)) { const yy = cleanYear(yearOf(d)); if (yy) upd.year = yy; }
       if ((old || !it.plot) && cleanPlot(d.overview)) upd.plot = cleanPlot(d.overview);
-      { const nt = String(d.title || d.name || "").trim().slice(0, 200); if (nt && nt !== it.title) upd.title = nt; }
+      { const nt = String(d.title || d.name || "").trim().slice(0, 200); if (nt && nt !== it.title) upd.title = nt; upd.tmdbTitle = true; }
       if (old || !it.director) {
         const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ") : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
         if (dir) upd.director = dir.slice(0, 120);
@@ -2389,7 +2409,7 @@
       const colRef = getItemsRef();
       if (!tmdbKey()) { await uiAlert("Inserire la chiave TMDB."); return; }
       if (!colRef) { await uiAlert("Aprire una lista."); return; }
-      const todo = items.filter(it => it.title && it.mediaType !== "saga" && (isStale(it) || !cleanPoster(it.poster) || !it.plot || !cleanYear(it.year) || (it.mediaType === "series" && !cleanSeasons(it.seasons).length)));
+      const todo = items.filter(it => it.title && it.mediaType !== "saga" && (isStale(it) || !it.tmdbTitle || !cleanPoster(it.poster) || !it.plot || !cleanYear(it.year) || (it.mediaType === "series" && !cleanSeasons(it.seasons).length)));
       if (!todo.length) { await uiAlert("Nessun titolo da aggiornare."); return; }
       if (!await uiConfirm(`Aggiornare ${todo.length} titoli?`, { ok: "Aggiorna" })) return;
       bulkBusy = true;
@@ -2754,6 +2774,7 @@
     document.getElementById("selCancel").addEventListener("click", () => { selMode = false; selected.clear(); paintSel(); });
     // in selezione, un tocco su una scheda la seleziona (solo film singoli)
     document.addEventListener("click", (e) => {
+      if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
       if (!selMode) return;
       const card = e.target.closest(".movie-card"); if (!card) return;
       e.preventDefault(); e.stopPropagation();
@@ -2762,6 +2783,25 @@
       selected.has(it.id) ? selected.delete(it.id) : selected.add(it.id);
       paintSel();
     }, true);
+    // Pressione lunga su una scheda: entra nella selezione e la seleziona
+    { let lpTimer = 0, lpX = 0, lpY = 0;
+      const cancelLp = () => { clearTimeout(lpTimer); lpTimer = 0; };
+      document.addEventListener("pointerdown", (e) => {
+        lpFired = false;
+        const card = e.target.closest(".movie-card"); if (!card || e.button > 0) return;
+        lpX = e.clientX; lpY = e.clientY; lpFired = false; cancelLp();
+        lpTimer = setTimeout(() => {
+          const it = items.find(x => x.id === card.dataset.id);
+          if (!it || ["series", "saga"].includes(it.mediaType)) return;
+          lpFired = true; selMode = true; selected.add(it.id);
+          if (navigator.vibrate) navigator.vibrate(15);
+          paintSel();
+        }, 450);
+      });
+      document.addEventListener("pointermove", (e) => { if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) cancelLp(); });
+      ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { cancelLp(); if (lpFired) setTimeout(() => { lpFired = false; }, 400); }));
+      document.addEventListener("contextmenu", (e) => { if (e.target.closest(".movie-card")) e.preventDefault(); });
+    }
     document.getElementById("selCreate").addEventListener("click", async () => {
       const colRef = getItemsRef(); if (!colRef || !currentUser) return;
       const picked = items.filter(x => selected.has(x.id)).sort((a, b) => String(cleanYear(a.year) || "9999").localeCompare(String(cleanYear(b.year) || "9999")));
