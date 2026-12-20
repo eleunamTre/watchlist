@@ -920,6 +920,8 @@
     .done-chip input:checked + span { background: var(--strong); color: var(--accent-ink); }
     .done-chip input:checked + span::before { content: "✓ "; }
     .done-chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .plot-text { margin: 6px 0 0; line-height: 1.5; color: var(--muted, var(--text)); opacity: .85; white-space: pre-line; }
+    #plotSec[hidden] { display: none !important; }
     .sec-title { margin: 22px 0 4px; font-size: 1.15rem; letter-spacing: -0.01em; }
     .info-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; border-bottom: 1px solid var(--border); }
     .info-row > span { color: var(--muted); font-weight: 600; white-space: nowrap; }
@@ -999,12 +1001,14 @@
     /* TMDB */
     /* Copertina sfumata dietro l'intestazione */
     #editModal .modal-card { position: relative; }
-    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 360px; pointer-events: none; background-size: cover; background-position: center 22%;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 80%, transparent 100%); }
-    #editModal .modal-card.has-cover .hero { margin-top: 270px; }
+    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 60px; height: 320px; pointer-events: none; background-size: cover; background-position: center 22%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 78%, transparent 100%); }
+    .band { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 140px; pointer-events: none; background: linear-gradient(to bottom, var(--cover, var(--tonal-3)) 0, var(--cover, var(--tonal-3)) 64px, transparent 140px); }
+    .band[hidden] { display: none; }
+    #editModal .modal-card.has-cover .hero { margin-top: 325px; }
     #editModal .modal-card.has-cover .google-btn, #editModal .modal-card.has-cover #closeEditBtn { background: color-mix(in srgb, var(--bg-top) 88%, transparent); }
     .backdrop[hidden] { display: none; }
-    #editModal .modal-card > :not(.backdrop) { position: relative; z-index: 1; }
+    #editModal .modal-card > :where(:not(.backdrop):not(.band)) { position: relative; z-index: 1; }
     #editModal .modal-card > .modal-head { position: sticky; z-index: 4; }
     #editModal .modal-card > .modal-actions { position: sticky; z-index: 3; }
     .tmdb-box { margin: 0 0 18px; }
@@ -1053,6 +1057,18 @@
     .more-menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 190px; padding: 6px; border-radius: 22px; background: var(--bg-top); z-index: 6; animation: dlgPop 0.2s var(--ease); }
     .more-menu button { display: block; width: 100%; text-align: left; border: none; background: none; color: var(--text); font: inherit; font-weight: 700; padding: 13px 16px; border-radius: 16px; cursor: pointer; }
     .more-menu button:hover, .more-menu button:focus-visible { background: var(--tonal-1); outline: none; }
+    #editModal .edit-btn, #editModal .google-btn { border: none; }
+    #editModal .edit-btn:hover, #editModal .edit-btn:focus-visible { border: none; }
+    .more-menu { border: none; }
+    .more-menu .danger-item { color: var(--danger, #c94a64); }
+    .more-menu [hidden] { display: none !important; }
+    .done-edit { font-weight: 800; background: var(--strong) !important; color: var(--accent-ink); }
+    #editModal .modal-actions { display: none !important; }
+    /* Sola lettura: restano attive spunte, stelle e Completato */
+    .locked .stepper-row, .locked [data-act="add"], .locked [data-act="remove"], .locked #filmAdd, .locked .film-del { display: none !important; }
+    .locked .film-row { grid-template-columns: 34px 1fr 58px; }
+    .locked .film-row input { pointer-events: none; }
+    .locked .film-row { cursor: pointer; }
   </style>
 </head>
 <body>
@@ -1254,12 +1270,18 @@
   <div class="modal-bg" id="editModal">
     <div class="modal-card">
       <div class="backdrop" id="backdrop" hidden></div>
+      <div class="band" id="band" hidden></div>
       <div class="modal-head">
         <button class="edit-btn" id="closeEditBtn" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
         <div class="head-right">
         <button class="google-btn" id="googleBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>Cerca su Google</button>
-        <button class="edit-btn" id="moreBtn" type="button" aria-label="Altro" aria-haspopup="menu" hidden><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg></button>
-        <div class="more-menu" id="moreMenu" role="menu" hidden><button type="button" role="menuitem" id="menuTmdb">Cerca su TMDB</button></div>
+        <button class="google-btn done-edit" id="doneEditBtn" type="button" hidden>Fine</button>
+        <button class="edit-btn" id="moreBtn" type="button" aria-label="Altro" aria-haspopup="menu"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg></button>
+        <div class="more-menu" id="moreMenu" role="menu" hidden>
+          <button type="button" role="menuitem" id="menuEdit">Modifica</button>
+          <button type="button" role="menuitem" id="menuTmdb" hidden>Recupera metadati</button>
+          <button type="button" role="menuitem" id="menuDelete" class="danger-item">Elimina</button>
+        </div>
         </div>
       </div>
 
@@ -1327,6 +1349,11 @@
         </div>
       </section>
 
+      <section id="plotSec" hidden>
+        <h4 class="sec-title">Trama</h4>
+        <p id="plotText" class="plot-text"></p>
+      </section>
+
       <section>
         <h4 class="sec-title">Note</h4>
         <textarea id="editNotes" rows="2" placeholder="Aggiungi una nota"></textarea>
@@ -1334,7 +1361,7 @@
 
       <p class="tmdb-note" id="tmdbNote" hidden>Questa app usa TMDB e le API di TMDB ma non è approvata, certificata o altrimenti autorizzata da TMDB.</p>
 
-      <div class="modal-actions">
+      <div class="modal-actions" hidden>
         <button class="action-btn danger" id="deleteSingleBtn" type="button" style="width:auto; margin-top:0;">Elimina</button>
         <button class="action-btn primary" id="saveEditBtn" type="button">Salva</button>
       </div>
@@ -1557,7 +1584,7 @@
       const list = document.getElementById("filmList");
       list.replaceChildren();
       editFilms.forEach((f, i) => {
-        const row = document.createElement("div"); row.className = "film-row";
+        const row = document.createElement("div"); row.className = "film-row"; row.dataset.i = i;
         const chk = document.createElement("button"); chk.type = "button"; chk.className = "film-chk" + (editFilmHave.has(i) ? " on" : ""); chk.textContent = "✓"; chk.dataset.i = i;
         chk.setAttribute("aria-pressed", editFilmHave.has(i)); chk.setAttribute("aria-label", "Visto");
         const t = document.createElement("input"); t.value = f.t; t.placeholder = "Titolo"; t.maxLength = 120; t.dataset.i = i; t.className = "film-t"; t.setAttribute("aria-label", "Titolo film");
@@ -1571,10 +1598,23 @@
       document.getElementById("sagaCount").textContent = `${editFilmHave.size}/${editFilms.length} visti`;
       document.getElementById("sagaAll").textContent = editFilms.length && editFilmHave.size === editFilms.length ? "Nessuno" : "Tutti";
     }
+    // Dalla saga, un tocco sul film apre la sua scheda (la crea se non è ancora in lista)
+    async function openFilm(i) {
+      const f = editFilms[i]; if (!f || !f.t) return;
+      const key = normTitle(f.t), y = cleanYear(f.y);
+      const found = items.find(x => x.mediaType !== "saga" && normTitle(x.title) === key && (!y || !cleanYear(x.year) || cleanYear(x.year) === y));
+      if (found) { window.openEdit(found.id); return; }
+      if (!await uiConfirm(`Aggiungere «${f.t}» alla lista?`, { ok: "Aggiungi" })) return;
+      const colRef = getItemsRef(); if (!colRef || !currentUser) return;
+      const ref = await addDoc(colRef, { title: f.t, mediaType: "movie", year: y, status: "pending", available: false, priority: "", quality: "", where: "", notes: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
+      for (let t = 0; t < 20 && !items.some(x => x.id === ref.id); t++) await new Promise(r => setTimeout(r, 100));
+      window.openEdit(ref.id);
+    }
     document.getElementById("filmList").addEventListener("click", (e) => {
+      if (!editMode && !e.target.closest(".film-chk")) { const row = e.target.closest(".film-row"); if (row) openFilm(Number(row.dataset.i)); return; }
       const b = e.target.closest("button"); if (!b) return;
       const i = Number(b.dataset.i);
-      if (b.classList.contains("film-chk")) { editFilmHave.has(i) ? editFilmHave.delete(i) : editFilmHave.add(i); b.classList.toggle("on"); b.setAttribute("aria-pressed", editFilmHave.has(i)); paintSagaCount(); }
+      if (b.classList.contains("film-chk")) { editFilmHave.has(i) ? editFilmHave.delete(i) : editFilmHave.add(i); b.classList.toggle("on"); b.setAttribute("aria-pressed", editFilmHave.has(i)); paintSagaCount(); autoSave(); }
       else if (b.classList.contains("film-del")) {
         editFilms.splice(i, 1);
         editFilmHave = new Set([...editFilmHave].filter(k => k !== i).map(k => k > i ? k - 1 : k));
@@ -1593,7 +1633,7 @@
     });
     document.getElementById("sagaAll").addEventListener("click", () => {
       editFilmHave = editFilmHave.size === editFilms.length ? new Set() : new Set(editFilms.keys());
-      renderFilms();
+      renderFilms(); autoSave();
     });
 
     function seasonKeys(n) {
@@ -2056,7 +2096,9 @@
     };
 
     // ---- TMDB (chiave facoltativa, salvata solo su questo dispositivo) ----
-    let editPoster = "", editTmdbAt = 0;
+    let editPoster = "", editTmdbAt = 0, editPlot = "";
+    const cleanPlot = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 700);
+    function paintPlot() { const t = document.getElementById("plotText"); t.textContent = editPlot; document.getElementById("plotSec").hidden = !editPlot; }
     const cleanPoster = v => /^\/[A-Za-z0-9_-]{5,60}\.(jpg|png)$/.test(String(v || "")) ? String(v) : "";
     const tmdbKey = () => { try { return (localStorage.getItem("lf-tmdb") || "").trim(); } catch { return ""; } };
     let coverColor = "";
@@ -2083,12 +2125,14 @@
       editModal.querySelector(".modal-card").classList.toggle("has-cover", Boolean(editPoster));
       coverColor = "";
       bd.dataset.p = editPoster;
+      const band = document.getElementById("band");
+      band.hidden = !editPoster;
       if (!editPoster) { bd.style.backgroundImage = ""; return; }
-      bd.style.setProperty("--cover", "var(--tonal-3)");
-      bd.style.backgroundImage = `linear-gradient(to bottom, var(--cover) 0, var(--cover) 58px, transparent 150px), url("https://image.tmdb.org/t/p/w780${editPoster}")`;
+      band.style.setProperty("--cover", "var(--tonal-3)");
+      bd.style.backgroundImage = `url("https://image.tmdb.org/t/p/w780${editPoster}")`;
       sampleCover("https://image.tmdb.org/t/p/w92" + editPoster).then(c => {
         if (!c || bd.dataset.p !== editPoster) return;
-        coverColor = c; bd.style.setProperty("--cover", c);
+        coverColor = c; band.style.setProperty("--cover", c);
         if (editModal.classList.contains("open") && !editModal.querySelector(".modal-head").classList.contains("scrolled")) setStatusColor(c);
       });
     }
@@ -2097,7 +2141,7 @@
     }
     function paintTmdbBox() {
       document.getElementById("tmdbBox").hidden = true;
-      document.getElementById("moreBtn").hidden = !tmdbKey();
+      document.getElementById("menuTmdb").hidden = !tmdbKey();
       document.getElementById("moreMenu").hidden = true;
       document.getElementById("tmdbResults").replaceChildren();
       document.getElementById("tmdbQuery").value = document.getElementById("editTitle").value.trim();
@@ -2139,6 +2183,7 @@
     document.addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; });
     document.getElementById("menuTmdb").addEventListener("click", () => {
       document.getElementById("moreMenu").hidden = true;
+      setEditMode(true);
       const box = document.getElementById("tmdbBox"); box.hidden = false;
       box.scrollIntoView({ behavior: "smooth", block: "center" });
       document.getElementById("tmdbQuery").focus({ preventScroll: true });
@@ -2198,6 +2243,7 @@
           : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
         document.getElementById("editDirector").value = String(dir).slice(0, 120);
         editPoster = cleanPoster(d.poster_path); editTmdbAt = Date.now();
+        editPlot = cleanPlot(d.overview); paintPlot();
         if (isSeries) {
           const eps = (d.seasons || []).filter(x => x.season_number > 0).sort((a, b) => a.season_number - b.season_number).map(x => Math.min(Math.max(Number(x.episode_count) || 0, 0), 200));
           if (eps.length) {
@@ -2211,7 +2257,7 @@
     }
 
     // Finestre dell'app al posto di quelle del browser
-    function dialog({ message, input = false, value = "", readonly = false, ok = "OK", cancel = "Annulla", danger = false, noCancel = false }) {
+    function dialog({ message, input = false, value = "", readonly = false, ok = "OK", cancel = "Annulla", danger = false, noCancel = false, strict = false }) {
       return new Promise(resolve => {
         const bg = document.createElement("div"); bg.className = "dlg-bg";
         const box = document.createElement("div"); box.className = "dlg"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
@@ -2225,10 +2271,10 @@
         const finish = v => { document.removeEventListener("keydown", key, true); bg.classList.add("out"); setTimeout(() => bg.remove(), 160); resolve(v); };
         const accept = () => finish(input ? field.value : true);
         const refuse = () => finish(input ? null : false);
-        const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); noCancel ? accept() : refuse(); } else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); accept(); } };
+        const key = e => { if (e.key === "Escape" && strict) { e.preventDefault(); e.stopPropagation(); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); noCancel ? accept() : refuse(); } else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); accept(); } };
         document.addEventListener("keydown", key, true);
         yes.addEventListener("click", accept); no.addEventListener("click", refuse);
-        bg.addEventListener("pointerdown", e => { if (e.target === bg) noCancel ? accept() : refuse(); });
+        bg.addEventListener("pointerdown", e => { if (e.target === bg && !strict) noCancel ? accept() : refuse(); });
         document.body.append(bg);
         (field || yes).focus(); if (field && readonly) field.select();
       });
@@ -2278,6 +2324,7 @@
       const upd = {}, old = isStale(it);
       if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
       if (old || !cleanYear(it.year)) { const yy = cleanYear(yearOf(d)); if (yy) upd.year = yy; }
+      if ((old || !it.plot) && cleanPlot(d.overview)) upd.plot = cleanPlot(d.overview);
       if (old || !it.director) {
         const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ") : ((d.credits && d.credits.crew) || []).filter(x => x.job === "Director").map(x => x.name).join(", ");
         if (dir) upd.director = dir.slice(0, 120);
@@ -2295,7 +2342,7 @@
       const colRef = getItemsRef();
       if (!tmdbKey()) { await uiAlert("Inserire la chiave TMDB."); return; }
       if (!colRef) { await uiAlert("Aprire una lista."); return; }
-      const todo = items.filter(it => it.title && it.mediaType !== "saga" && (isStale(it) || !cleanPoster(it.poster) || !cleanYear(it.year) || (it.mediaType === "series" && !cleanSeasons(it.seasons).length)));
+      const todo = items.filter(it => it.title && it.mediaType !== "saga" && (isStale(it) || !cleanPoster(it.poster) || !it.plot || !cleanYear(it.year) || (it.mediaType === "series" && !cleanSeasons(it.seasons).length)));
       if (!todo.length) { await uiAlert("Nessun titolo da aggiornare."); return; }
       if (!await uiConfirm(`Aggiornare ${todo.length} titoli?`, { ok: "Aggiorna" })) return;
       bulkBusy = true;
@@ -2329,10 +2376,7 @@
       finally { bulkBusy = false; }
     });
 
-    window.openEdit = function(id) {
-      const item = items.find(x => x.id === id);
-      if (!item) return;
-      editingId = id;
+    function fillEdit(item) {
       document.getElementById("editTitle").value = item.title || "";
       document.getElementById("editPriority").value = String(item.priority || "").trim().toUpperCase();
       document.getElementById("editQuality").value = String(item.quality || "").trim();
@@ -2343,7 +2387,7 @@
       document.getElementById("editAvailable").checked = isItemAvailable(item);
       document.getElementById("editYear").value = cleanYear(item.year);
       document.getElementById("editDirector").value = item.director || "";
-      editPoster = cleanPoster(item.poster); editTmdbAt = Number(item.tmdbAt) || 0;
+      editPoster = cleanPoster(item.poster); editTmdbAt = Number(item.tmdbAt) || 0; editPlot = cleanPlot(item.plot); paintPlot();
       paintPoster(); paintTmdbBox(); paintTmdbNote();
       document.getElementById("editRating").value = cleanRating(item.rating) || "";
       document.getElementById("editWith").value = item.withWho || "";
@@ -2357,14 +2401,21 @@
         return have > 0 && have < n;
       }) + 1;
       renderEpisodes();
+    }
+    window.openEdit = function(id) {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      editingId = id;
+      fillEdit(item);
       clearTimeout(closeTimer);
       editModal.classList.remove("closing");
       editModal.classList.add("open");
       editModal.querySelector(".modal-head").classList.remove("scrolled");
       setStatusColor(coverColor || "var(--tonal-3)");
+      setEditMode(false); editSnap = snap();
       editModal.querySelector(".modal-card").scrollTop = 0;
       document.body.style.overflow = "hidden";
-      history.pushState({ sheet: true }, "");
+      if (!history.state?.sheet) history.pushState({ sheet: true }, "");
     };
 
     document.getElementById("editType").addEventListener("change", renderEpisodes);
@@ -2402,6 +2453,7 @@
       }
       renderEpisodes();
       if (pick) document.querySelector(".season.open")?.classList.add("unfold");
+      if (ep || act === "all") autoSave();
     });
     ["editYear", "editDirector", "editQuality"].forEach(id =>
       document.getElementById(id).addEventListener("input", paintHero));
@@ -2412,7 +2464,7 @@
       if (!star) return;
       const select = document.getElementById("editRating");
       select.value = select.value === star ? "" : star; // ritoccando si toglie il voto
-      paintHero();
+      paintHero(); autoSave();
     });
     document.getElementById("googleBtn").addEventListener("click", () => {
       const q = document.getElementById("editTitle").value + ({ series: " serie tv ", saga: " saga film " }[document.getElementById("editType").value] || " film ") + cleanYear(document.getElementById("editYear").value);
@@ -2421,7 +2473,7 @@
 
     let closeTimer;
     function hideSheet() {
-      editingId = null;
+      editingId = null; editMode = false;
       if (!editModal.classList.contains("open")) return;
       // si anima l'uscita, poi si nasconde
       editModal.classList.add("closing");
@@ -2451,19 +2503,67 @@
       editModal.querySelector(".modal-head").classList.toggle("scrolled", scrolled);
       setStatusColor(scrolled ? "var(--bg-top)" : (coverColor || "var(--tonal-3)"));
     });
+    let editMode = false, editSnap = "";
+    const val = id => document.getElementById(id).value;
+    function snap() {
+      return JSON.stringify([val("editTitle"), val("editYear"), val("editDirector"), val("editWhere"), val("editWith"), val("editNotes"), val("editType"), val("editQuality"), val("editPriority"), val("editRating"),
+        document.getElementById("editAvailable").checked, editList, [...editHave].sort(), editFilms, [...editFilmHave].sort(), editPoster]);
+    }
+    function setEditMode(on) {
+      editMode = on;
+      editModal.querySelector(".modal-card").classList.toggle("locked", !on);
+      document.getElementById("editTitle").inert = !on;
+      document.getElementById("editNotes").inert = !on;
+      editModal.querySelector(".tiles").inert = !on;
+      document.getElementById("doneEditBtn").hidden = !on;
+      document.getElementById("googleBtn").hidden = on;
+      document.getElementById("menuEdit").hidden = on;
+      if (on) editSnap = snap();
+    }
+    async function askSave() {
+      return uiConfirm("Salvare le modifiche?", { ok: "Salva", cancel: "Scarta", strict: true });
+    }
+    async function finishEdit() {
+      if (snap() !== editSnap) {
+        if (await askSave()) { if (!await saveAll()) return; }
+        else { const it = items.find(x => x.id === editingId); if (it) { fillEdit(it); paintPoster(); paintTmdbNote(); } }
+      }
+      setEditMode(false);
+    }
+    async function requestClose() {
+      if (editMode && snap() !== editSnap) { if (await askSave()) { if (!await saveAll()) return; } }
+      closeSheet();
+    }
+    // Spunte, stelle e Completato si salvano subito (fuori dalla modifica)
+    async function autoSave() {
+      if (editMode || !editingId) return;
+      const colRef = getItemsRef(); if (!colRef) return;
+      const seasons = cleanSeasons(editList), films = cleanFilms(editFilms), avail = document.getElementById("editAvailable").checked;
+      try {
+        await updateDoc(doc(colRef, editingId), { have: cleanHave([...editHave], seasons), filmHave: cleanFilmHave([...editFilmHave], films.length), rating: cleanRating(val("editRating")), available: avail, status: avail ? "collection" : "pending", updatedAt: serverTimestamp() });
+        editSnap = snap();
+      } catch {}
+    }
+    document.getElementById("doneEditBtn").addEventListener("click", finishEdit);
+    document.getElementById("menuEdit").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; setEditMode(true); });
+    document.getElementById("menuDelete").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; document.getElementById("deleteSingleBtn").click(); });
+    document.getElementById("editAvailable").addEventListener("change", autoSave);
     function closeSheet() {
       hideSheet();
       if (history.state?.sheet) history.back();
     }
-    window.addEventListener("popstate", hideSheet);
-    document.getElementById("closeEditBtn").addEventListener("click", closeSheet);
+    window.addEventListener("popstate", () => {
+      if (editMode && snap() !== editSnap && editModal.classList.contains("open")) { history.pushState({ sheet: true }, ""); requestClose(); return; }
+      hideSheet();
+    });
+    document.getElementById("closeEditBtn").addEventListener("click", requestClose);
 
-    document.getElementById("saveEditBtn").addEventListener("click", async () => {
-      if (!editingId) return;
+    async function saveAll() {
+      if (!editingId) return false;
       const colRef = getItemsRef();
-      if (!colRef) return;
+      if (!colRef) return false;
       const title = document.getElementById("editTitle").value.trim();
-      if (!title) return;
+      if (!title) { await uiAlert("Inserire un titolo."); return false; }
       const avail = document.getElementById("editAvailable").checked;
 
       const seasons = cleanSeasons(editList);
@@ -2472,6 +2572,7 @@
         director: document.getElementById("editDirector").value.trim(),
         poster: editPoster,
         tmdbAt: editTmdbAt,
+        plot: editPlot,
         rating: cleanRating(document.getElementById("editRating").value),
         withWho: document.getElementById("editWith").value.trim(),
         seasons,
@@ -2488,9 +2589,10 @@
         status: avail ? "collection" : "pending",
         updatedAt: serverTimestamp()
       });
-
-      closeSheet();
-    });
+      editSnap = snap();
+      return true;
+    }
+    document.getElementById("saveEditBtn").addEventListener("click", async () => { if (await saveAll()) closeSheet(); });
 
     document.getElementById("deleteSingleBtn").addEventListener("click", async () => {
       if (!editingId) return;
@@ -2683,6 +2785,7 @@
           if (cleanYear(row.year)) payload.year = cleanYear(row.year);
           if (row.director) payload.director = String(row.director).trim();
           if (cleanPoster(row.poster)) payload.poster = cleanPoster(row.poster);
+          if (cleanPlot(row.plot)) payload.plot = cleanPlot(row.plot);
           if (Number(row.tmdbAt) > 0) payload.tmdbAt = Number(row.tmdbAt);
           if (row.rating) payload.rating = cleanRating(row.rating);
           if (row.withWho) payload.withWho = String(row.withWho).trim();
@@ -2728,6 +2831,7 @@
           year: x.year || "",
           director: x.director || "",
           poster: cleanPoster(x.poster),
+          plot: cleanPlot(x.plot),
           tmdbAt: Number(x.tmdbAt) || 0,
           rating: x.rating || 0,
           withWho: x.withWho || "",
