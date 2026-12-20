@@ -597,7 +597,8 @@
       bottom: calc(12px + env(safe-area-inset-bottom));
       z-index: 30;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
       padding: 0 14px;
       pointer-events: none;
     }
@@ -1069,6 +1070,14 @@
     .more-menu { border: none; }
     .more-menu .danger-item { color: var(--danger, #c94a64); }
     .more-menu [hidden] { display: none !important; }
+    .home-more { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; }
+    .top-header .more-menu { right: 0; top: calc(100% + 6px); }
+    .sel-bar { pointer-events: auto; width: 100%; max-width: 520px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 18px; border-radius: 28px; background: var(--bg-top); box-shadow: 0 8px 28px rgba(0,0,0,.18); animation: dlgPop 0.25s var(--ease); }
+    .sel-bar[hidden] { display: none !important; }
+    .sel-bar span { flex: 1; font-weight: 800; }
+    .movie-card.selectable { cursor: pointer; }
+    .movie-card.selected { outline: 3px solid var(--strong); outline-offset: -3px; }
+    .movie-card.selected .check-box { background: var(--strong); border-color: var(--strong); }
     .done-edit { font-weight: 800; background: var(--strong) !important; color: var(--accent-ink); }
     #editModal .modal-actions { display: none !important; }
     /* Sola lettura: restano attive spunte, stelle e Completato */
@@ -1102,15 +1111,13 @@
         <div class="sync-sub" id="syncSub">Non connesso</div>
       </div>
 
-      <div style="display:flex; gap:8px; align-items:center;">
-        <button class="refresh-btn" id="refreshBtn" type="button">
-          <svg class="ico" style="width:15px; height:15px;" viewBox="0 0 24 24">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-          </svg>
-          <span>Aggiorna</span>
-        </button>
-        <button class="refresh-btn" id="authBtn" type="button">Accedi</button>
+      <div class="head-right" style="position:relative;">
+        <button class="refresh-btn" id="refreshBtn" type="button" hidden></button>
+        <button class="edit-btn home-more" id="homeMoreBtn" type="button" aria-label="Altro" aria-haspopup="menu"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg></button>
+        <div class="more-menu" id="homeMenu" role="menu" hidden>
+          <button type="button" role="menuitem" id="menuRefresh">Aggiorna</button>
+          <button type="button" role="menuitem" id="menuSelect">Seleziona film</button>
+        </div>
       </div>
     </header>
 
@@ -1226,11 +1233,15 @@
       </div>
 
       <div class="panel">
-        <h2 class="panel-title">Condivisione</h2>
+        <h2 class="panel-title">Account</h2>
         <div class="setting-line">
-          <span>Account</span>
           <span class="muted" id="accountEmailLbl">Non connesso</span>
+          <button class="action-btn" id="authBtn" type="button">Accedi</button>
         </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Condivisione</h2>
 
         <div class="btn-row">
           <button class="action-btn" id="modePrivateBtn" type="button">Privato</button>
@@ -1384,7 +1395,12 @@
 
   <!-- Bottom Navigation flottante a pillola -->
   <div class="floating-nav-wrap">
-    <nav class="bottom-nav" aria-label="Navigazione principale">
+    <div class="sel-bar" id="selBar" hidden>
+    <span id="selCount">0</span>
+    <button class="action-btn" id="selCancel" type="button">Annulla</button>
+    <button class="action-btn primary" id="selCreate" type="button">Crea saga</button>
+  </div>
+  <nav class="bottom-nav" aria-label="Navigazione principale">
       <button class="tab-btn active" data-tab="queue" type="button">
         <svg class="ico ico-nav" viewBox="0 0 24 24">
           <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -1456,6 +1472,7 @@
     let searchQueue = "";
     let searchAvail = "";
     let hideDone = false;
+    let selMode = false; const selected = new Set();
     let hideSagaFilms = false;
     function paintSagaToggle() { document.getElementById("onlySagasBtn").classList.toggle("active", hideSagaFilms); }
     document.getElementById("onlySagasBtn").addEventListener("click", () => {
@@ -2004,7 +2021,7 @@
       const extraBadge = extraText ? `<span class="pill pill-info">${esc(extraText)}</span>` : "";
 
       return `
-        <div class="movie-card ${toneClass} ${done ? "is-done" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
+        <div class="movie-card${selMode ? " selectable" : ""}${selMode && selected.has(item.id) ? " selected" : ""} ${toneClass} ${done ? "is-done" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" data-id="${item.id}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
           <button class="check-box" type="button" aria-label="Segna disponibile" onclick="toggleDone('${item.id}', ${!done})">
             ${done ? `<svg class="ico" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
           </button>
@@ -2720,6 +2737,43 @@
       if (!currentUser) return await uiAlert("Accedi prima con Google.");
       subscribeItems();
       syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
+    });
+
+    // Menu in alto e selezione dei film per creare una saga
+    const homeMenu = document.getElementById("homeMenu");
+    document.getElementById("homeMoreBtn").addEventListener("click", (e) => { e.stopPropagation(); homeMenu.hidden = !homeMenu.hidden; });
+    document.addEventListener("click", () => { homeMenu.hidden = true; });
+    document.getElementById("menuRefresh").addEventListener("click", () => document.getElementById("refreshBtn").click());
+    function paintSel() {
+      document.getElementById("selBar").hidden = !selMode;
+      document.getElementById("selCount").textContent = selected.size === 1 ? "1 film" : `${selected.size} film`;
+      document.getElementById("selCreate").disabled = selected.size < 2;
+      renderAll();
+    }
+    document.getElementById("menuSelect").addEventListener("click", () => { selMode = true; selected.clear(); paintSel(); });
+    document.getElementById("selCancel").addEventListener("click", () => { selMode = false; selected.clear(); paintSel(); });
+    // in selezione, un tocco su una scheda la seleziona (solo film singoli)
+    document.addEventListener("click", (e) => {
+      if (!selMode) return;
+      const card = e.target.closest(".movie-card"); if (!card) return;
+      e.preventDefault(); e.stopPropagation();
+      const it = items.find(x => x.id === card.dataset.id);
+      if (!it || it.mediaType === "series" || it.mediaType === "saga") return;
+      selected.has(it.id) ? selected.delete(it.id) : selected.add(it.id);
+      paintSel();
+    }, true);
+    document.getElementById("selCreate").addEventListener("click", async () => {
+      const colRef = getItemsRef(); if (!colRef || !currentUser) return;
+      const picked = items.filter(x => selected.has(x.id)).sort((a, b) => String(cleanYear(a.year) || "9999").localeCompare(String(cleanYear(b.year) || "9999")));
+      if (picked.length < 2) return;
+      const name = (await uiPrompt("Nome della saga", { value: picked[0].title, ok: "Crea" }) || "").trim().slice(0, 200);
+      if (!name) return;
+      const films = cleanFilms(picked.map(x => ({ t: x.title, y: cleanYear(x.year) })));
+      const have = picked.map((x, i) => isItemAvailable(x) ? i : -1).filter(i => i >= 0);
+      const poster = picked.map(x => cleanPoster(x.poster)).find(Boolean) || "";
+      const ref = await addDoc(colRef, { title: name, mediaType: "saga", films, filmHave: cleanFilmHave(have, films.length), poster, status: "pending", available: false, priority: "", quality: "", where: "", notes: "", year: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
+      for (const x of picked) await updateDoc(doc(colRef, x.id), { saga: ref.id });
+      selMode = false; selected.clear(); paintSel();
     });
 
     modePrivateBtn.addEventListener("click", () => {
