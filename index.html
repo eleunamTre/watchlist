@@ -1083,6 +1083,16 @@
     .sug img, .sug .noimg { width: 32px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--tonal-2); }
     .sug b { display: block; font-weight: 700; }
     .sug small { color: var(--muted); }
+    /* passaggio tra saga e film, e leggero scuotimento quando si attiva la modifica */
+    #editModal .modal-card.slide-fwd > :not(.backdrop) { animation: slideFwd .38s var(--ease); }
+    #editModal .modal-card.slide-back > :not(.backdrop) { animation: slideBack .38s var(--ease); }
+    #editModal .modal-card.slide-fwd .backdrop, #editModal .modal-card.slide-back .backdrop { animation: fadeIn .38s ease; }
+    @keyframes slideFwd { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+    @keyframes slideBack { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    #editModal .modal-card.jiggle .tile, #editModal .modal-card.jiggle #editNotes, #editModal .modal-card.jiggle #editTitle { animation: editShake .6s ease-in-out; }
+    @keyframes editShake { 0%, 100% { transform: none; } 12% { transform: translateX(-4px) rotate(-.5deg); } 28% { transform: translateX(4px) rotate(.5deg); } 44% { transform: translateX(-3px) rotate(-.35deg); } 60% { transform: translateX(3px) rotate(.35deg); } 78% { transform: translateX(-1.5px); } }
+    @media (prefers-reduced-motion: reduce) { #editModal .modal-card.jiggle .tile, #editModal .modal-card.jiggle #editNotes, #editModal .modal-card.jiggle #editTitle, #editModal .modal-card[class*="slide-"] > * { animation: none !important; } }
     .home-more { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; }
     .top-header .more-menu { right: 0; top: calc(100% + 6px); }
     .sel-bar { pointer-events: auto; width: 100%; max-width: 520px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 18px; border-radius: 28px; background: var(--bg-top); box-shadow: 0 8px 28px rgba(0,0,0,.18); animation: dlgPop 0.25s var(--ease); }
@@ -1665,14 +1675,15 @@
     // Dalla saga, un tocco sul film apre la sua scheda (la crea se non è ancora in lista)
     async function openFilm(i) {
       const f = editFilms[i]; if (!f || !f.t) return;
+      const sagaId = editingId;
       const key = normTitle(f.t), y = cleanYear(f.y);
       const found = items.find(x => x.mediaType !== "saga" && normTitle(x.title) === key && (!y || !cleanYear(x.year) || cleanYear(x.year) === y));
-      if (found) { window.openEdit(found.id); return; }
+      if (found) { window.openEdit(found.id, sagaId); return; }
       if (!await uiConfirm(`Aggiungere «${f.t}» alla lista?`, { ok: "Aggiungi" })) return;
       const colRef = getItemsRef(); if (!colRef || !currentUser) return;
       const ref = await addDoc(colRef, { title: f.t, mediaType: "movie", year: y, saga: editingId, status: "pending", available: false, priority: "", quality: "", where: "", notes: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
       for (let t = 0; t < 20 && !items.some(x => x.id === ref.id); t++) await new Promise(r => setTimeout(r, 100));
-      window.openEdit(ref.id);
+      window.openEdit(ref.id, sagaId);
     }
     document.getElementById("filmList").addEventListener("click", (e) => {
       if (!editMode && !e.target.closest(".film-chk")) { const row = e.target.closest(".film-row"); if (row) openFilm(Number(row.dataset.i)); return; }
@@ -2492,9 +2503,13 @@
       }) + 1;
       renderEpisodes();
     }
-    window.openEdit = function(id) {
+    let returnToId = null; // scheda a cui tornare (la saga da cui si è aperto un film)
+    window.openEdit = function(id, from) {
       const item = items.find(x => x.id === id);
       if (!item) return;
+      returnToId = from || null;
+      const swapping = editModal.classList.contains("open") && !editModal.classList.contains("closing") && editingId && editingId !== id;
+      const dirBack = swapping && !from;
       editingId = id;
       fillEdit(item);
       clearTimeout(closeTimer);
@@ -2504,6 +2519,7 @@
       setStatusColor(coverColor || "var(--tonal-3)");
       setEditMode(false); editSnap = snap();
       editModal.querySelector(".modal-card").scrollTop = 0;
+      if (swapping) playCls(dirBack ? "slide-back" : "slide-fwd", 420);
       document.body.style.overflow = "hidden";
       if (!history.state?.sheet) history.pushState({ sheet: true }, "");
     };
@@ -2614,7 +2630,13 @@
       document.getElementById("doneEditBtn").hidden = !on;
       document.getElementById("googleBtn").hidden = on;
       document.getElementById("menuEdit").hidden = on;
-      if (on) editSnap = snap();
+      if (on) { editSnap = snap(); playCls("jiggle", 650); }
+    }
+    // classe temporanea sulla scheda per far partire un'animazione
+    function playCls(name, ms) {
+      const card = editModal.querySelector(".modal-card");
+      card.classList.remove(name); void card.offsetWidth; card.classList.add(name);
+      setTimeout(() => card.classList.remove(name), ms);
     }
     async function askSave() {
       return uiConfirm("Salvare le modifiche?", { ok: "Salva", cancel: "Scarta", strict: true });
@@ -2644,12 +2666,20 @@
     document.getElementById("menuEdit").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; setEditMode(true); });
     document.getElementById("menuDelete").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; document.getElementById("deleteSingleBtn").click(); });
     document.getElementById("editAvailable").addEventListener("change", autoSave);
+    function backToParent() {
+      if (!returnToId) return false;
+      const id = returnToId; returnToId = null;
+      if (!items.some(x => x.id === id)) return false;
+      window.openEdit(id); return true;
+    }
     function closeSheet() {
+      if (backToParent()) return;
       hideSheet();
       if (history.state?.sheet) history.back();
     }
     window.addEventListener("popstate", () => {
       if (editMode && snap() !== editSnap && editModal.classList.contains("open")) { history.pushState({ sheet: true }, ""); requestClose(); return; }
+      if (returnToId && items.some(x => x.id === returnToId)) { history.pushState({ sheet: true }, ""); backToParent(); return; }
       hideSheet();
     });
     document.getElementById("closeEditBtn").addEventListener("click", requestClose);
@@ -2734,7 +2764,7 @@
             n.textContent = name; y.textContent = yr || (kind === "saga" ? "Saga" : "—"); t.append(n, y); b.append(pic, t);
             b.addEventListener("click", () => {
               titleInputEl.value = name; document.getElementById("yearInput").value = yr;
-              sugMeta = { title: name, poster: p, plot: cleanPlot(r.overview) }; hideSug();
+              sugMeta = { id: r.id, title: name, poster: p, plot: cleanPlot(r.overview) }; hideSug();
             });
             sugBox.append(b);
           });
@@ -2751,9 +2781,10 @@
       const title = document.getElementById("titleInput").value.trim();
       if (!title) return;
 
-      await addDoc(colRef, {
+      const addKind = document.getElementById("typeInput").value, meta = sugMeta && sugMeta.title === title ? sugMeta : null;
+      const newRef = await addDoc(colRef, {
         title,
-        mediaType: document.getElementById("typeInput").value,
+        mediaType: addKind,
         year: cleanYear(document.getElementById("yearInput").value),
         status: "pending",
         available: false,
@@ -2766,6 +2797,8 @@
         createdAt: serverTimestamp()
       });
       sugMeta = null; hideSug();
+      // scelto da un suggerimento: completa subito regista, trama, episodi ecc.
+      if (meta && meta.id && addKind !== "saga") applyToItem(colRef, { id: newRef.id, title, mediaType: addKind }, meta.id, addKind === "series").catch(() => {});
 
       document.getElementById("titleInput").value = "";
       document.getElementById("yearInput").value = "";
