@@ -1001,9 +1001,9 @@
     /* TMDB */
     /* Copertina sfumata dietro l'intestazione */
     #editModal .modal-card { position: relative; }
-    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 60px; height: 320px; pointer-events: none; background-size: cover; background-position: center 22%;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 78%, transparent 100%); }
-    .band { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 140px; pointer-events: none; background: linear-gradient(to bottom, var(--cover, var(--tonal-3)) 0, var(--cover, var(--tonal-3)) 64px, transparent 140px); }
+    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 60px; height: 320px; pointer-events: none; background-size: cover; background-position: center top;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 80%, transparent 100%); }
+    .band { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; background: linear-gradient(to bottom, var(--cover, var(--tonal-3)) 0, var(--cover, var(--tonal-3)) 60px, transparent 120px); }
     .band[hidden] { display: none; }
     #editModal .modal-card.has-cover .hero { margin-top: 325px; }
     #editModal .modal-card.has-cover .google-btn, #editModal .modal-card.has-cover #closeEditBtn { background: color-mix(in srgb, var(--bg-top) 88%, transparent); }
