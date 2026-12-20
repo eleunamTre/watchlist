@@ -2954,6 +2954,7 @@
       renderAll();
     }));
 
+    let popping = false;
     const views = {
       queue: document.getElementById("viewQueue"),
       available: document.getElementById("viewAvailable"),
@@ -2964,6 +2965,11 @@
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
         try { sessionStorage.setItem("lf-tab", tab); } catch {}
+        // «indietro» progressivo: una scheda diversa dalla home occupa un passo di cronologia
+        if (!popping) {
+          if (tab !== "queue" && !history.state?.tab && !history.state?.sheet && !history.state?.statdetail) history.pushState({ tab: true }, "");
+          else if (tab === "queue" && history.state?.tab) history.back();
+        }
         document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         if (tab === "settings" && currentUser) loadSpaces();
@@ -2980,6 +2986,18 @@
       if (t && t !== "queue") document.querySelector(`.tab-btn[data-tab="${t}"]`)?.click();
     } catch {}
 
+    // indietro di Android: prima chiude ciò che è aperto, poi la selezione, poi torna alla home, infine esce
+    window.addEventListener("popstate", () => {
+      const st = history.state || {};
+      if (st.sheet || st.statdetail) return;
+      popping = true;
+      try {
+        if (selMode && !st.sel) { selMode = false; selected.clear(); paintSel(); }
+        const cur = document.querySelector(".tab-btn.active")?.dataset.tab;
+        if (!st.tab && cur && cur !== "queue") document.querySelector('.tab-btn[data-tab="queue"]').click();
+      } finally { popping = false; }
+    });
+
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       if (!currentUser) return await uiAlert("Accedi prima con Google.");
       subscribeItems();
@@ -2992,6 +3010,10 @@
     document.addEventListener("click", () => { homeMenu.hidden = true; });
     document.getElementById("menuRefresh").addEventListener("click", () => document.getElementById("refreshBtn").click());
     function paintSel() {
+      if (!popping) {
+        if (selMode && !history.state?.sel) history.pushState({ sel: true }, "");
+        else if (!selMode && history.state?.sel) history.back();
+      }
       document.getElementById("selBar").hidden = !selMode;
       document.getElementById("selCount").textContent = selected.size === 1 ? "1 film" : `${selected.size} film`;
       document.getElementById("selCreate").disabled = selected.size < 2;
