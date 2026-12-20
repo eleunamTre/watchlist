@@ -1093,6 +1093,26 @@
     #editModal .modal-card.jiggle .tile, #editModal .modal-card.jiggle #editNotes, #editModal .modal-card.jiggle #editTitle { animation: editShake .6s ease-in-out; }
     @keyframes editShake { 0%, 100% { transform: none; } 12% { transform: translateX(-4px) rotate(-.5deg); } 28% { transform: translateX(4px) rotate(.5deg); } 44% { transform: translateX(-3px) rotate(-.35deg); } 60% { transform: translateX(3px) rotate(.35deg); } 78% { transform: translateX(-1.5px); } }
     @media (prefers-reduced-motion: reduce) { #editModal .modal-card.jiggle .tile, #editModal .modal-card.jiggle #editNotes, #editModal .modal-card.jiggle #editTitle, #editModal .modal-card[class*="slide-"] > * { animation: none !important; } }
+    /* Statistiche */
+    .st-hero { padding: 22px 24px; border-radius: 36px; background: var(--tonal-3); margin-bottom: 10px; }
+    .st-hero .big { font-size: 3.4rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .st-hero .big small { font-size: 1.1rem; font-weight: 700; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+    .st-hero .cap { margin-top: 6px; color: var(--muted); font-weight: 700; }
+    .st-hero .bar { margin-top: 16px; height: 14px; }
+    .st-tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .st-tile { padding: 16px 16px 14px; border-radius: 28px; background: var(--tonal-2); }
+    .st-tile span { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .st-tile b { display: block; margin-top: 8px; font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .st-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 12px; padding: 9px 0; }
+    .st-row .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .st-row .nu { font-weight: 800; color: var(--muted); font-size: 0.9rem; }
+    .st-row .bar { grid-column: 1 / -1; }
+    .bar { height: 10px; border-radius: 999px; background: var(--tonal-2); overflow: hidden; }
+    .st-hero .bar { background: color-mix(in srgb, var(--bg-top) 55%, transparent); }
+    .bar > i { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: var(--strong); animation: barGrow .7s var(--ease) backwards; }
+    .bar.alt > i { background: color-mix(in srgb, var(--strong) 55%, transparent); }
+    @keyframes barGrow { from { width: 0; } }
+    .st-empty { color: var(--muted); font-weight: 600; padding: 6px 0 2px; }
     .home-more { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; }
     .top-header .more-menu { right: 0; top: calc(100% + 6px); }
     .sel-bar { pointer-events: auto; width: 100%; max-width: 520px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 18px; border-radius: 28px; background: var(--bg-top); box-shadow: 0 8px 28px rgba(0,0,0,.18); animation: dlgPop 0.25s var(--ease); }
@@ -1209,32 +1229,7 @@
 
     <!-- VISTA 3: STATISTICHE -->
     <section id="viewStats" style="display:none;">
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-box-label">Titoli totali</div>
-          <div class="stat-box-val" id="stTotal">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-box-label">Da recuperare</div>
-          <div class="stat-box-val" id="stPending">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-box-label">Disponibili</div>
-          <div class="stat-box-val val-green" id="stAvail">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-box-label">Priorità ALTA</div>
-          <div class="stat-box-val val-pink" id="stAlta">0</div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">Qualità</h2>
-        <div class="qual-row"><span>4K</span><span class="qual-num" id="q4k">0</span></div>
-        <div class="qual-row"><span>1080p</span><span class="qual-num" id="q1080">0</span></div>
-        <div class="qual-row"><span>720p</span><span class="qual-num" id="q720">0</span></div>
-        <div class="qual-row"><span>Non specificata</span><span class="qual-num" id="qNone">0</span></div>
-      </div>
+      <div id="statsBody"></div>
     </section>
 
     <!-- VISTA 4: IMPOSTAZIONI -->
@@ -1685,12 +1680,14 @@
       for (let t = 0; t < 20 && !items.some(x => x.id === ref.id); t++) await new Promise(r => setTimeout(r, 100));
       window.openEdit(ref.id, sagaId);
     }
-    document.getElementById("filmList").addEventListener("click", (e) => {
+    document.getElementById("filmList").addEventListener("click", async (e) => {
       if (!editMode && !e.target.closest(".film-chk")) { const row = e.target.closest(".film-row"); if (row) openFilm(Number(row.dataset.i)); return; }
       const b = e.target.closest("button"); if (!b) return;
       const i = Number(b.dataset.i);
       if (b.classList.contains("film-chk")) { editFilmHave.has(i) ? editFilmHave.delete(i) : editFilmHave.add(i); b.classList.toggle("on"); b.setAttribute("aria-pressed", editFilmHave.has(i)); paintSagaCount(); autoSave(); }
       else if (b.classList.contains("film-del")) {
+        const name = (editFilms[i] && editFilms[i].t) || "questo film";
+        if (!await uiConfirm(`Rimuovere «${name}» dalla saga?`, { ok: "Rimuovi", danger: true })) return;
         editFilms.splice(i, 1);
         editFilmHave = new Set([...editFilmHave].filter(k => k !== i).map(k => k > i ? k - 1 : k));
         renderFilms();
@@ -1701,10 +1698,11 @@
       if (!editFilms[i]) return;
       if (e.target.classList.contains("film-t")) editFilms[i].t = e.target.value; else editFilms[i].y = e.target.value.replace(/\D/g, "").slice(0, 4);
     });
-    document.getElementById("filmAdd").addEventListener("click", () => {
+    document.getElementById("filmAdd").addEventListener("click", async () => {
       if (editFilms.length >= 40) return;
-      editFilms.push({ t: "", y: "" }); renderFilms();
-      document.querySelector(`#filmList .film-t[data-i="${editFilms.length - 1}"]`).focus();
+      const t = ((await uiPrompt("Titolo del film da aggiungere alla saga", { ok: "Aggiungi" })) || "").trim().slice(0, 120);
+      if (!t) return;
+      editFilms.push({ t, y: "" }); renderFilms();
     });
     document.getElementById("sagaAll").addEventListener("click", () => {
       editFilmHave = editFilmHave.size === editFilms.length ? new Set() : new Set(editFilms.keys());
@@ -2046,7 +2044,7 @@
       const total = seasons.reduce((a, b) => a + b, 0);
       const films = item.mediaType === "saga" ? cleanFilms(item.films) : [];
       const epBadge = total ? `<span class="pill pill-qual">${cleanHave(item.have, seasons).length}/${total} ep.</span>`
-        : films.length ? (() => { const sk = skippedIdx(films); return `<span class="pill pill-qual">${cleanFilmHave(item.filmHave, films.length).filter(i => !sk.has(i)).length}/${films.length - sk.size} film</span>`; })() : "";
+        : films.length ? (() => { const p = sagaProgress(item); return `<span class="pill pill-qual">${p.have}/${p.total} film</span>`; })() : "";
       const skipBadge = item.skip ? `<span class="pill pill-qual">ESCLUSO</span>` : "";
       const rating = cleanRating(item.rating);
       const ratingBadge = rating ? `<span class="pill pill-qual">${"★".repeat(rating)}</span>` : "";
@@ -2087,9 +2085,9 @@
     }
 
     function renderAll() {
-      const live = items.filter(x => !x.skip);
-      const total = live.length;
-      const availCount = live.filter(isItemAvailable).length;
+      const units = statUnits();
+      const total = units.length;
+      const availCount = units.filter(u => u.avail).length;
       countPill.textContent = `${total}/${total}`;
 
       if (!currentUser) {
@@ -2141,44 +2139,78 @@
       toggledId = null;
     }
 
-    function updateStats() {
-      const live = items.filter(x => !x.skip);
-      const total = live.length;
-      const avail = live.filter(isItemAvailable).length;
-      const pending = total - avail;
-      const alta = live.filter(it => String(it.priority || "").trim().toUpperCase() === "ALTA").length;
-
-      document.getElementById("stTotal").textContent = total;
-      document.getElementById("stPending").textContent = pending;
-      document.getElementById("stAvail").textContent = avail;
-      document.getElementById("stAlta").textContent = alta;
-
-      let c4k = 0, c1080 = 0, c720 = 0, cNone = 0;
-      items.forEach(it => {
-        const q = String(it.quality || "").trim().toUpperCase();
-        if (q === "4K") c4k++;
-        else if (q === "1080P") c1080++;
-        else if (q === "720P") c720++;
-        else cNone++;
+    // Avanzamento di una saga: i film già in lista contano con il loro stato, gli altri con la spunta «visto»
+    function sagaProgress(it) {
+      const films = cleanFilms(it.films), sk = skippedIdx(films), got = new Set(cleanFilmHave(it.filmHave, films.length));
+      let have = 0, total = 0;
+      films.forEach((f, i) => {
+        if (sk.has(i)) return;
+        const own = items.find(x => x.mediaType !== "saga" && !x.skip && normTitle(x.title) === normTitle(f.t));
+        total++; if (own ? isItemAvailable(own) : got.has(i)) have++;
       });
+      return { have, total };
+    }
+    // Unità delle statistiche: ogni film e ogni serie conta uno; una saga conta i suoi film (non esclusi),
+    // senza contare due volte quelli già presenti in lista come schede a sé
+    function statUnits() {
+      const units = [], real = items.filter(x => !x.skip);
+      const have = new Set(real.filter(x => x.mediaType !== "saga").map(x => normTitle(x.title)));
+      real.forEach(it => {
+        if (it.mediaType !== "saga") { units.push({ type: it.mediaType === "series" ? "series" : "movie", avail: isItemAvailable(it), priority: it.priority, quality: it.quality }); return; }
+        const films = cleanFilms(it.films), sk = skippedIdx(films), got = new Set(cleanFilmHave(it.filmHave, films.length));
+        films.forEach((f, i) => { if (!sk.has(i) && !have.has(normTitle(f.t))) units.push({ type: "movie", avail: got.has(i), priority: it.priority, quality: it.quality }); });
+      });
+      return units;
+    }
 
-      document.getElementById("q4k").textContent = c4k;
-      document.getElementById("q1080").textContent = c1080;
-      document.getElementById("q720").textContent = c720;
-      document.getElementById("qNone").textContent = cNone;
+    function updateStats() {
+      const body = document.getElementById("statsBody"); if (!body) return;
+      const u = statUnits(), total = u.length, avail = u.filter(x => x.avail).length, pend = u.filter(x => !x.avail);
+      const pct = n => total ? Math.round(n / total * 100) : 0;
+      const bar = (n, t, alt) => `<div class="bar${alt ? " alt" : ""}"><i style="--p:${t ? Math.round(n / t * 100) : 0}%"></i></div>`;
+      const row = (name, n, t, label, alt) => `<div class="st-row"><span class="nm">${name}</span><span class="nu">${label || `${n}/${t}`}</span>${bar(n, t, alt)}</div>`;
+      const cnt = (list, f) => list.filter(f).length;
+      const skipped = items.filter(x => x.skip && x.mediaType !== "saga").length;
+      const prioOf = x => String(x.priority || "").trim().toUpperCase();
+      const qualOf = x => { const q = String(x.quality || "").trim().toUpperCase(); return q === "1080P" ? "1080p" : q === "720P" ? "720p" : q === "4K" ? "4K" : ""; };
+
+      const types = [["Film", "movie"], ["Serie", "series"]].map(([nm, t]) => { const l = u.filter(x => x.type === t); return l.length ? row(nm, cnt(l, x => x.avail), l.length) : ""; }).join("");
+      const sagas = items.filter(x => x.mediaType === "saga" && !x.skip).map(it => ({ it, p: sagaProgress(it) })).filter(x => x.p.total);
+      let eps = 0, epsHave = 0;
+      items.filter(x => x.mediaType === "series" && !x.skip).forEach(it => { const se = cleanSeasons(it.seasons); eps += se.reduce((a, b) => a + b, 0); epsHave += cleanHave(it.have, se).length; });
+      const qual = [["4K", "4K"], ["1080p", "1080p"], ["720p", "720p"], ["Non specificata", ""]].map(([nm, q]) => row(nm, cnt(u, x => qualOf(x) === q), total || 1, String(cnt(u, x => qualOf(x) === q)), true)).join("");
+      const prio = [["ALTA", "ALTA"], ["MEDIA", "MEDIA"], ["BASSA", "BASSA"], ["Nessuna", ""]].map(([nm, p]) => row(nm, cnt(pend, x => prioOf(x) === p), pend.length || 1, String(cnt(pend, x => prioOf(x) === p)), true)).join("");
+
+      const html = `
+        <div class="st-hero">
+          <div class="big">${avail}<small>su ${total}</small></div>
+          <div class="cap">${total ? `${pct(avail)}% disponibili` : "Ancora nessun titolo"}</div>
+          ${bar(avail, total)}
+        </div>
+        <div class="st-tiles">
+          <div class="st-tile"><span>Da recuperare</span><b>${pend.length}</b></div>
+          <div class="st-tile"><span>ALTA da recuperare</span><b>${cnt(pend, x => prioOf(x) === "ALTA")}</b></div>
+          <div class="st-tile"><span>Esclusi</span><b>${skipped}</b></div>
+        </div>
+        ${types ? `<div class="panel"><h2 class="panel-title">Disponibili per tipo</h2>${types}</div>` : ""}
+        ${sagas.length ? `<div class="panel"><h2 class="panel-title">Collezioni</h2>${sagas.map(x => row(esc(x.it.title), x.p.have, x.p.total, `${x.p.have}/${x.p.total} film`)).join("")}</div>` : ""}
+        ${eps ? `<div class="panel"><h2 class="panel-title">Episodi</h2>${row("Visti", epsHave, eps)}</div>` : ""}
+        <div class="panel"><h2 class="panel-title">Da recuperare per priorità</h2>${pend.length ? prio : `<div class="st-empty">Niente da recuperare</div>`}</div>
+        <div class="panel"><h2 class="panel-title">Qualità</h2>${total ? qual : `<div class="st-empty">—</div>`}</div>`;
+      if (body.lastKey !== html) { body.lastKey = html; body.innerHTML = html; }
     }
 
     window.toggleDone = async function(id, nextDone) {
       const colRef = getItemsRef();
       if (!colRef) return;
+      const cur = items.find(x => x.id === id), nm = cur ? cur.title : "questo titolo";
+      if (!await uiConfirm(nextDone ? `Segnare «${nm}» come disponibile?` : `Rimettere «${nm}» da recuperare?`, { ok: nextDone ? "Disponibile" : "Da recuperare" })) return;
       toggledId = id;
       await updateDoc(doc(colRef, id), {
         available: nextDone,
         status: nextDone ? "collection" : "pending",
         updatedAt: serverTimestamp()
       });
-      const it = items.find(x => x.id === id);
-      showToast(nextDone ? `«${it ? it.title : ""}» è disponibile` : "Di nuovo da recuperare", () => window.toggleDone(id, !nextDone));
     };
     // Avviso in basso con «Annulla»
     let toastTimer = 0;
