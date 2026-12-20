@@ -3235,6 +3235,16 @@
       inp.addEventListener("focus", () => { const st = history.state || {}; if (!(st.sheet || st.statdetail || st.sel || st.find)) history.pushState({ ...st, find: true }, ""); });
       inp.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (history.state?.find && !(a && a.matches && a.matches("#searchQueueInput, #searchAvailInput"))) history.back(); }, 0));
     });
+    // quando la tastiera si chiude (anche col tasto indietro di sistema) il cursore esce dalla ricerca
+    if (window.visualViewport) {
+      let full = visualViewport.height, shrunk = false;
+      visualViewport.addEventListener("resize", () => {
+        const h = visualViewport.height, ae = document.activeElement, inSearch = ae && ae.matches && ae.matches("#searchQueueInput, #searchAvailInput");
+        if (!inSearch) { full = h; shrunk = false; return; }
+        if (h < full - 120) shrunk = true;
+        else if (shrunk && h >= full - 60) { shrunk = false; ae.blur(); }
+      });
+    }
     // indietro di Android: prima chiude ciò che è aperto, poi la selezione, poi torna alla home, infine esce
     window.addEventListener("popstate", () => {
       const st = history.state || {};
