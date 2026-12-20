@@ -1018,13 +1018,14 @@
     /* TMDB */
     /* Copertina sfumata dietro l'intestazione */
     #editModal .modal-card { position: relative; }
-    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 470px; pointer-events: none; background-color: var(--cover, var(--tonal-3));
-      background-image: linear-gradient(to bottom, var(--cover, var(--tonal-3)), transparent 36px), var(--img, none);
-      background-repeat: no-repeat; background-size: 100% 36px, 100% auto; background-position: center 52px, center 52px;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 84%, transparent 100%); }
+    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 600px; pointer-events: none; background-color: var(--cover, var(--tonal-3));
+      background-image: linear-gradient(to bottom, var(--cover, var(--tonal-3)), transparent 36px),
+        linear-gradient(to bottom, transparent 0, transparent 330px, color-mix(in srgb, var(--accent) 38%, transparent) 420px, color-mix(in srgb, var(--accent) 52%, var(--bg-top)) 500px, var(--bg-top) 600px),
+        var(--img, none);
+      background-repeat: no-repeat; background-size: 100% 36px, 100% 100%, 100% auto; background-position: center 72px, 0 0, center 72px; }
     .band { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; background: linear-gradient(to bottom, var(--cover, var(--tonal-3)) 0, var(--cover, var(--tonal-3)) 60px, transparent 120px); }
     .band, .band[hidden] { display: none !important; }
-    #editModal .modal-card.has-cover .hero { margin-top: 440px; }
+    #editModal .modal-card.has-cover .hero { margin-top: 420px; }
     #editModal .modal-card.has-cover .google-btn, #editModal .modal-card.has-cover #closeEditBtn { background: color-mix(in srgb, var(--bg-top) 88%, transparent); }
     .backdrop[hidden] { display: none; }
     #editModal .modal-card > :where(:not(.backdrop):not(.band)) { position: relative; z-index: 1; }
