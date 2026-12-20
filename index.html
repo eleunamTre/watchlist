@@ -2241,7 +2241,8 @@
       films.forEach((f, i) => {
         if (sk.has(i)) return;
         const own = items.find(x => x.mediaType !== "saga" && !x.skip && normTitle(x.title) === normTitle(f.t));
-        total++; if (own && isItemAvailable(own)) have++;
+        if (!own) return; // i film che non hai in lista non contano
+        total++; if (isItemAvailable(own)) have++;
       });
       return { have, total };
     }
@@ -2252,9 +2253,7 @@
       const have = new Set(real.filter(x => x.mediaType !== "saga").map(x => normTitle(x.title)));
       real.forEach(it => {
         if (it.mediaType !== "saga") { units.push({ type: it.mediaType === "series" ? "series" : "movie", avail: isItemAvailable(it), priority: it.priority, quality: it.quality }); return; }
-        const sp = effPrio(it);
-        const films = cleanFilms(it.films), sk = skippedIdx(films), got = new Set(cleanFilmHave(it.filmHave, films.length));
-        films.forEach((f, i) => { if (!sk.has(i) && !have.has(normTitle(f.t))) units.push({ type: "movie", avail: false, priority: sp, quality: it.quality }); });
+        // i film della collezione contano già come titoli a sé; quelli che non hai in lista non contano
       });
       return units;
     }
@@ -2303,16 +2302,13 @@
         if (x.mediaType === "saga" || x.skip || isItemAvailable(x) === next) continue;
         if (x.saga === saga.id || keys.has(normTitle(x.title))) await updateDoc(doc(colRef, x.id), { available: next, status: next ? "collection" : "pending", updatedAt: serverTimestamp() });
       }
-      if (next) for (const f of films) {
-        if (items.some(x => x.mediaType !== "saga" && normTitle(x.title) === normTitle(f.t))) continue;
-        await addDoc(colRef, { title: f.t, mediaType: "movie", year: cleanYear(f.y), saga: saga.id, status: "collection", available: true, priority: "", quality: "", where: "", notes: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
-      }
       await updateDoc(doc(colRef, saga.id), { available: next, status: next ? "collection" : "pending", updatedAt: serverTimestamp() });
     }
     // una sola volta: le collezioni già segnate disponibili portano con sé tutti i loro film
     let sagaSyncing = false;
     window.syncOldSagas = async function() {
       let done = false; try { done = localStorage.getItem("lf-saga-sync-1") === "1"; } catch {}
+      return; // disattivato: i film che non hai in lista non vengono più aggiunti da soli
       if (done || sagaSyncing || !currentUser || !items.length) return;
       const colRef = getItemsRef(); if (!colRef) return;
       sagaSyncing = true;
