@@ -2323,8 +2323,11 @@
     const tmdbKey = () => { try { return (localStorage.getItem("lf-tmdb") || "").trim(); } catch { return ""; } };
     let coverColor = "";
     // Colore medio della parte alta della locandina (se il browser lo consente)
+    const coverCache = new Map();
     function sampleCover(url) {
-      return new Promise(res => {
+      if (coverCache.has(url)) return Promise.resolve(coverCache.get(url));
+      return new Promise(res0 => {
+        const res = c => { if (c) coverCache.set(url, c); res0(c); };
         const im = new Image(); im.crossOrigin = "anonymous";
         im.onerror = () => res("");
         im.onload = () => {
@@ -2350,7 +2353,7 @@
       if (!editPoster) { bd.style.removeProperty("--img"); return; }
       band.style.setProperty("--cover", "var(--tonal-3)"); bd.style.setProperty("--cover", "var(--tonal-3)");
       bd.style.setProperty("--img", `url("https://image.tmdb.org/t/p/w780${editPoster}")`);
-      sampleCover("https://image.tmdb.org/t/p/w92" + editPoster).then(c => {
+      sampleCover("https://image.tmdb.org/t/p/w154" + editPoster).then(c => {
         if (!c || bd.dataset.p !== editPoster) return;
         coverColor = c; band.style.setProperty("--cover", c); bd.style.setProperty("--cover", c);
         if (editModal.classList.contains("open") && !editModal.querySelector(".modal-head").classList.contains("scrolled")) setStatusColor(c);
