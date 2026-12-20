@@ -2082,13 +2082,18 @@
     // Priorità di un titolo: una collezione prende la più alta tra i suoi film non ancora disponibili e non esclusi
     function effPrio(it) {
       const own = String(it.priority || "").trim().toUpperCase();
-      if (it.mediaType !== "saga") return own;
+      if (it.mediaType !== "saga") {
+        if (own || !it.saga) return own;
+        // un film senza priorità prende quella della sua collezione
+        const parent = items.find(x => x.id === it.saga && x.mediaType === "saga");
+        return parent ? String(parent.priority || "").trim().toUpperCase() : "";
+      }
       const rank = { ALTA: 0, MEDIA: 1, BASSA: 2 }, titles = new Set(cleanFilms(it.films).map(f => normTitle(f.t)));
       let best = null;
       items.forEach(x => {
         if (x.mediaType === "saga" || x.skip || isItemAvailable(x)) return;
         if (x.saga !== it.id && !titles.has(normTitle(x.title))) return;
-        const p = String(x.priority || "").trim().toUpperCase();
+        const p = effPrio(x);
         if (p in rank && (best === null || rank[p] < rank[best])) best = p;
       });
       return best || own;
@@ -2201,7 +2206,7 @@
 
       const sagaIds = new Set(items.filter(x => x.mediaType === "saga").map(x => x.id));
       const filteredQueue = sortList(items.filter(it => {
-        if (hiddenBySaga(it, sagaIds) || (it.skip && !showSkipped)) return false;
+        if ((hiddenBySaga(it, sagaIds) && !searchQueue.trim()) || (it.skip && !showSkipped)) return false;
         if (hideDone && isItemAvailable(it)) return false;
         if (typeFilter && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== typeFilter) return false;
         if (only4k && String(it.quality || "").trim().toUpperCase() !== "4K") return false;
@@ -2216,7 +2221,7 @@
 
       const filteredAvail = sortList(items.filter(it => {
         if (!isItemAvailable(it)) return false;
-        if (hiddenBySaga(it, sagaIds)) return false;
+        if (hiddenBySaga(it, sagaIds) && !searchAvail.trim()) return false;
         if (it.skip && !showSkipped) return false;
         if (availType && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== availType) return false;
         if (!matchesSearch(it, searchAvail)) return false;
@@ -2252,7 +2257,7 @@
       const units = [], real = items.filter(x => !x.skip);
       const have = new Set(real.filter(x => x.mediaType !== "saga").map(x => normTitle(x.title)));
       real.forEach(it => {
-        if (it.mediaType !== "saga") { units.push({ type: it.mediaType === "series" ? "series" : "movie", avail: isItemAvailable(it), priority: it.priority, quality: it.quality }); return; }
+        if (it.mediaType !== "saga") { units.push({ type: it.mediaType === "series" ? "series" : "movie", avail: isItemAvailable(it), priority: effPrio(it), quality: it.quality }); return; }
         // i film della collezione contano già come titoli a sé; quelli che non hai in lista non contano
       });
       return units;
