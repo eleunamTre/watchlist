@@ -475,6 +475,11 @@
       flex-shrink: 0;
       transition: transform 0.18s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
     }
+    .thumb-btn { flex-shrink: 0; width: 46px; height: 68px; padding: 0; border: none; border-radius: 12px; overflow: hidden; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--text); transition: transform 0.18s var(--ease); }
+    .thumb-btn:active { transform: scale(0.95); }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-btn .ico { width: 22px; height: 22px; }
+    .movie-card .thumb-btn:has(.ico) { width: 40px; height: 40px; border-radius: 50%; }
     .edit-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
     .edit-btn:active { transform: scale(0.95); }
 
@@ -1001,11 +1006,13 @@
     /* TMDB */
     /* Copertina sfumata dietro l'intestazione */
     #editModal .modal-card { position: relative; }
-    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 60px; height: 320px; pointer-events: none; background-size: cover; background-position: center top;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 80%, transparent 100%); }
+    .backdrop { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 470px; pointer-events: none; background-color: var(--cover, var(--tonal-3));
+      background-image: linear-gradient(to bottom, var(--cover, var(--tonal-3)), transparent 36px), var(--img, none);
+      background-repeat: no-repeat; background-size: 100% 36px, 100% auto; background-position: center 52px, center 52px;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 84%, transparent 100%); }
     .band { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; background: linear-gradient(to bottom, var(--cover, var(--tonal-3)) 0, var(--cover, var(--tonal-3)) 60px, transparent 120px); }
-    .band[hidden] { display: none; }
-    #editModal .modal-card.has-cover .hero { margin-top: 325px; }
+    .band, .band[hidden] { display: none !important; }
+    #editModal .modal-card.has-cover .hero { margin-top: 440px; }
     #editModal .modal-card.has-cover .google-btn, #editModal .modal-card.has-cover #closeEditBtn { background: color-mix(in srgb, var(--bg-top) 88%, transparent); }
     .backdrop[hidden] { display: none; }
     #editModal .modal-card > :where(:not(.backdrop):not(.band)) { position: relative; z-index: 1; }
@@ -1135,15 +1142,9 @@
 
       <div class="chips-strip">
         <div class="chips-left">
-          <button class="chip-btn" id="onlyMovieBtn" type="button">Solo film</button>
-          <button class="chip-btn" id="onlySeriesBtn" type="button">Solo serie</button>
-        </div>
-      </div>
-
-      <div class="chips-strip">
-        <div class="chips-left">
-          <button class="chip-btn" id="only4kBtn" type="button">Solo 4K</button>
-          <button class="chip-btn" id="onlyAltaBtn" type="button">Solo ALTA</button>
+          <button class="chip-btn" id="onlyMovieBtn" type="button">Film</button>
+          <button class="chip-btn" id="onlySeriesBtn" type="button">Serie</button>
+          <button class="chip-btn" id="onlySagaBtn" type="button">Saga</button>
         </div>
         <select class="sort-select" id="sortSelect" aria-label="Ordina per">
           <option value="priority">Ordina: Priorità</option>
@@ -1996,7 +1997,7 @@
               ${extraBadge}
             </div>
           </div>
-          <button class="edit-btn" type="button" onclick="openEdit('${item.id}')">Modifica</button>
+          <button class="thumb-btn" type="button" aria-label="Apri la scheda" onclick="openEdit('${item.id}')">${cleanPoster(item.poster) ? `<img src="https://image.tmdb.org/t/p/w92${cleanPoster(item.poster)}" alt="" loading="lazy" />` : `<svg class="ico" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg>`}</button>
         </div>
       `;
     }
@@ -2032,7 +2033,7 @@
 
       const filteredQueue = sortList(items.filter(it => {
         if (hideDone && isItemAvailable(it)) return false;
-        if (typeFilter && (it.mediaType === "series" ? "series" : "movie") !== typeFilter) return false;
+        if (typeFilter && (["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie") !== typeFilter) return false;
         if (only4k && String(it.quality || "").trim().toUpperCase() !== "4K") return false;
         if (onlyAlta && String(it.priority || "").trim().toUpperCase() !== "ALTA") return false;
         if (!matchesSearch(it, searchQueue)) return false;
@@ -2127,12 +2128,12 @@
       bd.dataset.p = editPoster;
       const band = document.getElementById("band");
       band.hidden = !editPoster;
-      if (!editPoster) { bd.style.backgroundImage = ""; return; }
-      band.style.setProperty("--cover", "var(--tonal-3)");
-      bd.style.backgroundImage = `url("https://image.tmdb.org/t/p/w780${editPoster}")`;
+      if (!editPoster) { bd.style.removeProperty("--img"); return; }
+      band.style.setProperty("--cover", "var(--tonal-3)"); bd.style.setProperty("--cover", "var(--tonal-3)");
+      bd.style.setProperty("--img", `url("https://image.tmdb.org/t/p/w780${editPoster}")`);
       sampleCover("https://image.tmdb.org/t/p/w92" + editPoster).then(c => {
         if (!c || bd.dataset.p !== editPoster) return;
-        coverColor = c; band.style.setProperty("--cover", c);
+        coverColor = c; band.style.setProperty("--cover", c); bd.style.setProperty("--cover", c);
         if (editModal.classList.contains("open") && !editModal.querySelector(".modal-head").classList.contains("scrolled")) setStatusColor(c);
       });
     }
@@ -2499,7 +2500,7 @@
       document.getElementById("themeColorMeta").setAttribute("content", (mode === "dark" ? darkMeta : lightMeta)[accent]);
     }
     editModal.querySelector(".modal-card").addEventListener("scroll", (e) => {
-      const scrolled = e.target.scrollTop > 8;
+      const scrolled = e.target.scrollTop > (e.target.classList.contains("has-cover") ? 400 : 8);
       editModal.querySelector(".modal-head").classList.toggle("scrolled", scrolled);
       setStatusColor(scrolled ? "var(--bg-top)" : (coverColor || "var(--tonal-3)"));
     });
@@ -2509,6 +2510,12 @@
       return JSON.stringify([val("editTitle"), val("editYear"), val("editDirector"), val("editWhere"), val("editWith"), val("editNotes"), val("editType"), val("editQuality"), val("editPriority"), val("editRating"),
         document.getElementById("editAvailable").checked, editList, [...editHave].sort(), editFilms, [...editFilmHave].sort(), editPoster]);
     }
+    // In sola lettura, toccare un campo bloccato attiva la modifica
+    document.querySelector("#editModal .modal-card").addEventListener("click", (e) => {
+      if (editMode) return;
+      if (e.target.closest("button, a, .stars, .more-menu, .modal-head, .film-row, .season, .ep-btn")) return;
+      if (e.target.closest("section:has(.tiles), section:has(#editNotes), .hero")) setEditMode(true);
+    });
     function setEditMode(on) {
       editMode = on;
       editModal.querySelector(".modal-card").classList.toggle("locked", !on);
@@ -2643,22 +2650,12 @@
       e.target.classList.toggle("active", hideDone);
       renderAll();
     });
-    const typeButtons = { movie: document.getElementById("onlyMovieBtn"), series: document.getElementById("onlySeriesBtn") };
+    const typeButtons = { movie: document.getElementById("onlyMovieBtn"), series: document.getElementById("onlySeriesBtn"), saga: document.getElementById("onlySagaBtn") };
     Object.entries(typeButtons).forEach(([type, btn]) => btn.addEventListener("click", () => {
       typeFilter = typeFilter === type ? null : type;
       Object.entries(typeButtons).forEach(([t, b]) => b.classList.toggle("active", t === typeFilter));
       renderAll();
     }));
-    document.getElementById("only4kBtn").addEventListener("click", (e) => {
-      only4k = !only4k;
-      e.target.classList.toggle("active", only4k);
-      renderAll();
-    });
-    document.getElementById("onlyAltaBtn").addEventListener("click", (e) => {
-      onlyAlta = !onlyAlta;
-      e.target.classList.toggle("active", onlyAlta);
-      renderAll();
-    });
 
     const views = {
       queue: document.getElementById("viewQueue"),
