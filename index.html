@@ -1041,7 +1041,7 @@
     #editModal .modal-head > * { pointer-events: auto; }
     #editModal .modal-head.scrolled > .edit-btn, #editModal .modal-head.scrolled .head-right > * { background: var(--tonal-2); }
     /* sfumatura da bordo a bordo, così il testo che scorre non si scontra con i pulsanti */
-    #editModal .modal-head::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -40px; bottom: -20px; pointer-events: none; background: linear-gradient(to bottom, var(--bg-top) 65%, transparent); opacity: 0; transition: opacity 0.2s ease; }
+    #editModal .modal-head::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -40px; bottom: -26px; pointer-events: none; background: linear-gradient(to bottom, var(--bg-top) calc(100% - 30px), transparent); opacity: 0; transition: opacity 0.2s ease; }
     #editModal .modal-head.scrolled::before { opacity: 1; }
     #editModal .google-btn, #closeEditBtn { background: color-mix(in srgb, var(--surface) 65%, transparent); }
     #editModal .done-chip span { background: color-mix(in srgb, var(--surface) 70%, transparent); }
@@ -1405,7 +1405,7 @@
       <div class="modal-head">
         <button class="edit-btn" id="closeEditBtn" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
         <div class="head-right">
-        <button class="google-btn" id="googleBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>Cerca su Google</button>
+        <button class="google-btn" id="googleBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><path d="M3 10h14M10 3c-3 3.5-3 10.5 0 14M10 3c3 3.5 3 10.5 0 14M15.5 15.5 21 21"></path></svg>Cerca sul web</button>
         <button class="google-btn done-edit" id="doneEditBtn" type="button" hidden>Fine</button>
         <button class="edit-btn" id="moreBtn" type="button" aria-label="Altro" aria-haspopup="menu"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg></button>
         <div class="more-menu" id="moreMenu" role="menu" hidden>
