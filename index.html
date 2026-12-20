@@ -1316,6 +1316,8 @@
       <div class="panel">
         <h2 class="panel-title">Collezioni</h2>
         <div class="btn-row" style="margin-top:10px;"><button class="chip-btn" id="onlySagasBtn" type="button">Nascondi i film delle collezioni</button></div>
+        <button class="action-btn" id="sugColBtn" type="button" style="margin-top:10px; width:100%;">Suggerisci collezioni</button>
+        <p class="muted" id="sugColState" style="margin-top:8px;" hidden></p>
       </div>
 
       <div class="panel">
@@ -1340,6 +1342,7 @@
           <button class="action-btn" id="importJsonBtn" type="button">Importa JSON</button>
           <button class="action-btn" id="exportJsonBtn" type="button">Esporta JSON</button>
         </div>
+        <button class="action-btn" id="dupBtn" type="button" style="width:100%; margin-bottom:8px;">Cerca duplicati</button>
         <button class="action-btn danger" id="deleteAllBtn" type="button">Svuota lista</button>
         <div class="muted" id="ownerHint" style="margin-top:8px;"></div>
       </div>
@@ -2940,6 +2943,9 @@
       if (!title) return;
 
       const addKind = document.getElementById("typeInput").value, meta = sugMeta && sugMeta.title === title ? sugMeta : null;
+      const addYear = cleanYear(document.getElementById("yearInput").value);
+      const twin = items.find(x => normTitle(x.title) === normTitle(title) && (x.mediaType || "movie") === addKind && (!addYear || !cleanYear(x.year) || cleanYear(x.year) === addYear));
+      if (twin && !await uiConfirm(`«${twin.title}» è già in lista${twin.skip ? " (escluso)" : isItemAvailable(twin) ? " (disponibile)" : ""}. Aggiungerlo lo stesso?`, { ok: "Aggiungi" })) return;
       const newRef = await addDoc(colRef, {
         title,
         mediaType: addKind,
@@ -3060,6 +3066,26 @@
     const isFilmLike = it => it.mediaType !== "saga";
     const prioKey = it => String(it.priority || "").trim().toUpperCase();
     const qualKey = it => { const q = String(it.quality || "").trim().toUpperCase(); return q === "1080P" ? "1080p" : q === "720P" ? "720p" : q === "4K" ? "4K" : ""; };
+    // Duplicati: stesso titolo e stesso tipo; con anni diversi (entrambi indicati) sono titoli diversi
+    const dupKey = it => normTitle(it.title).replace(/[^\p{L}\p{N} ]/gu, "").trim() + "|" + (it.mediaType || "movie");
+    function dupGroups() {
+      const map = new Map();
+      items.forEach(it => { const k = dupKey(it); if (!k.startsWith("|")) (map.get(k) || map.set(k, []).get(k)).push(it); });
+      const out = [];
+      map.forEach(list => {
+        if (list.length < 2) return;
+        const groups = [];
+        list.forEach(it => { const y = cleanYear(it.year); const g = groups.find(g => !y || !g.y || g.y === y); if (g) { g.items.push(it); if (!g.y) g.y = y; } else groups.push({ y, items: [it] }); });
+        groups.forEach(g => { if (g.items.length > 1) out.push(g.items); });
+      });
+      return out;
+    }
+    document.getElementById("dupBtn").addEventListener("click", async () => {
+      const groups = dupGroups();
+      if (!groups.length) return await uiAlert("Nessun duplicato trovato.");
+      const ids = new Set(groups.flat().map(x => x.id));
+      openStatDetail({ label: groups.length === 1 ? "1 duplicato" : `${groups.length} duplicati`, test: it => ids.has(it.id), order: (a, b) => dupKey(a).localeCompare(dupKey(b)) });
+    });
     function statViewFor(key) {
       const live = it => isFilmLike(it) && !it.skip;
       const [k, v] = key.split(":");
@@ -3085,7 +3111,7 @@
     function renderStatDetail() {
       if (!statView || statDetail.hidden) return;
       document.getElementById("statDetailTitle").textContent = statView.label;
-      const list = sortList(items.filter(statView.test));
+      const list = statView.order ? items.filter(statView.test).sort(statView.order) : sortList(items.filter(statView.test));
       setCards(document.getElementById("statDetailList"), list.length ? list.map((it, i) => buildCardHtml(it, i)).join("") : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
     }
     function openStatDetail(v) {
@@ -3163,6 +3189,56 @@
       const ref = await addDoc(colRef, { title: name, mediaType: "saga", films, filmHave: cleanFilmHave(have, films.length), poster, status: "pending", available: false, priority: "", quality: "", where: "", notes: "", year: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
       for (const x of picked) await updateDoc(doc(colRef, x.id), { saga: ref.id });
       selMode = false; selected.clear(); paintSel();
+    });
+
+    // Suggerisce collezioni: cerca su TMDB a quale collezione appartengono i film sciolti e propone di crearle
+    let sugColBusy = false;
+    document.getElementById("sugColBtn").addEventListener("click", async () => {
+      const st = document.getElementById("sugColState"), colRef = getItemsRef();
+      if (sugColBusy || !colRef || !currentUser) return;
+      st.hidden = false;
+      if (!tmdbKey()) { st.textContent = "Serve la chiave TMDB."; return; }
+      let cache = {}; try { cache = JSON.parse(localStorage.getItem("lf-colcache") || "{}"); } catch {}
+      const cand = items.filter(x => (x.mediaType || "movie") === "movie" && !x.saga && !x.skip && x.title);
+      if (!cand.length) { st.textContent = "Nessun film da controllare."; return; }
+      sugColBusy = true; let done = 0, next = 0;
+      const work = async () => {
+        while (next < cand.length) {
+          const it = cand[next++], key = it.id;
+          if (!(key in cache)) {
+            try {
+              const y = cleanYear(it.year);
+              const r = await tmdb("/search/movie", { query: it.title, ...(y ? { year: y } : {}) });
+              const hit = (r.results || []).find(x => normTitle(x.title) === normTitle(it.title) || normTitle(x.original_title) === normTitle(it.title));
+              if (hit) { const d = await tmdb("/movie/" + hit.id); cache[key] = d.belongs_to_collection ? { id: d.belongs_to_collection.id, name: d.belongs_to_collection.name } : 0; }
+              else cache[key] = 0;
+            } catch (e) { if (/chiave/i.test(e.message)) { next = cand.length; st.textContent = e.message; } }
+          }
+          st.textContent = `Controllo ${++done} di ${cand.length}…`;
+        }
+      };
+      try { await Promise.all([work(), work(), work(), work()]); } finally { sugColBusy = false; }
+      try { localStorage.setItem("lf-colcache", JSON.stringify(cache)); } catch {}
+      const groups = new Map();
+      cand.forEach(it => { const c = cache[it.id]; if (c && c.id) (groups.get(c.id) || groups.set(c.id, { name: c.name, list: [] }).get(c.id)).list.push(it); });
+      const found = [...groups.entries()].filter(([, g]) => g.list.length >= 2);
+      if (!found.length) { st.textContent = "Nessuna collezione da suggerire."; return; }
+      st.textContent = found.length === 1 ? "1 collezione suggerita." : `${found.length} collezioni suggerite.`;
+      let made = 0;
+      for (const [cid, g] of found) {
+        const ok = await uiConfirm(`Creare la collezione «${g.name}» con ${g.list.map(x => "«" + x.title + "»").join(", ")}?`, { ok: "Crea", cancel: "Salta" });
+        if (!ok) continue;
+        try {
+          const d = await tmdb("/collection/" + encodeURIComponent(cid));
+          const parts = (d.parts || []).filter(x => x.title).sort((a, b) => String(a.release_date || "9999").localeCompare(String(b.release_date || "9999")));
+          const films = cleanFilms(parts.map(x => ({ t: x.title, y: (x.release_date || "").slice(0, 4) })));
+          const have = films.map((f, i) => g.list.some(x => normTitle(x.title) === normTitle(f.t) && isItemAvailable(x)) ? i : -1).filter(i => i >= 0);
+          const ref = await addDoc(colRef, { title: String(d.name || g.name).slice(0, 200), mediaType: "saga", films, filmHave: cleanFilmHave(have, films.length), poster: cleanPoster(d.poster_path), tmdbAt: Date.now(), tmdbTitle: true, status: "pending", available: false, priority: "", quality: "", where: "", notes: "", year: "", createdBy: currentUser.uid, createdAt: serverTimestamp() });
+          for (const x of g.list) await updateDoc(doc(colRef, x.id), { saga: ref.id });
+          made++;
+        } catch (e) { await uiAlert("Non sono riuscito a creare «" + g.name + "»."); }
+      }
+      st.textContent = made ? `Create ${made} collezioni.`.replace("1 collezioni", "1 collezione") : "Nessuna collezione creata.";
     });
 
     modePrivateBtn.addEventListener("click", () => {
