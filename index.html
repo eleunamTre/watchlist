@@ -1139,6 +1139,8 @@
     .more-menu .danger-item { color: var(--danger, #c94a64); }
     .more-menu [hidden] { display: none !important; }
     .toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); z-index: 60; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 12px 14px 12px 18px; border-radius: 22px; background: var(--text); color: var(--bg-top); font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 28px rgba(0,0,0,.22); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .3s var(--spring); }
+    [data-mode="dark"] .toast { background: var(--tonal-3); color: var(--text); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+    [data-mode="dark"] .toast button { color: var(--accent); }
     .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
     .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .toast button { border: none; background: none; color: var(--accent-soft-ink, #e9c9d8); font: inherit; font-weight: 800; cursor: pointer; padding: 4px 2px; }
