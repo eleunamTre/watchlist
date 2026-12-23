@@ -1202,9 +1202,9 @@
     .pick-body { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 4px 18px 18px; }
     .pick-body h3 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
     .pick-plot { margin: 0; font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    /* neve che si accumula sulla prima scheda (con la neve natalizia accesa); la forma la disegna paintSnowCap */
+    /* neve che si accumula sulla prima scheda (con la neve natalizia accesa); la disegna il motore della neve */
     .snow-on #queueList, .snow-on #availList { padding-top: 12px; }
-    .snow-svg { position: absolute; left: -4px; top: -16px; width: calc(100% + 8px); height: 50px; z-index: 2; pointer-events: none; overflow: visible; }
+    .pile { position: absolute; z-index: 3; pointer-events: none; }
     .stat-detail-head [hidden] { display: none !important; }
     .stat-detail-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
     .stat-detail-head .edit-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; }
@@ -1418,7 +1418,7 @@
     #editModal.tint { --tonal-1: color-mix(in srgb, var(--accent) 9%, var(--surface)); --tonal-2: color-mix(in srgb, var(--accent) 17%, var(--surface)); --tonal-3: color-mix(in srgb, var(--accent) 27%, var(--surface)); }
     /* locandina sfocata dietro a tutta la scheda */
     .amb { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--bg-top); pointer-events: none; animation: dlgFade .25s ease; }
-    .amb i { position: absolute; inset: -140px; background-size: cover; background-position: center; filter: blur(80px) saturate(140%); opacity: .34; }
+    .amb i { position: absolute; left: -18%; top: -14%; width: 17%; height: 16%; transform: scale(8); transform-origin: 0 0; background-size: cover; background-position: center; filter: blur(10px) saturate(140%); opacity: .34; } /* sfocata in piccolo e ingrandita: stesso effetto, molto meno lavoro */
     [data-mode="light"] .amb i { opacity: .3; }
     #editModal::before { display: none; }
     #editModal .modal-card.has-cover, [data-mode="light"] body #editModal .modal-card.has-cover { background: transparent; }
@@ -1458,19 +1458,20 @@
     #editModal .modal-card:not(.locked) :is(#plotSec, #castSec, #provSec) { display: none; }
     /* passaggio tra lista, collezione e scheda */
     #editModal.still, #editModal.still .modal-card, #editModal.still .amb { animation: none !important; }
-    html:is(.vt-open, .vt-back)::view-transition-group(root) { animation-duration: .42s; }
-    html:is(.vt-open, .vt-back)::view-transition-old(root), html:is(.vt-open, .vt-back)::view-transition-new(root) { mix-blend-mode: normal; animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .85, .25, 1); animation-fill-mode: both; }
+    html:is(.vt-open, .vt-back)::view-transition { background: #000; }
+    html:is(.vt-open, .vt-back)::view-transition-group(root) { animation-duration: .24s; }
+    html:is(.vt-open, .vt-back)::view-transition-old(root), html:is(.vt-open, .vt-back)::view-transition-new(root) { mix-blend-mode: normal; animation-duration: .24s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); animation-fill-mode: both; }
     html.vt-open::view-transition-old(root) { animation-name: vtDim; }
-    html.vt-open::view-transition-new(root) { animation-name: vtGrow, vtIn; animation-timing-function: cubic-bezier(.2, .85, .25, 1), linear; }
-    html.vt-back::view-transition-old(root) { z-index: 1; animation-name: vtShrink, vtOut; animation-duration: .36s; animation-timing-function: cubic-bezier(.3, .1, .2, 1), linear; }
+    html.vt-open::view-transition-new(root) { animation-name: vtGrow, vtIn; animation-timing-function: cubic-bezier(.2, .8, .2, 1), linear; }
+    html.vt-back::view-transition-old(root) { z-index: 1; animation-name: vtShrink, vtOut; animation-duration: .21s; animation-timing-function: cubic-bezier(.3, .1, .2, 1), linear; }
     html.vt-back::view-transition-new(root) { animation-name: vtUndim; }
-    html.vt-fade::view-transition-old(root), html.vt-fade::view-transition-new(root) { animation-duration: .2s; }
+    html.vt-fade::view-transition-old(root), html.vt-fade::view-transition-new(root) { animation-duration: .14s; }
     @keyframes vtGrow { from { clip-path: inset(var(--spot) round 20px); } to { clip-path: inset(0 0 0 0 round 0px); } }
     @keyframes vtShrink { from { clip-path: inset(0 0 0 0 round 0px); } to { clip-path: inset(var(--spot) round 20px); } }
     @keyframes vtIn { from { opacity: 0; } 35% { opacity: 1; } }
     @keyframes vtOut { 60% { opacity: 1; } to { opacity: 0; } }
-    @keyframes vtDim { to { filter: brightness(.45); } }
-    @keyframes vtUndim { from { filter: brightness(.45); } }
+    @keyframes vtDim { to { opacity: .5; } } /* sul nero: come scurire, ma più leggero di un filtro */
+    @keyframes vtUndim { from { opacity: .5; } }
     /* ==== Card della lista: locandina a sinistra, spunta a destra ==== */
     :root { --k-movie: #b3a0f0; --k-series: #5ec8c4; --k-saga: #f0a06e; }
     [data-mode="light"] { --k-movie: #6d55c4; --k-series: #14817d; --k-saga: #b75a1f; }
@@ -1497,6 +1498,41 @@
     .kind { background: color-mix(in srgb, var(--k) 17%, var(--bg-top)); }
     .movie-card .thumb-btn { background: color-mix(in srgb, var(--k) 24%, var(--bg-top)); }
     .movie-card .thumb-btn:has(.ico) { background: color-mix(in srgb, var(--k) 24%, var(--bg-top)); }
+    /* ==== Card: dalla copertina al colore di priorità ==== */
+    /* misure multiple di 8 (card + spazio): ogni spazio cade sugli stessi pixel e resta uguale */
+    .cards { gap: 4px; }
+    .movie-card { padding: 6px 14px 6px 6px; border-radius: 8px; }
+    .movie-card .thumb-btn, .movie-card .thumb-btn:has(.ico) { width: 60px; height: 88px; border-radius: 18px; }
+    .movie-card.no-poster { min-height: 68px; } .movie-card.no-poster .thumb-btn { width: 56px; height: 56px; }
+    .cards > .movie-card:first-child .thumb-btn { border-top-left-radius: 19px; } .cards > .movie-card:last-child .thumb-btn { border-bottom-left-radius: 19px; }
+    .movie-title { line-height: 24px; margin: 0 0 4px; }
+    .card-line { min-height: 24px; line-height: 24px; gap: 0 8px; } .kind { line-height: 18px; }
+    .card-tags { min-height: 24px; margin-top: 4px; gap: 0 7px; } .card-tags .pill { line-height: 18px; } .card-note { line-height: 24px; }
+    /* --from: colore della copertina (o del tipo, se manca); --to: priorità o disponibilità, su più di metà card */
+    .movie-card, [data-mode="light"] body .movie-card { --from: color-mix(in srgb, var(--k) 24%, var(--surface)); --to: color-mix(in srgb, var(--accent) 19%, var(--surface));
+      background: linear-gradient(100deg in oklab, var(--from) 18%, var(--to) 56%); }
+    .movie-card.tinted { --from: hsl(var(--ph) calc(var(--ps) * 58%) 30%); }
+    .movie-card:is(.tone-red, .tone-yellow, .tone-green, .tone-low) { --to: color-mix(in srgb, var(--tone-color) 36%, var(--surface)); }
+    [data-mode="light"] body .movie-card { --from: color-mix(in srgb, var(--k) 26%, #fff); --to: color-mix(in srgb, var(--accent) 27%, #fff); }
+    [data-mode="light"] body .movie-card.tinted { --from: hsl(var(--ph) calc(var(--ps) * 66%) 77%); }
+    [data-mode="light"] body .movie-card:is(.tone-red, .tone-yellow, .tone-green, .tone-low) { --to: color-mix(in srgb, var(--tone-color) 37%, #fff); }
+    .movie-card:is(.tone-red, .tone-yellow, .tone-green, .tone-low), [data-mode="light"] body .movie-card:is(.tone-red, .tone-yellow, .tone-green, .tone-low) { background: linear-gradient(100deg in oklab, var(--from) 18%, var(--to) 56%); }
+    .movie-card.selected, [data-mode="light"] body .movie-card.selected { background: color-mix(in srgb, var(--accent) 48%, var(--surface)); }
+    /* spunta che cambia forma: quadrato morbido da spenta, biscotto da accesa */
+    .movie-card .check-box:not(.sel-box), .movie-card.tone-low .check-box:not(.sel-box), .movie-card.tone-blue .check-box:not(.sel-box) { width: 38px; height: 38px; border-radius: 13px; transition: border-radius .4s var(--spring), transform .3s var(--spring); }
+    .movie-card .check-box:not(.sel-box):active { border-radius: 50%; transform: scale(.86); }
+    .movie-card.is-done .check-box:not(.sel-box) { background: none; box-shadow: none; border-radius: 13px; }
+    .movie-card.is-done .check-box:not(.sel-box)::before { content: ""; position: absolute; inset: -2px; background: var(--ok-prio); clip-path: polygon(100.0% 50.0%, 99.0% 54.3%, 96.4% 58.2%, 93.2% 61.6%, 90.6% 64.8%, 89.2% 68.3%, 88.8% 72.4%, 88.6% 77.0%, 87.7% 81.6%, 85.4% 85.4%, 81.6% 87.7%, 77.0% 88.6%, 72.4% 88.8%, 68.3% 89.2%, 64.8% 90.6%, 61.6% 93.2%, 58.2% 96.4%, 54.3% 99.0%, 50.0% 100.0%, 45.7% 99.0%, 41.8% 96.4%, 38.4% 93.2%, 35.2% 90.6%, 31.7% 89.2%, 27.6% 88.8%, 23.0% 88.6%, 18.4% 87.7%, 14.6% 85.4%, 12.3% 81.6%, 11.4% 77.0%, 11.2% 72.4%, 10.8% 68.3%, 9.4% 64.8%, 6.8% 61.6%, 3.6% 58.2%, 1.0% 54.3%, 0.0% 50.0%, 1.0% 45.7%, 3.6% 41.8%, 6.8% 38.4%, 9.4% 35.2%, 10.8% 31.7%, 11.2% 27.6%, 11.4% 23.0%, 12.3% 18.4%, 14.6% 14.6%, 18.4% 12.3%, 23.0% 11.4%, 27.6% 11.2%, 31.7% 10.8%, 35.2% 9.4%, 38.4% 6.8%, 41.8% 3.6%, 45.7% 1.0%, 50.0% 0.0%, 54.3% 1.0%, 58.2% 3.6%, 61.6% 6.8%, 64.8% 9.4%, 68.3% 10.8%, 72.4% 11.2%, 77.0% 11.4%, 81.6% 12.3%, 85.4% 14.6%, 87.7% 18.4%, 88.6% 23.0%, 88.8% 27.6%, 89.2% 31.7%, 90.6% 35.2%, 93.2% 38.4%, 96.4% 41.8%, 99.0% 45.7%); }
+    .movie-card.is-done .check-box:not(.sel-box):active::before { clip-path: polygon(93.0% 50.0%, 93.0% 53.8%, 93.0% 57.6%, 93.0% 61.5%, 92.9% 65.6%, 92.6% 69.9%, 92.0% 74.3%, 91.0% 78.7%, 89.2% 82.9%, 86.5% 86.5%, 82.9% 89.2%, 78.7% 91.0%, 74.3% 92.0%, 69.9% 92.6%, 65.6% 92.9%, 61.5% 93.0%, 57.6% 93.0%, 53.8% 93.0%, 50.0% 93.0%, 46.2% 93.0%, 42.4% 93.0%, 38.5% 93.0%, 34.4% 92.9%, 30.1% 92.6%, 25.7% 92.0%, 21.3% 91.0%, 17.1% 89.2%, 13.5% 86.5%, 10.8% 82.9%, 9.0% 78.7%, 8.0% 74.3%, 7.4% 69.9%, 7.1% 65.6%, 7.0% 61.5%, 7.0% 57.6%, 7.0% 53.8%, 7.0% 50.0%, 7.0% 46.2%, 7.0% 42.4%, 7.0% 38.5%, 7.1% 34.4%, 7.4% 30.1%, 8.0% 25.7%, 9.0% 21.3%, 10.8% 17.1%, 13.5% 13.5%, 17.1% 10.8%, 21.3% 9.0%, 25.7% 8.0%, 30.1% 7.4%, 34.4% 7.1%, 38.5% 7.0%, 42.4% 7.0%, 46.2% 7.0%, 50.0% 7.0%, 53.8% 7.0%, 57.6% 7.0%, 61.5% 7.0%, 65.6% 7.1%, 69.9% 7.4%, 74.3% 8.0%, 78.7% 9.0%, 82.9% 10.8%, 86.5% 13.5%, 89.2% 17.1%, 91.0% 21.3%, 92.0% 25.7%, 92.6% 30.1%, 92.9% 34.4%, 93.0% 38.5%, 93.0% 42.4%, 93.0% 46.2%); }
+    .movie-card.is-done .check-box:not(.sel-box)::before { transition: clip-path .4s var(--spring); }
+    .movie-card.is-done .check-box:not(.sel-box) .ico { position: relative; stroke-width: 3; }
+    .movie-card.anim-toggled .check-box { animation: none; }
+    .movie-card.anim-toggled.is-done .check-box:not(.sel-box)::before { animation: toCookie .62s cubic-bezier(.3, 1.5, .5, 1); }
+    .movie-card.anim-toggled:not(.is-done) .check-box:not(.sel-box) { animation: toSquare .45s var(--spring); }
+    @keyframes toCookie { from { clip-path: polygon(93.0% 50.0%, 93.0% 53.8%, 93.0% 57.6%, 93.0% 61.5%, 92.9% 65.6%, 92.6% 69.9%, 92.0% 74.3%, 91.0% 78.7%, 89.2% 82.9%, 86.5% 86.5%, 82.9% 89.2%, 78.7% 91.0%, 74.3% 92.0%, 69.9% 92.6%, 65.6% 92.9%, 61.5% 93.0%, 57.6% 93.0%, 53.8% 93.0%, 50.0% 93.0%, 46.2% 93.0%, 42.4% 93.0%, 38.5% 93.0%, 34.4% 92.9%, 30.1% 92.6%, 25.7% 92.0%, 21.3% 91.0%, 17.1% 89.2%, 13.5% 86.5%, 10.8% 82.9%, 9.0% 78.7%, 8.0% 74.3%, 7.4% 69.9%, 7.1% 65.6%, 7.0% 61.5%, 7.0% 57.6%, 7.0% 53.8%, 7.0% 50.0%, 7.0% 46.2%, 7.0% 42.4%, 7.0% 38.5%, 7.1% 34.4%, 7.4% 30.1%, 8.0% 25.7%, 9.0% 21.3%, 10.8% 17.1%, 13.5% 13.5%, 17.1% 10.8%, 21.3% 9.0%, 25.7% 8.0%, 30.1% 7.4%, 34.4% 7.1%, 38.5% 7.0%, 42.4% 7.0%, 46.2% 7.0%, 50.0% 7.0%, 53.8% 7.0%, 57.6% 7.0%, 61.5% 7.0%, 65.6% 7.1%, 69.9% 7.4%, 74.3% 8.0%, 78.7% 9.0%, 82.9% 10.8%, 86.5% 13.5%, 89.2% 17.1%, 91.0% 21.3%, 92.0% 25.7%, 92.6% 30.1%, 92.9% 34.4%, 93.0% 38.5%, 93.0% 42.4%, 93.0% 46.2%); transform: rotate(-110deg) scale(.62); } }
+    @keyframes toSquare { from { border-radius: 50%; transform: rotate(70deg) scale(.7); } }
+    /* le card fuori schermo non si disegnano: scorrimento e aperture più pronti con liste lunghe */
+    .cards > .movie-card:not(:first-child) { content-visibility: auto; contain-intrinsic-size: auto 88px; }
   </style>
 </head>
 <body>
@@ -2527,11 +2563,11 @@
         parent ? `<span class="card-note">${esc(parent.title)}</span>` : "",
         extraText ? `<span class="card-note">${esc(extraText)}</span>` : ""
       ].join("");
-      const poster = cleanPoster(item.poster), tick = `<svg class="ico" style="width:18px; height:18px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      const poster = cleanPoster(item.poster), tint = getTint(poster), tick = `<svg class="ico" style="width:18px; height:18px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
       return `
-        <div class="movie-card${poster ? "" : " no-poster"}${selMode ? " selectable" : ""}${selMode && selected.has(item.id) ? " selected" : ""} ${toneClass} ${done ? "is-done" : ""}${item.skip ? " is-skip" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" data-id="${item.id}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
-          <button class="thumb-btn kind-${kind}" type="button" aria-label="Apri la scheda" onclick="openEdit('${item.id}')"><svg class="ico" viewBox="0 0 24 24">${TYPE_ICO[kind]}</svg>${poster ? `<img src="https://image.tmdb.org/t/p/w154${poster}" alt="" loading="lazy" onerror="this.remove()" />` : ""}</button>
+        <div class="movie-card${tint ? " tinted" : ""}${poster ? "" : " no-poster"} kind-${kind}${selMode ? " selectable" : ""}${selMode && selected.has(item.id) ? " selected" : ""} ${toneClass} ${done ? "is-done" : ""}${item.skip ? " is-skip" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" data-id="${item.id}" style="${tint ? `--ph:${tint.h};--ps:${tint.s};` : ""}animation-delay:${Math.min(idx * 20, 200)}ms;">
+          <button class="thumb-btn kind-${kind}" type="button" aria-label="Apri la scheda" onclick="openEdit('${item.id}')"><svg class="ico" viewBox="0 0 24 24">${TYPE_ICO[kind]}</svg>${poster ? `<img src="https://image.tmdb.org/t/p/w154${poster}" alt="" loading="lazy" crossorigin="anonymous" data-tp="${poster}" onerror="posterErr(this)" />` : ""}</button>
           <div class="movie-body" role="button" tabindex="0" style="cursor:pointer;" onclick="openEdit('${item.id}')">
             <div class="movie-title">${esc(item.title)}</div>
             <div class="card-line"><span class="kind kind-${kind}">${{ series: "Serie", saga: "Collezione" }[kind] || "Film"}</span>${facts ? `<span class="facts">${facts}</span>` : ""}<span class="sr">${done ? "Disponibile" : prio ? `Priorità ${prio.toLowerCase()}` : ""}</span></div>
@@ -2544,7 +2580,7 @@
 
     // Ridisegna solo se cambia qualcosa di visibile, per non interrompere le animazioni
     function setCards(el, html) {
-      const key = html.replace(/ anim-(enter|toggled)/g, "");
+      const key = html.replace(/ anim-(enter|toggled)| tinted|--ph:[^;]*;--ps:[^;]*;/g, "");
       if (el.lastKey === key) return;
       el.lastKey = key;
       el.innerHTML = html;
@@ -2579,6 +2615,9 @@
           else { d.setAttribute("value", e.value); d.toggleAttribute("checked", e.checked); }
         });
         c.querySelectorAll("#tmdbKeyInput").forEach(d => d.removeAttribute("value"));
+        // la neve posata è un canvas: nella copia diventa un'immagine, così durante la ricarica non sparisce
+        const pl = document.body.querySelectorAll("canvas.pile"), pd = c.querySelectorAll("canvas.pile");
+        pl.forEach((e, i) => { try { if (!e.offsetWidth) return; const t = document.createElement("canvas"); t.width = e.width; t.height = e.height; t.getContext("2d").drawImage(e, 0, 0); const im = document.createElement("img"); im.className = "pile"; im.alt = ""; im.style.cssText = e.style.cssText; im.src = t.toDataURL(); pd[i].replaceWith(im); } catch {} });
         c.querySelectorAll("script, canvas, #bootShot, #addSheet, .pm").forEach(e => e.remove());
         sessionStorage.setItem("lf-shot", JSON.stringify({ html: c.innerHTML, cls: document.body.className, y: window.scrollY }));
       } catch {}
@@ -2871,27 +2910,44 @@
       });
     }
     // Colore più vivo della locandina: tinge tutta la scheda (se il browser lo consente)
-    const tintCache = new Map();
-    function sampleTint(url) {
-      if (tintCache.has(url)) return Promise.resolve(tintCache.get(url));
+    // colore più presente e vivo di un'immagine già caricata, oppure null se il browser non lo consente
+    function tintOf(im) {
+      try {
+        const c = document.createElement("canvas"); c.width = 30; c.height = 45;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 30, 45);
+        const d = x.getImageData(0, 0, 30, 45).data, bins = Array.from({ length: 24 }, () => ({ w: 0, x: 0, y: 0, s: 0 })); let all = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, ch = mx - mn; all++;
+          if (ch < 0.08 || l < 0.08 || l > 0.95) continue;
+          const h = (mx === r ? ((g - b) / ch + 6) % 6 : mx === g ? (b - r) / ch + 2 : (r - g) / ch + 4) * 60, w = ch * ch, q = bins[Math.floor(h / 15) % 24], a = h * Math.PI / 180;
+          q.w += w; q.x += Math.cos(a) * w; q.y += Math.sin(a) * w; q.s += w * ch;
+        }
+        const q = bins.reduce((m, v) => v.w > m.w ? v : m);
+        return q.w / all < 0.002 ? { h: 0, s: 0 } : { h: Math.round((Math.atan2(q.y, q.x) * 180 / Math.PI + 360) % 360), s: Math.round(Math.min(1, q.s / q.w * 1.6) * 100) / 100 };
+      } catch { return null; }
+    }
+    // i colori trovati si ricordano, così la lista si colora subito alla prossima apertura
+    const tints = (() => { try { const o = JSON.parse(localStorage.getItem("lf-tints") || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } })();
+    const getTint = p => { const t = p && Object.hasOwn(tints, p) ? tints[p] : null; return Array.isArray(t) && Number.isFinite(t[0]) && Number.isFinite(t[1]) ? { h: t[0], s: t[1] } : null; };
+    let tintSave = 0;
+    function keepTint(p, t) {
+      tints[p] = [t.h, t.s]; clearTimeout(tintSave);
+      tintSave = setTimeout(() => { try { const used = new Set(items.map(x => x.poster)); localStorage.setItem("lf-tints", JSON.stringify(Object.fromEntries(Object.entries(tints).filter(([k]) => used.has(k))))); } catch {} }, 1500);
+    }
+    document.addEventListener("load", (e) => {
+      const im = e.target; if (!(im instanceof HTMLImageElement) || !im.dataset.tp) return;
+      const card = im.closest(".movie-card"); if (!card || card.classList.contains("tinted")) return;
+      const known = getTint(im.dataset.tp), t = known || tintOf(im); if (!t) return;
+      if (!known) keepTint(im.dataset.tp, t); card.style.setProperty("--ph", t.h); card.style.setProperty("--ps", t.s); card.classList.add("tinted");
+    }, true);
+    // se la copertina non arriva con i permessi per leggerne il colore, si riprova normale; se manca proprio resta l'icona
+    window.posterErr = im => { if (im.crossOrigin) { im.removeAttribute("crossorigin"); im.src = im.src; } else im.remove(); };
+    function sampleTint(p) {
+      const t = getTint(p); if (t) return Promise.resolve(t);
       return new Promise(done => {
         const im = new Image(); im.crossOrigin = "anonymous"; im.onerror = () => done(null);
-        im.onload = () => {
-          try {
-            const c = document.createElement("canvas"); c.width = 30; c.height = 45;
-            const x = c.getContext("2d"); x.drawImage(im, 0, 0, 30, 45);
-            const d = x.getImageData(0, 0, 30, 45).data, bins = Array.from({ length: 24 }, () => ({ w: 0, x: 0, y: 0, s: 0 })); let all = 0;
-            for (let i = 0; i < d.length; i += 4) {
-              const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, ch = mx - mn; all++;
-              if (ch < 0.08 || l < 0.08 || l > 0.95) continue;
-              const h = (mx === r ? ((g - b) / ch + 6) % 6 : mx === g ? (b - r) / ch + 2 : (r - g) / ch + 4) * 60, w = ch * ch, q = bins[Math.floor(h / 15) % 24], a = h * Math.PI / 180;
-              q.w += w; q.x += Math.cos(a) * w; q.y += Math.sin(a) * w; q.s += w * ch;
-            }
-            const q = bins.reduce((m, v) => v.w > m.w ? v : m), t = q.w / all < 0.002 ? { h: 0, s: 0 } : { h: Math.round((Math.atan2(q.y, q.x) * 180 / Math.PI + 360) % 360), s: Math.min(1, q.s / q.w * 1.6) };
-            tintCache.set(url, t); done(t);
-          } catch { done(null); }
-        };
-        im.src = url;
+        im.onload = () => { const v = tintOf(im); if (v) keepTint(p, v); done(v); };
+        im.src = "https://image.tmdb.org/t/p/w154" + p;
       });
     }
     function applyTint(t) {
@@ -2908,7 +2964,7 @@
     function paintPoster() {
       { const u = editPoster ? "https://image.tmdb.org/t/p/w154" + editPoster : "", p = editPoster;
         document.getElementById("ambImg").style.backgroundImage = u ? `url("${u}")` : "";
-        if (!u) applyTint(null); else { if (!tintCache.has(u)) applyTint(null); sampleTint(u).then(t => { if (p === editPoster) applyTint(t); }); } }
+        if (!u) applyTint(null); else { if (!getTint(p)) applyTint(null); sampleTint(p).then(t => { if (p === editPoster) applyTint(t); }); } }
       const bd = document.getElementById("backdrop");
       bd.hidden = !editPoster;
       editModal.querySelector(".modal-card").classList.toggle("has-cover", Boolean(editPoster));
@@ -4556,38 +4612,99 @@
     (() => {
       const inSeason = () => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); };
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, on = true;
-      let cv = null, ctx = null, raf = 0, flakes = [], W = 0, H = 0, dpr = 1, last = 0;
-      function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-      function stop() { cancelAnimationFrame(raf); raf = 0; if (cv) { cv.remove(); cv = null; ctx = null; } }
-      function frame(t) {
-        raf = requestAnimationFrame(frame);
-        if (document.body.classList.contains("adding")) { last = t; return; } // dietro la sfocatura i fiocchi si fermano: meno lavoro per il telefono
-        const dt = Math.min((t - last) / 1000 || 0, 0.05); last = t;
-        ctx.clearRect(0, 0, W, H);
-        const k = document.documentElement.dataset.mode === "dark" ? 0.75 : 1; // tema scuro: fiocchi più piccoli
-        // dietro alle schede, che sono piene, i fiocchi non si vedono: non si disegnano
-        const boxes = ["queueList", "availList"].map(id => document.getElementById(id)).filter(e => e && e.offsetParent).map(e => e.getBoundingClientRect());
-        for (const f of flakes) {
-          f.y += f.v * dt; f.x += Math.sin(t / 1000 * f.s + f.p) * f.d * dt + tilt * 70 * dt;
-          if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
-          if (f.x < -6) f.x = W + 6; else if (f.x > W + 6) f.x = -6;
-          if (boxes.some(b => f.x > b.left && f.x < b.right && f.y > b.top + 8 && f.y < b.bottom)) continue;
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r * k, 0, 6.283);
-          ctx.fillStyle = `rgba(255,255,255,${f.a})`; ctx.fill();
-          ctx.lineWidth = 0.8; ctx.strokeStyle = `rgba(120,150,200,${f.a * 0.6})`; ctx.stroke();
+      // ---- motore della neve: gira in un processo a parte, così resta fluida anche mentre l'app lavora ----
+      function snowEngine(self) {
+        const raf = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
+        let back = null, front = null, bx = null, fx = null, W = 0, H = 0, D = 1, dark = false, run = false, busy = false, last = 0, flakes = [], bits = [], boxes = [], sent = 0, frontOn = false;
+        let gx = 0, gy = 1, ang = 0, angT = 0, flip = false; // gravità vista dallo schermo; ang = inclinazione laterale, ammorbidita
+        const piles = new Map(), rnd = Math.random, DX = 3;
+        const fit = () => { for (const c of [back, front]) if (c) { c.width = Math.round(W * D); c.height = Math.round(H * D); } if (bx) { bx.setTransform(D, 0, 0, D, 0, 0); fx.setTransform(D, 0, 0, D, 0, 0); } };
+        function seed(n) {
+          flakes = Array.from({ length: n }, () => { const z = 0.3 + rnd() * 0.7; return { z, x: rnd() * W, y: rnd() * H, r: 0.8 + 2.5 * z * z, v: 14 + 44 * z, p: rnd() * 6.28, s: 0.5 + rnd() * 0.9, d: 6 + rnd() * 15, a: 0.6 + 0.4 * z }; }).sort((a, b) => a.z - b.z);
         }
+        // --- neve posata su un bordo: una fila di colonne alte h
+        const yo = (p, x) => x < p.r ? p.r - Math.sqrt(Math.max(0, p.r * p.r - (p.r - x) ** 2)) : x > p.w - p.r ? p.r - Math.sqrt(Math.max(0, p.r * p.r - (x - (p.w - p.r)) ** 2)) : 0;
+        function shape(p) {
+          const n = Math.max(8, Math.round(p.w / DX)), old = p.h, a = rnd() * 9, b = rnd() * 9; p.n = n; p.h = new Float32Array(n); p.lim = new Float32Array(n); p.lip = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            const x = (i + 0.5) * p.w / n, e = Math.min(x, p.w - x), s = e < p.r ? (p.r - e) / Math.sqrt(Math.max(0.01, p.r * p.r - (p.r - e) ** 2)) : 0, k = Math.max(0, Math.min(1, 1.35 - s * 0.95));
+            p.lim[i] = p.max * k * (0.68 + 0.2 * Math.sin(x * 0.045 + a) + 0.12 * Math.sin(x * 0.11 + b));
+            p.lip[i] = k * (1.6 + 1.5 * (0.5 + 0.5 * Math.sin(x * 0.19 + b)) + 1.2 * (0.5 + 0.5 * Math.sin(x * 0.37 + a)));
+            p.h[i] = old && old.length ? Math.min(old[Math.min(old.length - 1, Math.floor(i * old.length / n))], p.lim[i] * 1.2) : p.lim[i] * 0.22;
+          }
+          p.dirty = true;
+        }
+        function bit(x, y, vx, r) { if (bits.length < 260) bits.push({ x, y, vx, vy: 10 + rnd() * 30, r, a: 1 }); }
+        // un tocco la sbriciola attorno al dito
+        function poke(p, x) {
+          let mass = 0; for (let i = 0; i < p.n; i++) { const d = Math.abs((i + 0.5) * p.w / p.n - x), k = d < 26 ? 1 : d < 52 ? 1 - (d - 26) / 26 : 0; if (k) { const q = p.h[i] * k; p.h[i] -= q; mass += q * DX; } }
+          p.hold = 5; p.dirty = p.news = true; if (mass < 4) return;
+          for (let k = Math.min(46, Math.round(mass / 7)); k > 0; k--) { const o = (rnd() - 0.5) * 80, X = Math.max(4, Math.min(p.w - 4, x + o)); bit(p.x + X, p.y + yo(p, X) - 2 - rnd() * 6, o * (1.6 + rnd() * 2.2), 1 + rnd() * 2.3); bits[bits.length - 1].vy = -(50 + rnd() * 150); }
+        }
+        function step(p, dt) {
+          const h = p.h, n = p.n, side = Math.sign(ang), over = Math.abs(ang) - 0.3; let moved = false;
+          if (flip) { // a testa in giù si stacca tutta
+            for (let i = 0; i < n; i++) if (h[i] > 0.2) { const q = Math.min(h[i], (6 + rnd() * 40) * dt); h[i] -= q; p.out += q * DX; moved = true; if (p.vis && rnd() < 0.05) bit(p.x + i * DX, p.y + yo(p, i * DX), 0, 1.2 + rnd() * 2.2); }
+          } else if (over > 0) { // oltre una certa inclinazione scivola verso il lato basso e cade
+            const c = Math.min(0.9, (30 + over * 420) * dt / DX);
+            if (side > 0) { for (let i = n - 1; i >= 0; i--) { const q = h[i] * c; if (q < 0.0005) continue; h[i] -= q; if (i === n - 1) p.out += q * DX; else h[i + 1] += q; moved = true; } }
+            else for (let i = 0; i < n; i++) { const q = h[i] * c; if (q < 0.0005) continue; h[i] -= q; if (i === 0) p.out += q * DX; else h[i - 1] += q; moved = true; }
+            while (p.out > 9) { const r = 1.3 + rnd() * 2.4; p.out -= 9; if (p.vis) bit(p.x + (side > 0 ? p.w - 2 - rnd() * 5 : 2 + rnd() * 5), p.y + p.r * (0.35 + rnd() * 0.5), side * (30 + rnd() * 90), r); }
+          } else if (p.hold > 0) p.hold -= dt; else { // in piano ricresce piano piano, a mucchietti
+            p.acc += dt * p.w / 85;
+            while (p.acc > 1) { p.acc--; const c = rnd() * n, s = 2 + rnd() * 2.5; for (let i = Math.max(0, Math.floor(c - 3 * s)); i < Math.min(n, c + 3 * s); i++) if (h[i] < p.lim[i]) { h[i] = Math.min(p.lim[i], h[i] + 0.55 * Math.exp(-((i - c) ** 2) / (2 * s * s))); moved = true; } }
+          }
+          if (moved) { // la superficie si liscia da sola
+            const k = over > 0 || flip ? 0.22 : 0.03; let prev = h[0]; for (let i = 1; i < n - 1; i++) { const v = h[i]; h[i] += k * (prev + h[i + 1] - 2 * v); prev = v; }
+            p.dirty = true; p.news = true;
+          }
+        }
+        function drawPile(p) {
+          p.dirty = false; const c = p.cx, w = p.w, n = p.n, st = w / n, h = p.h; c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, w + 12, 60); c.translate(6, 20);
+          let a = -1, b = -1; for (let i = 0; i < n; i++) if (h[i] > 0.12) { if (a < 0) a = i; b = i; } if (b - a < 3) return;
+          const X = i => (i + 0.5) * st, T = i => yo(p, X(i)) - h[i], top = new Path2D(), all = new Path2D();
+          for (const q of [top, all]) { q.moveTo(X(a) - st, yo(p, Math.max(0, X(a) - st)) + 0.6); for (let i = a; i < b; i++) q.quadraticCurveTo(X(i), T(i), (X(i) + X(i + 1)) / 2, (T(i) + T(i + 1)) / 2); q.quadraticCurveTo(X(b), T(b), X(b) + st, yo(p, Math.min(w, X(b) + st)) + 0.6); }
+          for (let i = b; i >= a; i -= 2) { const y = yo(p, X(i)) + p.lip[i] * Math.min(1, h[i] / 4) + 0.6, j = Math.max(a, i - 2), y2 = yo(p, X(j)) + p.lip[j] * Math.min(1, h[j] / 4) + 0.6; all.quadraticCurveTo(X(i), y, (X(i) + X(j)) / 2, (y + y2) / 2); }
+          all.closePath();
+          const g = c.createLinearGradient(0, -p.max, 0, 7); g.addColorStop(0, "#ffffff"); g.addColorStop(1, dark ? "#dfe8f6" : "#edf3fc");
+          c.fillStyle = g; c.fill(all); c.lineWidth = 1; c.lineJoin = "round"; c.strokeStyle = "rgba(149,172,208,.55)"; c.stroke(top);
+        }
+        function frame(t) {
+          if (!run) { busy = false; return; } raf(frame);
+          const dt = Math.min((t - last) / 1000 || 0, 0.04); last = t; if (!dt) return;
+          ang += (angT - ang) * Math.min(1, dt * 9);
+          for (const p of piles.values()) { if (!p.live) continue; step(p, dt); if (p.dirty) drawPile(p); }
+          const k = dark ? 0.8 : 1, side = Math.sin(ang), wind = (Math.sin(t * 0.00021) + 0.6 * Math.sin(t * 0.00053 + 2)) * 9;
+          bx.clearRect(0, 0, W, H);
+          for (const f of flakes) {
+            f.y += f.v * dt * (flip ? -1 : 1); f.x += (Math.sin(t * 0.001 * f.s + f.p) * f.d + wind * f.z + side * 120 * f.z) * dt;
+            if (f.y > H + 6) { f.y = -6; f.x = rnd() * W; } else if (f.y < -8) f.y = H + 5; if (f.x < -6) f.x = W + 6; else if (f.x > W + 6) f.x = -6;
+            let hid = false; for (const b of boxes) if (f.x > b[0] && f.x < b[2] && f.y > b[1] + 8 && f.y < b[3]) { hid = true; break; } if (hid) continue;
+            bx.beginPath(); bx.arc(f.x, f.y, f.r * k, 0, 6.283); bx.globalAlpha = f.a; bx.fillStyle = "#fff"; bx.fill(); if (!dark) { bx.lineWidth = 0.8; bx.strokeStyle = "rgba(120,150,200,.6)"; bx.stroke(); } bx.globalAlpha = 1;
+          }
+          if (bits.length || frontOn) {
+            fx.clearRect(0, 0, W, H); const ax = 1050 * Math.sin(ang), ay = 1050 * Math.cos(ang) * (flip ? -1 : 1);
+            bits = bits.filter(q => { q.vx += (ax * 0.55 - q.vx * 1.1) * dt; q.vy += (ay * 0.75 - q.vy * 0.9) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a -= dt * 0.45; if (q.a <= 0 || q.y > H + 8 || q.y < -20 || q.x < -20 || q.x > W + 20) return false;
+              fx.globalAlpha = Math.min(1, q.a * 1.6); fx.beginPath(); fx.arc(q.x, q.y, q.r, 0, 6.283); fx.fillStyle = "#fff"; fx.fill(); if (!dark) { fx.lineWidth = 0.8; fx.strokeStyle = "rgba(120,150,200,.55)"; fx.stroke(); } return true; });
+            fx.globalAlpha = 1; if (!!bits.length !== frontOn) { frontOn = !!bits.length; self.postMessage({ front: frontOn }); }
+          }
+          if (t - sent > 2500) { sent = t; const o = {}; let any = false; for (const [id, p] of piles) if (p.news) { p.news = false; any = true; o[id] = Array.from(p.h, v => Math.round(v * 10) / 10); } if (any) self.postMessage({ keep: o }); }
+        }
+        const kick = () => { if (run && !busy) { busy = true; last = 0; raf(frame); } };
+        self.onmessage = ({ data: m }) => {
+          if (m.back) { back = m.back; front = m.front; bx = back.getContext("2d"); fx = front.getContext("2d"); }
+          if (m.W) { const n = m.n !== flakes.length || Math.abs(m.W - W) > 40; W = m.W; H = m.H; D = m.D; fit(); if (n) seed(m.n); for (const p of piles.values()) p.dirty = true; }
+          if ("dark" in m) { dark = m.dark; for (const p of piles.values()) p.dirty = true; }
+          if (m.g) { gx = m.g[0]; gy = m.g[1]; flip = gy < -0.45 && Math.abs(gx) < 0.7; angT = flip ? 0 : Math.atan2(gx, Math.max(0.05, gy + 0.35 * m.g[2])); }
+          if (m.poke) { const p = piles.get(m.poke[0]); if (p && p.live) { poke(p, m.poke[1]); kick(); } }
+          if (m.boxes) boxes = m.boxes;
+          if (m.piles) { const on = new Set(); for (const q of m.piles) { let p = piles.get(q.id); on.add(q.id);
+            if (!p) { if (!q.canvas) continue; p = { cv: q.canvas, cx: q.canvas.getContext("2d"), h: q.h ? Float32Array.from(q.h) : null, out: 0, acc: 0, w: 0, r: q.r, max: q.max }; piles.set(q.id, p); }
+            p.x = q.x; p.y = q.y; p.vis = q.vis; p.live = true; if (Math.abs(p.w - q.w) > 0.5 || p.D !== D) { p.w = q.w; p.D = D; p.cv.width = Math.round((q.w + 12) * D); p.cv.height = Math.round(q.H * D); shape(p); drawPile(p); } }
+            for (const [id, p] of piles) if (!on.has(id)) p.live = false; }
+          if ("run" in m) { run = m.run; kick(); }
+        };
       }
-      function start() {
-        if (cv || reduce || !on || !inSeason() || document.hidden) return;
-        cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true");
-        cv.style.cssText = "position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;";
-        document.body.append(cv); ctx = cv.getContext("2d"); size();
-        const n = Math.round(Math.min(44, Math.max(20, W / 9)));
-        flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.35 + Math.random() * 2.3, v: 22 + Math.random() * 38, d: 8 + Math.random() * 16, s: 0.6 + Math.random() * 1.2, p: Math.random() * 6.283, a: 0.75 + Math.random() * 0.25 }));
-        last = performance.now(); raf = requestAnimationFrame(frame);
-      }
-      addEventListener("resize", () => { if (cv) size(); });
-      document.addEventListener("visibilitychange", () => { document.hidden ? stop() : start(); });
       // scorrimento laterale tra le schede principali: la scheda segue il dito e scorre insieme alla vicina
       { const IDS = { queue: "viewQueue", available: "viewAvailable", stats: "viewStats", settings: "viewSettings" };
         let sc = null, sx = 0, sy = 0, ok = false, lock = 0, cur = null, nb = null, nbBtn = null, dir = 0, W0 = 0, t0 = 0, lastDx = 0, busy = false;
@@ -4653,59 +4770,70 @@
         document.addEventListener("touchend", end, { passive: true });
         document.addEventListener("touchcancel", end, { passive: true });
       }
-      // manto di neve sulla prima scheda: segue gli angoli arrotondati e ha il bordo basso frastagliato
-      const T0 = Date.now(), R = 24, t = 4, up = 7, SEED = Math.floor(Math.random() * 1e6);
-      let tilt = 0, tiltT = 0, lastTilt = 0, lastPaint = 0;
-      // g va da 0 a 1: la neve nasce sottile appoggiata al bordo della scheda e si ingrossa seguendone gli angoli
-      function capSvg(W, R = 24, g = 1, tl = 0) {
-        let seed = Math.round(W + R * 997 + SEED) || 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-        const f = n => Math.round(n * 10) / 10, tt = t * g, m = x => Math.min(1.7, Math.max(0.35, 1 + tl * (2 * x / W - 1) * 0.9));
-        const yo = x => x < R ? R - Math.sqrt(R * R - (R - x) * (R - x)) : x > W - R ? R - Math.sqrt(R * R - (x - (W - R)) * (x - (W - R))) : 0;
-        // curve morbide: tangenti orizzontali, così niente spigoli nei cambi di direzione
-        const wave = (px, py, x, y) => `C${f(px + (x - px) / 2)} ${f(py)} ${f(px + (x - px) / 2)} ${f(y)} ${f(x)} ${f(y)}`;
-        let d = `M0.5 ${f(R + 4 * g)}Q${f(-tt - 1)} ${f(R + 2 * g)} ${f(-tt)} ${R}A${f(R + tt)} ${f(R + tt)} 0 0 1 ${R} ${f(-tt)}`, px = R, py = -tt;
-        for (let x = R + 20; x < W - R - 10; x += 20) { const y = -tt - g * (1 + rnd() * (up - 1)); d += wave(px, py, x, y); px = x; py = y; }
-        d += wave(px, py, W - R, -tt) + `A${f(R + tt)} ${f(R + tt)} 0 0 1 ${f(W + tt)} ${R}Q${f(W + tt + 1)} ${f(R + 2 * g)} ${f(W - 0.5)} ${f(R + 4 * g)}`;
-        const dTop = d;
-        let lx = W - 7, ly = yo(W - 7) + 4 * g, k = 0;
-        d += `L${f(lx)} ${f(ly)}`;
-        for (let x = W - 20; x > 14; x -= 14) {
-          const y = Math.max(yo(x) + 3 * g, g * m(x) * 0.85 * (k++ % 2 ? 3 + rnd() * 2 : 8 + rnd() * 3));
-          d += wave(lx, ly, x, y); lx = x; ly = y;
-        }
-        d += `L7 ${f(yo(7) + 4 * g)}Z`;
-        return [d, dTop, f(W + 2 * t)];
+      const reduceOn = reduce || !on;
+      let eng = null, backCv = null, frontCv = null; const pileCv = {};
+      const kept = (() => { try { return JSON.parse(sessionStorage.getItem("lf-snow") || "{}") || {}; } catch { return {}; } })();
+      // dove si posa la neve: sulla prima scheda, nella Lista e nei Disponibili
+      const SPOTS = [["cq", () => document.getElementById("queueList")?.querySelector(":scope > .movie-card"), 24, 8], ["ca", () => document.getElementById("availList")?.querySelector(":scope > .movie-card"), 24, 8]];
+      const live = () => !reduceOn && inSeason();
+      function boot() {
+        if (eng || !live() || !HTMLCanvasElement.prototype.transferControlToOffscreen) return !!eng;
+        const mk = z => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); c.style.cssText = `position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:${z};`; document.body.append(c); return c; };
+        backCv = mk(0); frontCv = mk(28); frontCv.style.visibility = "hidden";
+        try { const u = URL.createObjectURL(new Blob(["(" + snowEngine + ")(self)"], { type: "text/javascript" })); eng = new Worker(u); URL.revokeObjectURL(u); } catch { backCv.remove(); frontCv.remove(); return false; }
+        eng.onmessage = ({ data: m }) => { if ("front" in m) frontCv.style.visibility = m.front ? "" : "hidden"; if (m.keep) { Object.assign(kept, m.keep); try { sessionStorage.setItem("lf-snow", JSON.stringify(kept)); } catch {} } };
+        const a = backCv.transferControlToOffscreen(), b = frontCv.transferControlToOffscreen();
+        eng.postMessage({ back: a, front: b, ...dims(), dark: isDark(), run: active() }, [a, b]); return true;
       }
-      const growth = () => { const p = Math.min(1, (Date.now() - T0) / 50000); return Math.max(0.04, 1 - (1 - p) * (1 - p)); };
-      let growT = 0, tiltRaf = 0;
-      // la forma si aggiorna di continuo (stesso disegno, piccole variazioni): niente cambi a scatti
+      const dims = () => ({ W: innerWidth, H: innerHeight, D: Math.min(devicePixelRatio || 1, 2.625), n: Math.round(Math.min(48, Math.max(22, innerWidth / 8.5))) });
+      const isDark = () => document.documentElement.dataset.mode === "dark";
+      // ferma quando è coperta da una scheda o dalla pagina «Aggiungi», o con l'app in secondo piano
+      const active = () => !document.hidden && live() && !document.body.classList.contains("adding") && !editModal.classList.contains("open");
       window.paintSnowCap = function () {
-        const live = document.body.classList.contains("snow-on"), g = growth();
-        const firsts = ["queueList", "availList"].map(i => document.getElementById(i)?.querySelector(".movie-card"));
-        document.querySelectorAll(".snow-svg").forEach(e => { if (!live || !firsts.includes(e.parentNode)) e.remove(); });
-        for (const id of ["queueList", "availList"]) {
-          const box = document.getElementById(id); if (!box) continue;
-          const c = live && box.querySelector(".movie-card"); if (!c || !c.offsetWidth) continue;
-          let sv = c.querySelector(":scope > .snow-svg");
-          if (!sv) { sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "snow-svg"); sv.setAttribute("aria-hidden", "true"); sv.setAttribute("preserveAspectRatio", "none");
-            const p1 = document.createElementNS(sv.namespaceURI, "path"), p2 = document.createElementNS(sv.namespaceURI, "path");
-            p1.setAttribute("fill", "white"); p2.setAttribute("fill", "none"); p2.setAttribute("stroke", "#95acd0"); p2.setAttribute("stroke-opacity", ".5"); p2.setAttribute("stroke-width", "1"); p2.setAttribute("stroke-linejoin", "round");
-            sv.append(p1, p2); c.append(sv); }
-          const [d, dTop, w] = capSvg(c.offsetWidth, 24, g, tilt);
-          sv.setAttribute("viewBox", `${-t} -16 ${w} 50`); sv.children[0].setAttribute("d", d); sv.children[1].setAttribute("d", dTop);
+        document.body.classList.toggle("snow-on", live());
+        if (!boot()) return;
+        const piles = [], move = [];
+        for (const [id, get, r, max] of SPOTS) {
+          const el = get(), w = el ? el.offsetWidth : 0; if (!w) continue;
+          let c = pileCv[id], canvas;
+          if (!c) { c = pileCv[id] = document.createElement("canvas"); c.className = "pile"; c.setAttribute("aria-hidden", "true"); canvas = c.transferControlToOffscreen(); move.push(canvas); }
+          if (c.parentElement !== el) el.append(c);
+          c.style.cssText = `left:-6px; top:-20px; width:${w + 12}px; height:${20 + r + 6}px;`;
+          const b = el.getBoundingClientRect(); piles.push({ id, canvas, x: b.left, y: b.top, w, r, max, H: 26 + r, vis: b.bottom > 0 && b.top < innerHeight, h: kept[id] });
         }
-        if (live && g < 1 && !growT) growT = setInterval(() => { window.paintSnowCap(); if (growth() >= 1) { clearInterval(growT); growT = 0; } }, 200);
+        const boxes = ["queueList", "availList"].map(i => document.getElementById(i)).filter(e => e && e.offsetParent).map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
+        eng.postMessage({ piles, boxes }, move);
       };
-      // inclinando il telefono, i fiocchi vanno di lato e la neve sulla scheda si accumula dalla parte più bassa (seguito morbido, frame per frame)
-      const follow = () => { tiltRaf = 0; tilt += (tiltT - tilt) * 0.12; window.paintSnowCap(); if (Math.abs(tiltT - tilt) > 0.004) tiltRaf = requestAnimationFrame(follow); };
-      addEventListener("deviceorientation", e => {
-        if (typeof e.gamma !== "number") return;
-        tiltT = Math.max(-1, Math.min(1, e.gamma / 35));
-        if (!tiltRaf && Math.abs(tiltT - tilt) > 0.004 && document.body.classList.contains("snow-on")) tiltRaf = requestAnimationFrame(follow);
+      let posT = 0; const later = () => { if (!posT) posT = requestAnimationFrame(() => { posT = 0; window.paintSnowCap(); }); };
+      addEventListener("scroll", later, { passive: true });
+      addEventListener("resize", () => { if (eng) eng.postMessage(dims()); later(); });
+      const sync = () => { if (eng) eng.postMessage({ run: active(), dark: isDark() }); };
+      document.addEventListener("visibilitychange", sync);
+      { const mo = new MutationObserver(sync); mo.observe(editModal, { attributes: true, attributeFilter: ["class"] }); mo.observe(document.body, { attributes: true, attributeFilter: ["class"] }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] }); }
+      // toccare la neve (o passarci il dito sopra) la toglie; il tocco non apre la scheda
+      let poking = "", lastPoke = 0;
+      const snowAt = (e) => {
+        if (!eng || !active() || !statDetail.hidden || (e.target.closest && e.target.closest(".modal-bg, .dlg-bg, .pm, .fab, .bottom-nav, .sel-bar, .toast, .top-header, .search-row"))) return null;
+        for (const [id, get] of SPOTS) {
+          const el = get(); if (!el || !el.offsetWidth) continue; const b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+          if (x < 0 || x > b.width || y < -18 || y > 12) continue;
+          const h = kept[id], n = h ? h.length : 0, c = n ? Math.floor(x / b.width * n) : 0; if (n && Math.max(...h.slice(Math.max(0, c - 5), c + 6)) < 0.8) return null;
+          return { id, x, f: x / b.width };
+        }
+        return null;
+      };
+      const brush = q => { poking = q.id; lastPoke = Date.now(); eng.postMessage({ poke: [q.id, q.x] }); const h = kept[q.id]; if (h) for (let i = 0; i < h.length; i++) if (Math.abs(i / h.length - q.f) * h.length * 3 < 30) h[i] = 0; };
+      addEventListener("pointerdown", (e) => { poking = ""; const q = e.isPrimary && e.button === 0 && snowAt(e); if (!q) return; e.stopPropagation(); brush(q); if (navigator.vibrate) navigator.vibrate(8); }, true);
+      addEventListener("pointermove", (e) => { if (!poking || !e.buttons) return; const q = snowAt(e); if (q) brush(q); }, true);
+      addEventListener("click", (e) => { if (!poking || Date.now() - lastPoke > 700) return; poking = ""; e.preventDefault(); e.stopPropagation(); }, true);
+      // gravità rispetto allo schermo, ricavata dall'orientamento del telefono
+      let gT = 0; addEventListener("deviceorientation", e => {
+        if (!eng || typeof e.gamma !== "number" || typeof e.beta !== "number") return; const n = performance.now(); if (n - gT < 30) return; gT = n;
+        const B = e.beta * Math.PI / 180, G = e.gamma * Math.PI / 180, a = (screen.orientation && screen.orientation.angle) || 0; let x = Math.cos(B) * Math.sin(G), y = Math.sin(B);
+        if (a === 90) [x, y] = [y, -x]; else if (a === 270) [x, y] = [-y, x]; else if (a === 180) [x, y] = [-x, -y];
+        eng.postMessage({ g: [x, y, Math.abs(Math.cos(B) * Math.cos(G))] });
       });
-      const cap = () => { document.body.classList.toggle("snow-on", on && !reduce && inSeason()); window.paintSnowCap(); };
-      addEventListener("resize", () => window.paintSnowCap());
-      cap(); start();
+      window.paintSnowCap();
     })();
   </script>
   <script>
