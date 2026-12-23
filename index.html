@@ -710,8 +710,12 @@
     .modal-bg.open { animation: fadeIn 0.2s ease; }
     @keyframes checkPop { 40% { transform: scale(1.28); } }
     @keyframes checkDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    html { background: var(--bg-bottom); }
     html.restoring body { visibility: hidden; }
+    html.no-anim *, html.no-anim *::before, html.no-anim *::after { animation: none !important; transition: none !important; }
     html.restoring #editModal, html.restoring #statDetail { visibility: visible; }
+    .brand-row { position: relative; z-index: 3; }
+    .head-right { z-index: 1; }
     .is-loading #queueList, .is-loading #availList, .is-loading #countPill, .is-loading #syncSub { visibility: hidden; }
     .swiped #viewQueue, .swiped #viewAvailable, .swiped #viewStats, .swiped #viewSettings { animation: none; }
     .swiped .bar > i { animation: none; }
@@ -2281,8 +2285,9 @@
       if (viewRestored || !items.length) return; viewRestored = true;
       try {
         const sv = sessionStorage.getItem("lf-stat"), sh = sessionStorage.getItem("lf-sheet");
+        if (sv || sh) { document.documentElement.classList.add("no-anim"); setTimeout(() => document.documentElement.classList.remove("no-anim"), 600); }
         if (sv && typeof openStatDetail === "function") openStatDetail(JSON.parse(sv));
-        if (sh && items.some(x => x.id === sh)) { window.openEdit(sh); editModal.style.animation = "none"; setTimeout(() => { editModal.style.animation = ""; }, 400); }
+        if (sh && items.some(x => x.id === sh)) window.openEdit(sh);
       } catch {}
       document.documentElement.classList.remove("restoring");
     }
@@ -3975,7 +3980,8 @@
         const hb = () => [document.getElementById("actBtn"), document.getElementById("homeMoreBtn")];
         // i tasti in alto (campanella e tre puntini) appartengono alla Lista: seguono la sua scheda
         const showHome = on => { document.getElementById("homeMoreBtn").hidden = !on; document.getElementById("actBtn").hidden = !(on && currentUser && spaceMode !== "private" && activeSharedId); };
-        const shift = x => hb().forEach(b => { b.style.transition = "none"; b.style.transform = x == null ? "" : `translateX(${x}px)`; });
+        const fade = x => x == null ? "" : String(Math.max(0, 1 - Math.abs(x) / (W0 * 0.4)));
+        const shift = x => hb().forEach(b => { b.style.transition = "none"; b.style.transform = x == null ? "" : `translateX(${x}px)`; b.style.opacity = fade(x); });
         const clean = () => { hb().forEach(b => { b.style.transition = "none"; b.style.transform = ""; b.style.opacity = ""; setTimeout(() => { b.style.transition = ""; }, 60); }); document.documentElement.style.overflowX = ""; [cur, nb].forEach(el => { if (el) { el.style.transform = ""; } }); if (nb) { nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; } if (cur && cur.parentElement) cur.parentElement.style.overflowX = ""; cur = nb = nbBtn = null; lock = 0; dir = 0; };
         document.addEventListener("touchstart", e => {
           ok = false; if (busy || e.touches.length !== 1) return;
@@ -4020,8 +4026,8 @@
           const a1 = c.animate([{ transform: c.style.transform || "none" }, { transform: `translateX(${to}px)` }], opt);
           if (n) n.animate([{ transform: n.style.transform || "none" }, { transform: `translateX(${go ? 0 : (dx < 0 ? W0 : -W0)}px)` }], opt);
           const nq = n && n.id === "viewQueue";
-          if (c.id === "viewQueue") hb().forEach(b => b.animate([{ transform: b.style.transform || "none" }, { transform: go ? `translateX(${to}px)` : "none" }], opt));
-          else if (nq) hb().forEach(b => b.animate([{ transform: b.style.transform || "none" }, { transform: go ? "none" : `translateX(${dx < 0 ? W0 : -W0}px)` }], opt));
+          if (c.id === "viewQueue") hb().forEach(b => b.animate([{ transform: b.style.transform || "none", opacity: b.style.opacity || 1 }, { transform: go ? `translateX(${to}px)` : "none", opacity: go ? 0 : 1 }], opt));
+          else if (nq) hb().forEach(b => b.animate([{ transform: b.style.transform || "none", opacity: b.style.opacity || 1 }, { transform: go ? "none" : `translateX(${dx < 0 ? W0 : -W0}px)`, opacity: go ? 1 : 0 }], opt));
           a1.onfinish = () => {
             hb().forEach(b => b.getAnimations().forEach(x => x.cancel()));
             c.getAnimations().forEach(x => x.cancel()); if (n) n.getAnimations().forEach(x => x.cancel());
