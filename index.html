@@ -741,6 +741,11 @@
       --tonal-3: color-mix(in srgb, var(--accent) 34%, var(--surface));
     }
     .chips-strip:has(#onlyMovieBtn) { margin-bottom: 8px; }
+    /* filtri e ordinamento sempre sulla stessa riga */
+    .chips-strip:has(#sortSelect) { flex-wrap: nowrap; }
+    .chips-strip:has(#sortSelect) .chips-left { flex-wrap: nowrap; flex: none; }
+    #sortSelect { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; }
+    @media (max-width: 400px) { .chips-strip:has(#sortSelect) .chip-btn { padding-left: 11px; padding-right: 11px; } .chips-strip:has(#sortSelect), .chips-strip:has(#sortSelect) .chips-left { gap: 6px; } #sortSelect { padding-left: 11px; padding-right: 30px; } }
     .brand-title { font-size: 1.75rem; letter-spacing: -0.03em; }
     .panel-title, .modal-title { font-size: 1.25rem; letter-spacing: -0.01em; }
 
@@ -1303,10 +1308,10 @@
           <button class="chip-btn" id="onlySagaBtn" type="button">Collezioni</button>
         </div>
         <select class="sort-select" id="sortSelect" aria-label="Ordina per">
-          <option value="priority">Ordina: Priorità</option>
-          <option value="recent">Ordina: Più recenti</option>
-          <option value="title">Ordina: Titolo (A-Z)</option>
-          <option value="status">Ordina: Disponibilità</option>
+          <option value="priority">↕ Priorità</option>
+          <option value="recent">↕ Recenti</option>
+          <option value="title">↕ Titolo</option>
+          <option value="status">↕ Stato</option>
         </select>
       </div>
 
@@ -2697,6 +2702,7 @@
         });
       } catch (e) { box.textContent = e.message; }
     });
+    let editExtras = null;
     async function applySaga(id, btn) {
       const box = document.getElementById("tmdbResults");
       btn.disabled = true;
@@ -2717,7 +2723,9 @@
       const box = document.getElementById("tmdbResults");
       btn.disabled = true;
       try {
-        const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), isSeries ? {} : { append_to_response: "credits" });
+        const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), { append_to_response: isSeries ? "aggregate_credits,watch/providers" : "credits,watch/providers" });
+        // attori, dove vederlo e collegamento a TMDB: si salvano insieme al resto
+        editExtras = extrasFrom(d, isSeries, id);
         document.getElementById("editTitle").value = d.title || d.name || document.getElementById("editTitle").value;
         document.getElementById("editYear").value = cleanYear((d.release_date || d.first_air_date || "").slice(0, 4));
         const dir = isSeries ? (d.created_by || []).map(x => x.name).join(", ")
@@ -3021,7 +3029,7 @@
       document.getElementById("editYear").value = cleanYear(item.year);
       document.getElementById("editDirector").value = item.director || "";
       { const ms = document.getElementById("menuSkip"); ms.textContent = item.skip ? "Rimetti in lista" : "Non recuperare"; ms.hidden = item.mediaType === "saga"; }
-      editPoster = cleanPoster(item.poster); editTmdbAt = Number(item.tmdbAt) || 0; editPlot = cleanPlot(item.plot); editSagaParts = []; paintPlot();
+      editExtras = null; editPoster = cleanPoster(item.poster); editTmdbAt = Number(item.tmdbAt) || 0; editPlot = cleanPlot(item.plot); editSagaParts = []; paintPlot();
       paintPoster(); paintTmdbBox(); paintTmdbNote(); paintInfo(item);
       document.getElementById("editRating").value = cleanRating(item.rating) || "";
       document.getElementById("editWith").value = item.withWho || "";
@@ -3150,7 +3158,7 @@
     const val = id => document.getElementById(id).value;
     function snap() {
       return JSON.stringify([val("editTitle"), val("editYear"), val("editDirector"), val("editWhere"), val("editWith"), val("editNotes"), val("editType"), val("editQuality"), val("editPriority"), val("editRating"),
-        document.getElementById("editAvailable").checked, [...editLabels].sort(), editList, [...editHave].sort(), [...editEpAv].sort(), editFilms, [...editFilmHave].sort(), editPoster]);
+        document.getElementById("editAvailable").checked, [...editLabels].sort(), editList, [...editHave].sort(), [...editEpAv].sort(), editFilms, [...editFilmHave].sort(), editPoster, editExtras ? editExtras.provAt : 0]);
     }
     // In sola lettura, toccare un campo bloccato attiva la modifica
     document.querySelector("#editModal .modal-card").addEventListener("click", (e) => {
@@ -3270,6 +3278,7 @@
         director: document.getElementById("editDirector").value.trim(),
         poster: editPoster,
         tmdbAt: editTmdbAt,
+        ...(editExtras && document.getElementById("editType").value !== "saga" ? { ...editExtras, tmdbTitle: true, metaAt: Date.now() } : {}),
         plot: editPlot,
         rating: cleanRating(document.getElementById("editRating").value),
         avLabels: avail ? [...editLabels] : [], avKind: "",
@@ -3390,9 +3399,26 @@
         document.getElementById("priorityInput").value = f.prio; document.getElementById("qualityInput").value = f.qual;
         return await uiAlert("Non è stato aggiunto. Riprova.");
       }
-      // scelto da un suggerimento: completa subito regista, trama, episodi ecc.
-      if (sm && sm.id && addKind !== "saga") applyToItem(colRef, { id: newRef.id, title, mediaType: addKind }, sm.id, addKind === "series").catch(() => {});
+      // completa subito attori, regista, trama, episodi ecc., anche se non si è toccato un suggerimento
+      if (addKind !== "saga") completeNew(colRef, { id: newRef.id, title, mediaType: addKind, year: addYear }, sm && sm.id).catch(() => {});
     });
+
+    async function completeNew(colRef, it, id) {
+      if (!tmdbKey()) return;
+      const isSeries = it.mediaType === "series";
+      if (!id) {
+        const found = (await tmdb(isSeries ? "/search/tv" : "/search/movie", { query: it.title, ...(it.year ? { [isSeries ? "first_air_date_year" : "year"]: it.year } : {}) })).results || [];
+        const top = found[0]; if (!top) return;
+        const nm = r => normTitle(r.title || r.name), same = found.filter(r => nm(r) === normTitle(it.title));
+        if (found.length === 1 || (same.length === 1 && nm(top) === normTitle(it.title))) id = top.id;
+        else {
+          // più titoli possibili: si sceglie, non si indovina
+          const picks = await uiReview([{ it, isSeries, cands: found.slice(0, 4) }]);
+          id = picks && picks[0] && picks[0].id; if (!id) return;
+        }
+      }
+      await applyToItem(colRef, it, id, isSeries);
+    }
 
     document.getElementById("searchQueueInput").addEventListener("input", (e) => {
       searchQueue = e.target.value;
