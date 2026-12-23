@@ -1173,12 +1173,12 @@
     .stat-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .pick-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; width: calc(100% + 32px); box-sizing: border-box; padding: 0 calc(50vw - min(41vw, 210px)) 6px; align-items: stretch; scrollbar-width: none; }
     .pick-deck::-webkit-scrollbar { display: none; }
-    .pick-slide { flex: 0 0 min(82vw, 420px); scroll-snap-align: center; display: flex; }
-    .pick-card { max-height: calc(100dvh - 130px); border-radius: 28px; overflow: hidden; background: var(--tonal-2); cursor: pointer; display: grid; grid-template-rows: auto 1fr; width: 100%; }
+    .pick-slide { min-width: 0; max-width: min(82vw, 420px); flex: 0 0 min(82vw, 420px); scroll-snap-align: center; display: flex; }
+    .pick-card { max-height: calc(100dvh - 130px); border-radius: 28px; overflow: hidden; background: var(--tonal-2); cursor: pointer; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; }
     .pick-poster { position: relative; height: clamp(90px, calc(100dvh - 500px), 300px); width: 100%; background: linear-gradient(160deg, var(--tonal-3), var(--tonal-1)); display: grid; place-items: center; font-size: 4rem; font-weight: 800; color: var(--muted); overflow: hidden; }
     .pick-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
     .pick-poster::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(to bottom, transparent, var(--tonal-2)); }
-    .pick-body { display: grid; align-content: start; gap: 12px; padding: 4px 18px 18px; }
+    .pick-body { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 4px 18px 18px; }
     .pick-body h3 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
     .pick-plot { margin: 0; font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     /* neve che si accumula sulla prima scheda (con la neve natalizia accesa); la forma la disegna paintSnowCap */
