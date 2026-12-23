@@ -1457,20 +1457,54 @@
     #editModal .modal-card:not(.locked) :is(#plotSec, #castSec, #provSec) { display: none; }
     /* passaggio tra lista, collezione e scheda */
     #editModal.still, #editModal.still .modal-card, #editModal.still .amb { animation: none !important; }
-    html:is(.vt-open, .vt-back)::view-transition { background: #000; }
-    html:is(.vt-open, .vt-back)::view-transition-group(root) { animation-duration: .24s; }
-    html:is(.vt-open, .vt-back)::view-transition-old(root), html:is(.vt-open, .vt-back)::view-transition-new(root) { mix-blend-mode: normal; animation-duration: .24s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); animation-fill-mode: both; }
-    html.vt-open::view-transition-old(root) { animation-name: vtDim; }
-    html.vt-open::view-transition-new(root) { animation-name: vtGrow, vtIn; animation-timing-function: cubic-bezier(.2, .8, .2, 1), linear; }
-    html.vt-back::view-transition-old(root) { z-index: 1; animation-name: vtShrink, vtOut; animation-duration: .21s; animation-timing-function: cubic-bezier(.3, .1, .2, 1), linear; }
-    html.vt-back::view-transition-new(root) { animation-name: vtUndim; }
-    html.vt-fade::view-transition-old(root), html.vt-fade::view-transition-new(root) { animation-duration: .14s; }
-    @keyframes vtGrow { from { clip-path: inset(var(--spot) round 20px); } to { clip-path: inset(0 0 0 0 round 0px); } }
-    @keyframes vtShrink { from { clip-path: inset(0 0 0 0 round 0px); } to { clip-path: inset(var(--spot) round 20px); } }
-    @keyframes vtIn { from { opacity: 0; } 35% { opacity: 1; } }
-    @keyframes vtOut { 60% { opacity: 1; } to { opacity: 0; } }
-    @keyframes vtDim { to { opacity: .5; } } /* sul nero: come scurire, ma più leggero di un filtro */
-    @keyframes vtUndim { from { opacity: .5; } }
+    /* Material 3 Expressive: la card diventa la scheda (e viceversa). Molla per le forme, dissolvenza breve per i contenuti */
+    :root { --sp-in: linear(0, 0.046, 0.152, 0.285, 0.422, 0.55, 0.663, 0.756, 0.831, 0.888, 0.931, 0.962, 0.983, 0.996, 1.005, 1.009, 1.011, 1.011, 1.01, 1.009, 1.007, 1.006, 1.004, 1.003, 1.002, 1.002, 1); --sp-out: linear(0, 0.044, 0.146, 0.273, 0.403, 0.524, 0.631, 0.72, 0.793, 0.851, 0.896, 0.929, 0.954, 0.971, 0.983, 0.991, 0.997, 1, 1.002, 1.003, 1.003, 1.003, 1.003, 1.002, 1.002, 1.001, 1); --sp-pop: linear(0, 0.068, 0.228, 0.422, 0.613, 0.777, 0.905, 0.995, 1.05, 1.077, 1.083, 1.077, 1.063, 1.047, 1.031, 1.018, 1.007, 1, 0.996, 0.993, 0.993, 0.994, 0.995, 0.996, 0.997, 0.999, 1); }
+    ::view-transition { pointer-events: none; background: var(--bg-top); }
+    html:is(.vt-open, .vt-back)::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--sp-in); }
+    html.vt-back::view-transition-group(*) { animation-duration: .36s; animation-timing-function: var(--sp-out); }
+    html:is(.vt-open, .vt-back)::view-transition-old(*), html:is(.vt-open, .vt-back)::view-transition-new(*) { mix-blend-mode: normal; animation-fill-mode: both; }
+    /* dietro: la lista arretra e si scurisce, poi torna avanti */
+    html.vt-open::view-transition-new(root), html.vt-back::view-transition-old(root) { display: none; }
+    html.vt-open::view-transition-old(root) { animation: vtAway .42s var(--sp-in) both; }
+    html.vt-back::view-transition-new(root) { animation: vtNear .36s var(--sp-out) both; }
+    @keyframes vtAway { to { transform: scale(.93); opacity: .35; } }
+    @keyframes vtNear { from { transform: scale(.93); opacity: .35; } }
+    /* il contenitore */
+    ::view-transition-image-pair(vtcard) { overflow: hidden; }
+    html.vt-open::view-transition-image-pair(vtcard) { animation: vtRound .42s var(--sp-in) both; }
+    html.vt-back::view-transition-image-pair(vtcard) { animation: vtRoundB .36s var(--sp-out) both; }
+    @keyframes vtRound { from { border-radius: var(--vr, 24px); background: var(--vb, var(--bg-top)); } 40% { border-radius: 44px; } to { border-radius: 0; background: var(--bg-top); } }
+    @keyframes vtRoundB { from { border-radius: 0; background: var(--bg-top); } 25% { border-radius: 44px; } to { border-radius: var(--vr, 24px); background: var(--vb, var(--bg-top)); } }
+    @keyframes vtRoundPB { from { border-radius: 0; } 25% { border-radius: 44px 44px 0 0; } to { border-radius: var(--vp, 12px); } }
+    @keyframes vtRoundP { from { border-radius: var(--vp, 12px); } 40% { border-radius: 44px 44px 0 0; } to { border-radius: 0; } }
+    html.vt-open::view-transition-old(vtcard) { animation: vtHide .09s linear both; }
+    html.vt-open::view-transition-new(vtcard) { animation: vtShow .15s .02s linear both; }
+    html.vt-back::view-transition-old(vtcard) { animation: vtHide .14s linear both; }
+    html.vt-back::view-transition-new(vtcard) { animation: vtShow .16s .07s linear both; }
+    /* la locandina è una sola: cresce dalla card fino in cima alla scheda */
+    ::view-transition-image-pair(vtposter) { overflow: hidden; }
+    html.vt-open::view-transition-image-pair(vtposter) { animation: vtRoundP .42s var(--sp-in) both; }
+    html.vt-back::view-transition-image-pair(vtposter) { animation: vtRoundPB .36s var(--sp-out) both; }
+    ::view-transition-old(vtposter), ::view-transition-new(vtposter) { height: 100%; object-fit: cover; }
+    html.vt-open::view-transition-old(vtposter) { animation: vtHide .07s .02s linear both; }
+    html.vt-open::view-transition-new(vtposter) { animation: vtShow .05s linear both; }
+    html.vt-back::view-transition-old(vtposter) { animation: vtHide .08s .17s linear both; }
+    html.vt-back::view-transition-new(vtposter) { animation: vtShow .06s .15s linear both; }
+    /* titolo e tasti entrano per ultimi, con un piccolo rimbalzo */
+    html.vt-open::view-transition-new(vthero) { animation: vtRise .46s .05s var(--sp-pop) both, vtShow .14s .07s linear both; }
+    html.vt-open::view-transition-new(vthead) { animation: vtShow .14s .1s linear both; }
+    html.vt-back::view-transition-old(vthero), html.vt-back::view-transition-old(vthead) { animation: vtHide .07s linear both; }
+    /* barra in basso e «+»: scendono all'apertura, risalgono alla chiusura */
+    html.vt-open::view-transition-old(vtnav), html.vt-open::view-transition-old(vtfab) { animation: vtDrop .16s cubic-bezier(.3, 0, .8, .4) both; }
+    html.vt-back::view-transition-new(vtnav) { animation: vtLift .4s .03s var(--sp-pop) both; }
+    html.vt-back::view-transition-new(vtfab) { animation: vtPop .4s .07s var(--sp-pop) both; }
+    @keyframes vtDrop { to { transform: translateY(240px); } }
+    @keyframes vtLift { from { transform: translateY(130px); } }
+    @keyframes vtPop { from { transform: scale(0); } }
+    @keyframes vtRise { from { transform: translateY(56px) scale(.94); } }
+    @keyframes vtShow { from { opacity: 0; } }
+    @keyframes vtHide { to { opacity: 0; } }
+    html.vt-fade::view-transition-group(*), html.vt-fade::view-transition-old(*), html.vt-fade::view-transition-new(*) { animation-duration: .14s; }
     /* ==== Card della lista: locandina a sinistra, spunta a destra ==== */
     :root { --k-movie: #b3a0f0; --k-series: #5ec8c4; --k-saga: #f0a06e; }
     [data-mode="light"] { --k-movie: #6d55c4; --k-series: #14817d; --k-saga: #b75a1f; }
@@ -1531,24 +1565,45 @@
     /* ==== Card: la locandina si scioglie nel colore di priorità ==== */
     .movie-card, [data-mode="light"] body .movie-card, .movie-card:is(.tone-red, .tone-yellow, .tone-green, .tone-low), [data-mode="light"] body .movie-card:is(.tone-red, .tone-yellow, .tone-green, .tone-low) { background: var(--to); }
     .movie-card.selected, [data-mode="light"] body .movie-card.selected { background: color-mix(in srgb, var(--accent) 48%, var(--surface)); }
-    .movie-card { isolation: isolate; padding: 6px 14px 6px 0; gap: 14px; min-height: 100px; --veil: color-mix(in srgb, var(--bg-top) 46%, transparent); }
-    [data-mode="light"] .movie-card { --veil: rgba(255, 255, 255, .5); }
-    .movie-card .art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; opacity: 0; transition: opacity .3s ease; }
-    .movie-card.lit .art { opacity: 1; }
-    .movie-card.lit::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(96deg in oklab, var(--veil) 12%, color-mix(in oklab, var(--to) 62%, transparent) 40%, var(--to) 72%); }
-    .movie-card.selected .art, .movie-card.selected::after { display: none; }
+    .movie-card { isolation: isolate; padding: 6px 14px 6px 0; gap: 14px; min-height: 100px; }
+    .movie-card .art { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
+    /* sfocata in piccolo e ingrandita, come nella scheda film */
+    .art i { position: absolute; left: -10%; top: -20%; width: 12%; height: 14%; transform: scale(10); transform-origin: 0 0; background-size: 100% 100%; filter: blur(1.6px) saturate(1.9) brightness(.62); }
+    [data-mode="light"] .art i { filter: blur(1.6px) saturate(1.7); }
+    .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(96deg in oklab, transparent 16%, color-mix(in oklab, var(--to) 55%, transparent) 46%, var(--to) 80%); }
+    [data-mode="light"] .art::after { background: linear-gradient(96deg in oklab, rgba(255, 255, 255, .5) 16%, color-mix(in oklab, var(--to) 68%, transparent) 46%, var(--to) 80%); }
+    .movie-card.selected .art { display: none; }
     .movie-card:not(.no-poster) .thumb-btn, .movie-card:not(.no-poster) .thumb-btn:has(.ico) { align-self: stretch; width: 68px; height: auto; margin: -6px 0; border-radius: 0; border-top-left-radius: inherit; border-bottom-left-radius: inherit; }
     .movie-card:not(.no-poster) { border-top-left-radius: 8px; }
-    .movie-card.lit .thumb-btn { background: none; }
-    .movie-card.lit .thumb-btn .ico { display: none; }
     .movie-card .thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
     .movie-card.no-poster { padding-left: 9px; min-height: 76px; }
     .cards > .movie-card:first-child, .cards > .movie-card:first-child .thumb-btn { border-top-left-radius: 24px; } .cards > .movie-card:last-child, .cards > .movie-card:last-child .thumb-btn { border-bottom-left-radius: 24px; }
-    /* seconda riga solo di testo: un pallino colorato al posto dell'etichetta piena */
-    .card-line { flex-wrap: nowrap; } .card-line .kind { flex: none; } .facts { color: color-mix(in srgb, var(--text) 82%, transparent); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .card-tags { flex-wrap: nowrap; min-height: 20px; margin-top: 4px; font-size: .82rem; line-height: 20px; color: color-mix(in srgb, var(--text) 82%, transparent); }
-    .card-tags .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .card-tags .dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c); }
+    /* un solo tipo di etichetta: stessa forma, col colore del tipo; quelle personali tengono il loro */
+    :is(.movie-title, .pick-body h3) .yr { line-height: 1; font-size: .88em; font-weight: 500; white-space: nowrap; color: color-mix(in srgb, var(--text) 74%, transparent); }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px 5px; }
+    .tag { max-width: 100%; padding: 3px 9px; border-radius: 99px; font-size: .76rem; font-weight: 700; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--k, var(--text)) 88%, var(--text)); background: color-mix(in srgb, var(--k, var(--text)) 13%, var(--bg-top)); }
+    [data-mode="light"] .tag { color: color-mix(in srgb, var(--k, var(--text)) 78%, #1f1522); background: color-mix(in srgb, var(--k, var(--text)) 12%, #fff); }
+    .card-note { display: block; margin-top: 4px; line-height: 20px; }
+    .hero .tags { justify-content: center; gap: 6px; margin-top: 10px; } .hero .tag { padding: 5px 13px; font-size: .84rem; }
+    /* «Scegli per me»: la locandina si scioglie nel suo stesso sfondo sfocato, come le card della lista */
+    .pick-card { position: relative; isolation: isolate; grid-template-rows: auto 1fr; border-radius: 32px; background: color-mix(in srgb, var(--accent) 19%, var(--surface)); }
+    [data-mode="light"] body .pick-card { background: color-mix(in srgb, var(--accent) 24%, #fff); }
+    .pick-card .art { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+    .pick-card .art::after, [data-mode="light"] .pick-card .art::after { background: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--bg-top) 50%, transparent)); }
+    [data-mode="light"] .pick-card .art::after { background: rgba(255, 255, 255, .55); }
+    .pick-poster { height: clamp(110px, calc(100dvh - 530px), 420px); background: none; }
+    .pick-poster:not(:has(img)) { background: linear-gradient(160deg, color-mix(in srgb, var(--k) 30%, transparent), transparent); color: var(--k); }
+    .pick-poster img { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
+    .pick-poster::after { display: none; }
+    .pick-body { gap: 14px; padding: 2px 20px 22px; } .pick-body h3 { font-size: 1.5rem; line-height: 1.15; } .pick-body .tags { gap: 5px; margin-top: -4px; } .pick-body .tag { padding: 4px 11px; font-size: .8rem; }
+    .pick-body .muted { color: color-mix(in srgb, var(--text) 76%, transparent); } .pick-plot { color: color-mix(in srgb, var(--text) 92%, transparent); }
+    /* menu sopra lo sfondo sfocato: tinta piena e chiara, così si staccano */
+    .dlg-bg, .pm { background: color-mix(in srgb, var(--bg-bottom) 62%, transparent); }
+    .pm-box { filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35)); }
+    .pm-box button { background: color-mix(in srgb, var(--accent) 46%, var(--surface)); }
+    [data-mode="light"] body .pm-box button { background: color-mix(in srgb, var(--accent) 36%, #fff); }
+    .pm-box button.danger { color: #ffc2cd; } [data-mode="light"] body .pm-box button.danger { color: #9c1b3a; }
+    .dlg { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); } [data-mode="light"] body .dlg { background: color-mix(in srgb, var(--accent) 14%, #fff); }
     /* la neve si spala col dito: lì sopra la lista non scorre */
     .snow-grip { position: absolute; z-index: 4; left: 0; right: 0; top: -20px; height: 34px; touch-action: none; } .snow-grip[hidden] { display: none; }
     /* le card fuori schermo non si disegnano: scorrimento e aperture più pronti con liste lunghe */
@@ -1746,6 +1801,7 @@
       <header class="hero">
         <textarea id="editTitle" rows="1" aria-label="Titolo" placeholder="Titolo"></textarea>
         <div class="hero-meta" id="heroMeta"></div>
+        <div class="tags" id="heroTags"></div>
         <div class="stars" id="stars" role="group" aria-label="Voto">
           <button type="button" data-star="1" aria-label="1 stelle">★</button><button type="button" data-star="2" aria-label="2 stelle">★</button><button type="button" data-star="3" aria-label="3 stelle">★</button><button type="button" data-star="4" aria-label="4 stelle">★</button><button type="button" data-star="5" aria-label="5 stelle">★</button>
         </div>
@@ -2217,9 +2273,9 @@
     // Riga sotto il titolo e stelle del voto
     function paintHero() {
       const val = id => document.getElementById(id).value.trim();
-      const type = { series: "Serie TV", saga: "Collezione" }[val("editType")] || "Film";
-      document.getElementById("heroMeta").textContent =
-        [val("editYear"), type, val("editDirector"), val("editQuality")].filter(Boolean).join(" · ");
+      const kind = ["series", "saga"].includes(val("editType")) ? val("editType") : "movie", pr = val("editPriority");
+      document.getElementById("heroMeta").textContent = [val("editYear"), val("editDirector")].filter(Boolean).join(" · ");
+      document.getElementById("heroTags").innerHTML = [[{ series: "Serie", saga: "Collezione" }[kind] || "Film", `var(--k-${kind})`], [val("editQuality")], [{ ALTA: "Alta", MEDIA: "Media", BASSA: "Bassa" }[pr] || "", { ALTA: "var(--high-prio)", MEDIA: "var(--med-prio)", BASSA: "var(--low-prio)" }[pr]]].filter(x => x[0]).map(([t, c]) => `<span class="tag"${c ? ` style="--k:${c}"` : ""}>${esc(t)}</span>`).join("");
       const rating = Number(val("editRating"));
       document.querySelectorAll("#stars button").forEach(b => b.classList.toggle("on", Number(b.dataset.star) <= rating));
     }
@@ -2564,7 +2620,6 @@
       const rawPrio = effPrio(item);
       const prio = ["ALTA", "MEDIA", "BASSA"].includes(rawPrio) ? rawPrio : "";
       const kind = ["series", "saga"].includes(item.mediaType) ? item.mediaType : "movie";
-      const extraText = [String(item.where || "").trim(), String(item.notes || "").trim()].filter(Boolean).join(" • ");
 
       let toneClass = "tone-blue";
       if (done) toneClass = "tone-green";
@@ -2576,25 +2631,22 @@
       const total = seasons.reduce((a, b) => a + b, 0);
       const prog = kind === "saga" && cleanFilms(item.films).length ? sagaProgress(item) : null;
       const rating = cleanRating(item.rating);
-      // riga sotto il titolo: tipo a colori e dati essenziali; priorità e disponibilità le dicono il colore e la spunta
-      const facts = [cleanYear(item.year), String(item.quality || "").trim(), total ? `${cleanHave(item.have, seasons).length}/${total} ep.` : "", prog ? `${prog.have}/${prog.total} film` : "", rating ? "★".repeat(rating) : ""].filter(Boolean).map(esc).join(" · ");
+      // sotto il titolo solo etichette, tutte uguali; priorità e disponibilità le dicono il colore e la spunta
+      const tag = (t, c) => t ? `<span class="tag"${c ? ` style="--k:${c}"` : ""}>${esc(t)}</span>` : "", year = cleanYear(item.year);
       const parent = item.saga && kind !== "saga" ? items.find(x => x.id === item.saga) : null;
-      const tags = [
-        item.skip ? "Escluso" : "",
-        ...(done ? itemLabels(item).map(l => `<i class="dot" style="--c:${labelColor(l)}"></i>${esc(l)}`) : []),
-        parent ? esc(cardTitle(parent)) : "",
-        extraText ? esc(extraText) : ""
-      ].filter(Boolean).join(" · ");
+      const tags = tag({ series: "Serie", saga: "Collezione" }[kind] || "Film", `var(--k-${kind})`) + tag(String(item.quality || "").trim()) + tag(total ? `${cleanHave(item.have, seasons).length}/${total} ep.` : "") + tag(prog ? `${prog.have}/${prog.total} film` : "") + tag(rating ? "★".repeat(rating) : "")
+        + (done ? itemLabels(item).map(l => tag(l, labelColor(l))).join("") : "") + tag(String(item.where || "").trim()) + (parent ? tag(cardTitle(parent), "var(--k-saga)") : "") + (item.skip ? tag("Escluso") : "");
+      const note = String(item.notes || "").trim();
       const poster = cleanPoster(item.poster), tick = `<svg class="ico" style="width:18px; height:18px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
       return `
         <div class="movie-card${poster ? "" : " no-poster"} kind-${kind}${selMode ? " selectable" : ""}${selMode && selected.has(item.id) ? " selected" : ""} ${toneClass} ${done ? "is-done" : ""}${item.skip ? " is-skip" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" data-id="${item.id}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
-          ${poster ? `<canvas class="art" width="96" height="26" data-p="${poster}" aria-hidden="true"></canvas>` : ""}
-          <button class="thumb-btn kind-${kind}" type="button" aria-label="Apri la scheda" onclick="openEdit('${item.id}')"><svg class="ico" viewBox="0 0 24 24">${TYPE_ICO[kind]}</svg>${poster ? `<img src="https://image.tmdb.org/t/p/w154${poster}" alt="" loading="lazy" data-tp="${poster}" onerror="this.remove()" />` : ""}</button>
+          ${poster ? `<span class="art" aria-hidden="true"><i style="background-image:url(https://image.tmdb.org/t/p/w154${poster})"></i></span>` : ""}
+          <button class="thumb-btn kind-${kind}" type="button" aria-label="Apri la scheda" onclick="openEdit('${item.id}')"><svg class="ico" viewBox="0 0 24 24">${TYPE_ICO[kind]}</svg>${poster ? `<img src="https://image.tmdb.org/t/p/w154${poster}" alt="" loading="lazy" onerror="noPoster(this)" />` : ""}</button>
           <div class="movie-body" role="button" tabindex="0" style="cursor:pointer;" onclick="openEdit('${item.id}')">
-            <div class="movie-title">${esc(cardTitle(item))}</div>
-            <div class="card-line"><span class="kind kind-${kind}">${{ series: "Serie", saga: "Collezione" }[kind] || "Film"}</span>${facts ? `<span class="facts">${facts}</span>` : ""}<span class="sr">${done ? "Disponibile" : prio ? `Priorità ${prio.toLowerCase()}` : ""}</span></div>
-            ${tags ? `<div class="card-tags"><span class="tx">${tags}</span></div>` : ""}
+            <div class="movie-title">${esc(cardTitle(item))}${year ? ` <span class="yr">${esc(year)}</span>` : ""}</div>
+            <div class="tags">${tags}<span class="sr">${done ? "Disponibile" : prio ? `Priorità ${prio.toLowerCase()}` : ""}</span></div>
+            ${note ? `<span class="card-note">${esc(note)}</span>` : ""}
           </div>
           ${selMode ? `<span class="check-box sel-box${selected.has(item.id) ? " on" : ""}" aria-hidden="true">${selected.has(item.id) ? tick : ""}</span>` : `<button class="check-box" type="button" aria-label="Segna disponibile" aria-pressed="${done}" onclick="toggleDone('${item.id}', ${!done})">${done ? tick : ""}</button>`}
         </div>
@@ -2606,7 +2658,7 @@
       const key = html.replace(/ anim-(enter|toggled)/g, "");
       if (el.lastKey === key) return;
       el.lastKey = key;
-      el.innerHTML = html; el.querySelectorAll(".art").forEach(c => { const a = arts.get(c.dataset.p); if (a) putArt(c, a); });
+      el.innerHTML = html;
       if ((el.id === "queueList" || el.id === "availList") && window.paintSnowCap) window.paintSnowCap(); // la neve nasce insieme alla scheda, senza comparire dopo
     }
 
@@ -2641,7 +2693,6 @@
         // la neve posata è un canvas: nella copia diventa un'immagine, così durante la ricarica non sparisce
         const pl = document.body.querySelectorAll("canvas.pile"), pd = c.querySelectorAll("canvas.pile");
         pl.forEach((e, i) => { try { if (!e.offsetWidth) return; const t = document.createElement("canvas"); t.width = e.width; t.height = e.height; t.getContext("2d").drawImage(e, 0, 0); const im = document.createElement("img"); im.className = "pile"; im.alt = ""; im.style.cssText = e.style.cssText; im.src = t.toDataURL(); pd[i].replaceWith(im); } catch {} });
-        c.querySelectorAll("canvas.art").forEach(e => { const im = document.createElement("img"); im.className = "art"; im.alt = ""; im.src = "https://image.tmdb.org/t/p/w154" + e.dataset.p; const k = document.createElement("span"); k.className = "art"; k.style.overflow = "hidden"; im.style.cssText = "inset:-14px; width:calc(100% + 28px); height:calc(100% + 28px); filter:blur(14px) saturate(1.7);"; k.append(im); e.replaceWith(k); });
         c.querySelectorAll("script, canvas, #bootShot, #addSheet, .pm").forEach(e => e.remove());
         sessionStorage.setItem("lf-shot", JSON.stringify({ html: c.innerHTML, cls: document.body.className, y: window.scrollY }));
       } catch {}
@@ -2958,19 +3009,8 @@
       tints[p] = [t.h, t.s]; clearTimeout(tintSave);
       tintSave = setTimeout(() => { try { const used = new Set(items.map(x => x.poster)); localStorage.setItem("lf-tints", JSON.stringify(Object.fromEntries(Object.entries(tints).filter(([k]) => used.has(k))))); } catch {} }, 1500);
     }
-    // lo sfondo della card è la locandina stessa, sfocata: basta disegnarla in piccolo, senza leggerne i colori
-    const arts = new Map();
-    function putArt(c, a) { c.getContext("2d").drawImage(a, 0, 0); c.closest(".movie-card").classList.add("lit"); }
-    document.addEventListener("load", (e) => {
-      const im = e.target; if (!(im instanceof HTMLImageElement) || !im.dataset.tp) return;
-      const c = im.closest(".movie-card")?.querySelector("canvas.art"), p = im.dataset.tp; if (!c) return;
-      let a = arts.get(p);
-      if (!a) {
-        const t = document.createElement("canvas"); t.width = 12; t.height = 8; const q = t.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(im, 0, 0, 12, 8);
-        a = document.createElement("canvas"); a.width = 96; a.height = 26; const x = a.getContext("2d"); x.imageSmoothingQuality = "high"; x.filter = "blur(4px) saturate(1.7)"; x.drawImage(t, -10, -8, 116, 42); arts.set(p, a);
-      }
-      putArt(c, a);
-    }, true);
+    // locandina non raggiungibile: la card torna quella con l'icona
+    window.noPoster = im => { const c = im.closest(".movie-card"); im.remove(); if (c) { c.classList.add("no-poster"); c.querySelector(".art")?.remove(); } };
     function sampleTint(p) {
       const t = getTint(p); if (t) return Promise.resolve(t);
       return new Promise(done => {
@@ -2985,7 +3025,7 @@
     }
     // in lettura restano solo le informazioni compilate e non già scritte sotto il titolo
     function paintTiles() {
-      let shown = 0; const dup = ["editYear", "editDirector", "editType", "editQuality"];
+      let shown = 0; const dup = ["editYear", "editDirector", "editType", "editQuality", "editPriority"];
       editModal.querySelectorAll(".tile").forEach(t => { const f = t.querySelector("input, select"), nil = !String(f.value).trim() || dup.includes(f.id); t.classList.toggle("nil", nil); if (!nil) shown++; });
       document.getElementById("infoSec").classList.toggle("nil", !shown);
       document.getElementById("noteSec").classList.toggle("nil", !document.getElementById("editNotes").value.trim());
@@ -3451,15 +3491,25 @@
     function setSpot(el) {
       const r = el && el.isConnected ? el.getBoundingClientRect() : null;
       if (!r || !r.height || r.bottom < 60 || r.top > innerHeight - 40) return false;
-      document.documentElement.style.setProperty("--spot", `${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px`);
+document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRadius || "24px");
+      const cs = getComputedStyle(el).backgroundColor; document.documentElement.style.setProperty("--vb", /, 0\)$|transparent/.test(cs) ? "transparent" : cs);
       return true;
     }
+    // elementi che si trasformano: stesso nome prima e dopo
+    let vtEls = [];
+    const vtName = (el, n) => { if (el) { el.style.viewTransitionName = n; vtEls.push(el); } };
+    const vtClear = () => { vtEls.forEach(e => { e.style.viewTransitionName = ""; }); vtEls = []; };
+    const thumbOf = el => { const im = el && el.querySelector("img"); return im && im.complete && im.naturalWidth && im.offsetWidth ? im : null; };
+    const coverSeen = () => { const b = document.getElementById("backdrop"); return !b.hidden && editModal.querySelector(".modal-card").scrollTop < 240; };
+    const nameSrc = (el, img) => { vtName(el, "vtcard"); if (img) { const t = thumbOf(el); document.documentElement.style.setProperty("--vp", getComputedStyle(t.parentElement).borderRadius); vtName(t, "vtposter"); } if (el.closest(".cards")) { vtName(document.querySelector(".floating-nav-wrap"), "vtnav"); vtName(document.getElementById("fabAdd"), "vtfab"); } };
+    const nameSheet = img => { vtName(editModal, "vtcard"); if (img && coverSeen()) vtName(document.getElementById("backdrop"), "vtposter"); vtName(editModal.querySelector(".modal-head"), "vthead"); if (editModal.querySelector(".modal-card").scrollTop < 120) vtName(editModal.querySelector(".hero"), "vthero"); };
     // change() cambia la schermata; se restituisce false il punto d'arrivo non è visibile e resta una semplice dissolvenza
-    function morph(kind, change) {
+    function morph(kind, before, change) {
+      vtClear(); before();
       const root = document.documentElement; root.classList.remove("vt-open", "vt-back", "vt-fade"); root.classList.add(kind); editModal.classList.add("still");
-      const t = document.startViewTransition(() => { if (change() === false) { root.classList.remove(kind); root.classList.add("vt-fade"); } });
+      const t = document.startViewTransition(() => { vtClear(); if (change() === false) { root.classList.remove(kind); root.classList.add("vt-fade"); } });
       t.ready.catch(() => {});
-      t.finished.catch(() => {}).then(() => { if (morph.now === t) root.classList.remove("vt-open", "vt-back", "vt-fade"); });
+      t.finished.catch(() => {}).then(() => { if (morph.now === t) { root.classList.remove("vt-open", "vt-back", "vt-fade"); vtClear(); } });
       morph.now = t;
     }
     window.openEdit = function(id, from) {
@@ -3489,10 +3539,12 @@
       // subito, prima dell'animazione: un «indietro» immediato deve trovare qualcosa da chiudere
       opening = id; if (!history.state?.sheet) history.pushState({ sheet: true }, "");
       if (canMorph() && (dirBack ? wasOpen : setSpot(src))) {
-        morph(dirBack ? "vt-back" : "vt-open", () => {
+        const img = !dirBack && !!thumbOf(src);
+        morph(dirBack ? "vt-back" : "vt-open", () => dirBack ? nameSheet(false) : nameSrc(src, img && !!cleanPoster(item.poster)), () => {
           if (opening !== id) return false; // chiusa prima ancora di aprirsi
-          go(); if (!dirBack) return true;
-          return setSpot(spot && (spot.row !== undefined && spot.row !== null ? document.querySelector(`#filmList .film-row[data-i="${CSS.escape(spot.row)}"]`) : spot.open ? document.querySelector(`#actorList [data-open-id="${CSS.escape(spot.open)}"]`) : null));
+          go(); if (!dirBack) { nameSheet(img); return true; }
+          const to = (spot && (spot.row !== undefined && spot.row !== null ? document.querySelector(`#filmList .film-row[data-i="${CSS.escape(spot.row)}"]`) : spot.open ? document.querySelector(`#actorList [data-open-id="${CSS.escape(spot.open)}"]`) : null));
+          if (!setSpot(to)) return false; nameSrc(to, false); return true;
         });
       } else { editModal.classList.toggle("still", swapping); go(); if (swapping) playCls(dirBack ? "slide-back" : "slide-fwd", 420); }
     };
@@ -3562,7 +3614,8 @@
       const box = statDetail.hidden ? document : statDetail, back = was && canMorph() ? [...box.querySelectorAll(`.movie-card[data-id="${CSS.escape(was)}"], [data-act-id="${CSS.escape(was)}"], .pick-card[data-open-id="${CSS.escape(was)}"]`)].find(x => x.offsetParent) : null;
       if (back && setSpot(back)) {
         leaving = true; resetStatusColor(); document.body.style.overflow = "";
-        morph("vt-back", () => { if (leaving) { leaving = false; editModal.classList.remove("open", "closing", "still"); } return setSpot(back); });
+        const img = !!thumbOf(back) && coverSeen();
+        morph("vt-back", () => nameSheet(img), () => { if (leaving) { leaving = false; editModal.classList.remove("open", "closing", "still"); } if (!setSpot(back)) return false; nameSrc(back, img); return true; });
         return;
       }
       editModal.classList.remove("still");
@@ -4192,12 +4245,13 @@
         const box = document.getElementById("statDetailList"), list = statView.ids.map(id => items.find(x => x.id === id)).filter(Boolean);
         const slide = it => {
           const f = Array.isArray(it.prov) ? it.prov : [], bb = Array.isArray(it.provB) ? it.provB : [], pp = cleanPoster(it.poster), cs = castStrip(it);
-          const tag = t => `<span style="background:var(--tonal-3); padding:5px 11px; border-radius:999px; font-weight:700; font-size:.8rem;">${esc(t)}</span>`;
-          const meta = [it.mediaType === "series" ? "Serie" : "Film", cleanYear(it.year), it.priority && String(it.priority).toUpperCase()].filter(Boolean).map(tag).join("") + itemLabels(it).map(l => `<span style="background:color-mix(in srgb, ${labelColor(l)} 45%, var(--surface)); padding:5px 11px; border-radius:999px; font-weight:700; font-size:.8rem;">${esc(l)}</span>`).join("");
-          const where = it.provAt ? `<div><small class="muted">Dove vederlo</small><div style="font-weight:700;">${f.length || bb.length ? esc(f.join(", ") || bb.join(", ")) : "Non in streaming in Italia"}</div></div>` : "";
-          return `<div class="pick-slide"><div class="pick-card" data-open-id="${esc(it.id)}">
+          const kind = ["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie", year = cleanYear(it.year), prio = isItemAvailable(it) ? "" : effPrio(it);
+          const tag = (t, c) => t ? `<span class="tag"${c ? ` style="--k:${c}"` : ""}>${esc(t)}</span>` : "", list0 = f.length ? f : bb;
+          const meta = tag({ series: "Serie", saga: "Collezione" }[kind] || "Film", `var(--k-${kind})`) + tag(String(it.quality || "").trim()) + tag({ ALTA: "Alta", MEDIA: "Media", BASSA: "Bassa" }[prio] || "", { ALTA: "var(--high-prio)", MEDIA: "var(--med-prio)", BASSA: "var(--low-prio)" }[prio]) + (isItemAvailable(it) ? itemLabels(it).map(l => tag(l, labelColor(l))).join("") : "");
+          const where = it.provAt ? `<div><small class="muted">Dove vederlo</small>${list0.length ? `<div class="tags" style="margin-top:5px;">${list0.map(x => tag(x)).join("")}</div>` : `<div style="font-weight:600;">Non in streaming in Italia</div>`}</div>` : "";
+          return `<div class="pick-slide"><div class="pick-card kind-${kind}" data-open-id="${esc(it.id)}">${pp ? `<span class="art" aria-hidden="true"><i style="background-image:url(https://image.tmdb.org/t/p/w154${pp})"></i></span>` : ""}
             <div class="pick-poster">${pp ? `<img src="https://image.tmdb.org/t/p/w342${pp}" alt="" loading="lazy">` : `<span>${esc((it.title || "?").slice(0, 1).toUpperCase())}</span>`}</div>
-            <div class="pick-body"><h3>${esc(it.title)}</h3><div style="display:flex; flex-wrap:wrap; gap:6px;">${meta}</div>
+            <div class="pick-body"><h3>${esc(cardTitle(it))}${year ? ` <span class="yr">${esc(year)}</span>` : ""}</h3><div class="tags">${meta}</div>
               ${it.plot ? `<p class="pick-plot">${esc(it.plot)}</p>` : ""}${cs ? `<div><small class="muted">Cast</small><div class="cast-strip" style="margin-top:6px;">${cs}</div></div>` : ""}${where}</div></div></div>`;
         };
         setCards(box, list.length ? `<div class="pick-wrap"><div class="pick-deck">${list.map(slide).join("")}</div></div>` : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
@@ -4705,7 +4759,7 @@
           ang += (angT - ang) * Math.min(1, dt * 9);
           for (const p of piles.values()) { if (!p.live) continue; step(p, dt); if (p.dirty) drawPile(p); }
           const k = dark ? 0.8 : 1.25, side = Math.sin(ang), wind = (Math.sin(t * 0.00021) + 0.6 * Math.sin(t * 0.00053 + 2)) * 9;
-          bx.clearRect(0, 0, W, H);
+          bx.setTransform(D, 0, 0, D, 0, 0); bx.clearRect(0, 0, W + 2, H + 2); // la scala si reimposta sempre: il telefono può azzerarla quando riprende la memoria grafica
           for (const f of flakes) {
             f.y += f.v * dt * (flip ? -1 : 1); f.x += (Math.sin(t * 0.001 * f.s + f.p) * f.d + wind * f.z + side * 120 * f.z) * dt;
             if (f.y > H + 6) { f.y = -6; f.x = rnd() * W; } else if (f.y < -8) f.y = H + 5; if (f.x < -6) f.x = W + 6; else if (f.x > W + 6) f.x = -6;
@@ -4713,12 +4767,12 @@
             bx.beginPath(); bx.arc(f.x, f.y, f.r * k, 0, 6.283); bx.globalAlpha = f.a; bx.fillStyle = dark ? "#fff" : "#a9c0ea"; bx.fill(); bx.globalAlpha = 1;
           }
           if (bits.length || frontOn) {
-            fx.clearRect(0, 0, W, H); const ax = 1050 * Math.sin(ang), ay = 1050 * Math.cos(ang) * (flip ? -1 : 1);
+            fx.setTransform(D, 0, 0, D, 0, 0); fx.clearRect(0, 0, W + 2, H + 2); const ax = 1050 * Math.sin(ang), ay = 1050 * Math.cos(ang) * (flip ? -1 : 1);
             bits = bits.filter(q => { q.vx += (ax * 0.55 - q.vx * 1.1) * dt; q.vy += (ay * 0.75 - q.vy * 0.9) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a -= dt * 0.45; if (q.a <= 0 || q.y > H + 8 || q.y < -20 || q.x < -20 || q.x > W + 20) return false;
               fx.globalAlpha = Math.min(1, q.a * 1.6); fx.beginPath(); fx.arc(q.x, q.y, q.r, 0, 6.283); fx.fillStyle = dark ? "#fff" : "#b9cdf1"; fx.fill(); return true; });
             fx.globalAlpha = 1; if (!!bits.length !== frontOn) { frontOn = !!bits.length; self.postMessage({ front: frontOn }); }
           }
-          if (t - sent > 2500) { sent = t; const o = {}; let any = false; for (const [id, p] of piles) if (p.news) { p.news = false; any = true; o[id] = Array.from(p.h, v => Math.round(v * 10) / 10); } if (any) self.postMessage({ keep: o }); }
+          if (t - sent > 2500) { sent = t; for (const p of piles.values()) p.dirty = true; const o = {}; let any = false; for (const [id, p] of piles) if (p.news) { p.news = false; any = true; o[id] = Array.from(p.h, v => Math.round(v * 10) / 10); } if (any) self.postMessage({ keep: o }); }
         }
         const kick = () => { if (run && !busy) { busy = true; last = 0; raf(frame); } };
         self.onmessage = ({ data: m }) => {
@@ -4729,10 +4783,10 @@
           if (m.poke) { const p = piles.get(m.poke[0]); if (p && p.live) { poke(p, m.poke[1], m.poke[2]); kick(); } }
           if (m.boxes) boxes = m.boxes;
           if (m.piles) { const on = new Set(); for (const q of m.piles) { let p = piles.get(q.id); on.add(q.id);
-            if (!p) { if (!q.canvas) continue; p = { cv: q.canvas, cx: q.canvas.getContext("2d"), h: q.h ? Float32Array.from(q.h) : null, out: 0, acc: 0, w: 0, r: q.r, max: q.max }; piles.set(q.id, p); }
+            if (!p) { if (!q.canvas) continue; p = { cv: q.canvas, cx: q.canvas.getContext("2d"), h: q.h ? Float32Array.from(q.h) : null, out: 0, acc: 0, w: 0, r: q.r, max: q.max }; piles.set(q.id, p); const pp = p; try { q.canvas.addEventListener("contextrestored", () => { pp.dirty = true; kick(); }); } catch {} }
             p.x = q.x; p.y = q.y; p.vis = q.vis; p.live = true; if (Math.abs(p.w - q.w) > 0.5 || p.D !== D) { p.w = q.w; p.D = D; p.cv.width = Math.round((q.w + 12) * D); p.cv.height = Math.round(q.H * D); shape(p); drawPile(p); } }
             for (const [id, p] of piles) if (!on.has(id)) p.live = false; }
-          if ("run" in m) { run = m.run; kick(); }
+          if ("run" in m) { if (m.run && !run) for (const p of piles.values()) p.dirty = true; run = m.run; kick(); }
         };
       }
       // scorrimento laterale tra le schede principali: la scheda segue il dito e scorre insieme alla vicina
