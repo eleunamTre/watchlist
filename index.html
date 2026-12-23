@@ -1283,8 +1283,7 @@
     .sort-wrap select option { color: var(--text); background: var(--surface); }
     .sort-wrap.on { border-radius: 16px; background: var(--strong); color: var(--accent-ink); }
     .sort-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-    #viewQueue { padding-bottom: 72px; }
-    .fab { position: fixed; z-index: 29; right: max(18px, calc((100% - 520px) / 2)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border: none; border-radius: 20px; display: grid; place-items: center; cursor: pointer; background: var(--strong); color: var(--accent-ink); box-shadow: 0 8px 22px rgba(0, 0, 0, .28); transition: border-radius .45s var(--spring), transform .25s var(--spring); }
+        .fab { position: fixed; z-index: 29; right: max(18px, calc((100% - 520px) / 2)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border: none; border-radius: 20px; display: grid; place-items: center; cursor: pointer; background: var(--strong); color: var(--accent-ink); box-shadow: 0 8px 22px rgba(0, 0, 0, .28); transition: border-radius .45s var(--spring), transform .25s var(--spring); }
     .fab .ico { width: 28px; height: 28px; stroke-width: 2.4; }
     .fab:active { border-radius: 30px; transform: scale(.94); }
     .fab[hidden], body:has(.sel-bar:not([hidden])) .fab { display: none; }
@@ -1299,9 +1298,6 @@
     .sel-act.danger { color: var(--danger); }
     .sel-act:active, .sel-x:active { transform: scale(.94); background: var(--tonal-2); }
     .sel-act:disabled { opacity: .38; }
-    /* l'avviso lascia libero il «+» */
-    body:has(#fabAdd:not([hidden])):not(:has(.stat-detail:not([hidden]), .modal-bg.open, .sel-bar:not([hidden]))) .toast { left: 14px; max-width: calc(100% - 106px); transform: translateY(12px); }
-    body:has(#fabAdd:not([hidden])):not(:has(.stat-detail:not([hidden]), .modal-bg.open, .sel-bar:not([hidden]))) .toast.show { transform: none; }
     .movie-card.is-done .sel-box:not(.on) { background: color-mix(in srgb, var(--surface) 70%, transparent); }
     .panel-title.sub { margin-top: 22px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
 
@@ -1506,8 +1502,8 @@
     @keyframes vtHide { to { opacity: 0; } }
     html.vt-fade::view-transition-group(*), html.vt-fade::view-transition-old(*), html.vt-fade::view-transition-new(*) { animation-duration: .14s; }
     /* ==== Card della lista: locandina a sinistra, spunta a destra ==== */
-    :root { --k-movie: #b3a0f0; --k-series: #5ec8c4; --k-saga: #f0a06e; }
-    [data-mode="light"] { --k-movie: #6d55c4; --k-series: #14817d; --k-saga: #b75a1f; }
+    :root { --k-movie: color-mix(in srgb, var(--text) 72%, var(--accent)); --k-series: #5ec8c4; --k-saga: #f0a06e; }
+    [data-mode="light"] { --k-movie: color-mix(in srgb, var(--text) 68%, var(--accent)); --k-series: #14817d; --k-saga: #b75a1f; }
     .kind-movie { --k: var(--k-movie); } .kind-series { --k: var(--k-series); } .kind-saga { --k: var(--k-saga); }
     .movie-card { padding: 8px 14px 8px 8px; gap: 14px; }
     .movie-card .thumb-btn, .movie-card .thumb-btn:has(.ico) { position: relative; width: 58px; height: 84px; border-radius: 17px; background: color-mix(in srgb, var(--k) 26%, transparent); color: var(--k); }
@@ -1578,10 +1574,10 @@
     .movie-card .thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
     .movie-card.no-poster { padding-left: 9px; min-height: 76px; }
     .cards > .movie-card:first-child, .cards > .movie-card:first-child .thumb-btn { border-top-left-radius: 24px; } .cards > .movie-card:last-child, .cards > .movie-card:last-child .thumb-btn { border-bottom-left-radius: 24px; }
-    /* un solo tipo di etichetta: stessa forma, col colore del tipo; quelle personali tengono il loro */
+    /* un solo tipo di etichetta: stessa forma, neutre; a colori solo «Serie», «Collezione» e quelle personali */
     :is(.movie-title, .pick-body h3) .yr { line-height: 1; font-size: .88em; font-weight: 500; white-space: nowrap; color: color-mix(in srgb, var(--text) 74%, transparent); }
     .tags { display: flex; flex-wrap: wrap; gap: 4px 5px; }
-    .tag { max-width: 100%; padding: 3px 9px; border-radius: 99px; font-size: .76rem; font-weight: 700; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--k, var(--text)) 88%, var(--text)); background: color-mix(in srgb, var(--k, var(--text)) 13%, var(--bg-top)); }
+    .tag { --k: var(--text); max-width: 100%; padding: 3px 9px; border-radius: 99px; font-size: .76rem; font-weight: 700; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--k, var(--text)) 88%, var(--text)); background: color-mix(in srgb, var(--k, var(--text)) 13%, var(--bg-top)); }
     [data-mode="light"] .tag { color: color-mix(in srgb, var(--k, var(--text)) 78%, #1f1522); background: color-mix(in srgb, var(--k, var(--text)) 12%, #fff); }
     .card-note { display: block; margin-top: 4px; line-height: 20px; }
     .hero .tags { justify-content: center; gap: 6px; margin-top: 10px; } .hero .tag { padding: 5px 13px; font-size: .84rem; }
@@ -1592,17 +1588,41 @@
     .deck i { position: absolute; z-index: 1; left: 30px; top: 7px; bottom: 7px; width: 33px; border-radius: 0 11px 11px 0; background: color-mix(in srgb, var(--k) 82%, var(--bg-top)); box-shadow: 2px 0 5px rgba(0, 0, 0, .3); }
     .deck i:last-child { z-index: 0; top: 14px; bottom: 14px; width: 40px; background: color-mix(in srgb, var(--k) 48%, var(--bg-top)); }
     [data-mode="light"] .deck i { background: color-mix(in srgb, var(--k) 62%, #fff); } [data-mode="light"] .deck i:last-child { background: color-mix(in srgb, var(--k) 34%, #fff); }
-    .movie-card.kind-series .thumb-btn img { width: 60px; }
-    .seas { position: absolute; left: 63px; top: 8px; bottom: 8px; width: 5px; display: flex; flex-direction: column; gap: 3px; }
-    .seas i { flex: 1; border-radius: 3px; background: linear-gradient(to bottom, var(--k) var(--p), color-mix(in srgb, var(--k) 38%, var(--bg-top)) 0); }
-    [data-mode="light"] .seas i { background: linear-gradient(to bottom, var(--k) var(--p), color-mix(in srgb, var(--k) 34%, #fff) 0); }
+    .movie-card.kind-series .thumb-btn img { width: 55px; border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
+    .seas { position: absolute; left: 60px; top: 5px; bottom: 5px; width: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .seas i { flex: 1; min-height: 0; border-radius: 5px; background: linear-gradient(to bottom, var(--k) var(--p), color-mix(in srgb, var(--k) 30%, var(--bg-top)) 0); box-shadow: inset 0 0 0 1.5px var(--k); }
+    [data-mode="light"] .seas i { background: linear-gradient(to bottom, var(--k) var(--p), color-mix(in srgb, var(--k) 18%, #fff) 0); }
+    /* «+» accanto al menu, sulla stessa riga: non copre più le spunte. Fuori dalla Lista il menu si riprende lo spazio */
+    .fab { --nav-h: 74px; z-index: 31; right: max(14px, calc((100% - 520px) / 2)); bottom: calc(12px + env(safe-area-inset-bottom)); width: 68px; height: var(--nav-h); border-radius: 26px; box-shadow: 0 4px 14px rgba(0, 0, 0, .22); transition: border-radius .45s var(--spring), transform .35s var(--spring), opacity .15s ease; }
+    .fab:active { border-radius: 34px; }
+    /* stesso vetro del menu, ma tinto col colore dell'app: resta il pulsante principale */
+    .fab { background: color-mix(in srgb, color-mix(in srgb, var(--strong) 72%, var(--bg-top)) 74%, transparent); color: var(--text); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid color-mix(in srgb, var(--strong) 70%, transparent); box-sizing: border-box; }
+    [data-mode="light"] .fab { background: color-mix(in srgb, var(--strong) 78%, transparent); color: var(--accent-ink); }
+    /* la striscia dietro al menu è già sfocata: sotto il vetro restano solo sfumature di colore, mai scritte o contorni */
+    .floating-nav-wrap::before { top: -14px; backdrop-filter: blur(26px) saturate(150%); -webkit-backdrop-filter: blur(26px) saturate(150%); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-bottom) 56%, transparent) 70%); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px); mask-image: linear-gradient(to bottom, transparent, #000 22px); }
+    .bottom-nav, .sel-bar, .fab { backdrop-filter: blur(32px) saturate(210%); -webkit-backdrop-filter: blur(32px) saturate(210%); }
+    .bottom-nav, .sel-bar { background: color-mix(in srgb, var(--surface) 72%, transparent); }
+    .fab[hidden] { display: grid; visibility: hidden; opacity: 0; transform: scale(.4); transition: transform .2s ease, opacity .15s ease, visibility 0s .2s; }
+    .bottom-nav { min-height: 74px; box-sizing: border-box; width: min(100%, 520px); grid-template-columns: repeat(4, auto); justify-content: space-around; transition: width .4s var(--spring), margin-right .4s var(--spring); }
+    body:has(#fabAdd:not([hidden])) .bottom-nav { width: calc(min(100%, 520px) - 76px); margin-right: 76px; }
+    .bottom-nav .tab-btn { padding-left: 2px; padding-right: 2px; min-width: 62px; }
+    @media (max-width: 399px) {
+      .fab { width: 58px; border-radius: 23px; }
+      body:has(#fabAdd:not([hidden])) .bottom-nav { width: calc(min(100%, 520px) - 64px); margin-right: 64px; padding: 6px 4px; gap: 0; }
+      .bottom-nav .tab-btn { min-width: 0; font-size: .66rem; letter-spacing: -.02em; } .tab-btn .ico-nav, .tab-btn.active .ico-nav { padding-left: 15px; padding-right: 15px; }
+    }
     /* «Scegli per me»: la locandina si scioglie nel suo stesso sfondo sfocato, come le card della lista */
     .pick-card { position: relative; isolation: isolate; grid-template-rows: auto 1fr; border-radius: 32px; background: color-mix(in srgb, var(--accent) 19%, var(--surface)); }
     [data-mode="light"] body .pick-card { background: color-mix(in srgb, var(--accent) 24%, #fff); }
     .pick-card .art { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
     .pick-card .art::after, [data-mode="light"] .pick-card .art::after { background: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--bg-top) 50%, transparent)); }
     [data-mode="light"] .pick-card .art::after { background: rgba(255, 255, 255, .55); }
-    .pick-poster { height: clamp(110px, calc(100dvh - 530px), 420px); background: none; }
+    /* la card sta sempre in una schermata: il testo prende il suo spazio, la locandina tutto il resto */
+    .pick-wrap { min-height: 0; height: var(--pickh, calc(100dvh - 130px)); justify-content: stretch; }
+    .pick-deck { flex: 1; min-height: 0; padding-bottom: 0; } .pick-slide { min-height: 0; }
+    .pick-card { display: flex; flex-direction: column; height: 100%; }
+    .pick-poster { flex: 1 1 0; min-height: 60px; height: auto; background: none; }
+    .pick-body { flex: 0 1 auto; min-height: 0; overflow: hidden; }
     .pick-poster:not(:has(img)) { background: linear-gradient(160deg, color-mix(in srgb, var(--k) 30%, transparent), transparent); color: var(--k); }
     .pick-poster img { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
     .pick-poster::after { display: none; }
@@ -2286,7 +2306,7 @@
       const val = id => document.getElementById(id).value.trim();
       const kind = ["series", "saga"].includes(val("editType")) ? val("editType") : "movie", pr = val("editPriority");
       document.getElementById("heroMeta").textContent = [val("editYear"), val("editDirector")].filter(Boolean).join(" · ");
-      document.getElementById("heroTags").innerHTML = [[{ series: "Serie", saga: "Collezione" }[kind] || "Film", `var(--k-${kind})`], [val("editQuality")], [{ ALTA: "Alta", MEDIA: "Media", BASSA: "Bassa" }[pr] || "", { ALTA: "var(--high-prio)", MEDIA: "var(--med-prio)", BASSA: "var(--low-prio)" }[pr]]].filter(x => x[0]).map(([t, c]) => `<span class="tag"${c ? ` style="--k:${c}"` : ""}>${esc(t)}</span>`).join("");
+      document.getElementById("heroTags").innerHTML = [[{ series: "Serie", saga: "Collezione" }[kind] || "Film", kind === "movie" ? "" : `var(--k-${kind})`], [val("editQuality")], [{ ALTA: "Alta", MEDIA: "Media", BASSA: "Bassa" }[pr] || "", { ALTA: "var(--high-prio)", MEDIA: "var(--med-prio)", BASSA: "var(--low-prio)" }[pr]]].filter(x => x[0]).map(([t, c]) => `<span class="tag"${c ? ` style="--k:${c}"` : ""}>${esc(t)}</span>`).join("");
       const rating = Number(val("editRating"));
       document.querySelectorAll("#stars button").forEach(b => b.classList.toggle("on", Number(b.dataset.star) <= rating));
     }
@@ -2645,7 +2665,7 @@
       // sotto il titolo solo etichette, tutte uguali; priorità e disponibilità le dicono il colore e la spunta
       const tag = (t, c) => t ? `<span class="tag"${c ? ` style="--k:${c}"` : ""}>${esc(t)}</span>` : "", year = cleanYear(item.year);
       const parent = item.saga && kind !== "saga" ? items.find(x => x.id === item.saga) : null;
-      const tags = tag({ series: "Serie", saga: "Collezione" }[kind] || "Film", `var(--k-${kind})`) + tag(String(item.quality || "").trim()) + tag(total ? `${cleanHave(item.have, seasons).length}/${total} ep.` : "") + tag(prog ? `${prog.have}/${prog.total} film` : "") + tag(rating ? "★".repeat(rating) : "")
+      const tags = tag({ series: "Serie", saga: "Collezione" }[kind] || "Film", kind === "movie" ? "" : `var(--k-${kind})`) + tag(String(item.quality || "").trim()) + tag(total ? `${cleanHave(item.have, seasons).length}/${total} ep.` : "") + tag(prog ? `${prog.have}/${prog.total} film` : "") + tag(rating ? "★".repeat(rating) : "")
         + (done ? itemLabels(item).map(l => tag(l, labelColor(l))).join("") : "") + tag(String(item.where || "").trim()) + (parent ? tag(cardTitle(parent), "var(--k-saga)") : "") + (item.skip ? tag("Escluso") : "");
       const note = String(item.notes || "").trim();
       // la forma dice il tipo: mazzo di copertine per le collezioni, un segmento per stagione (pieno = episodi visti) per le serie
@@ -4246,6 +4266,12 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
     });
     // Elenco a parte, con la sua freccia indietro
     const statDetail = document.getElementById("statDetail");
+    // altezza libera sotto l'intestazione, misurata davvero: niente scorrimento in basso
+    function fitPick() {
+      const b = document.getElementById("statDetailList"), cs = getComputedStyle(statDetail), top = b.getBoundingClientRect().top + statDetail.scrollTop;
+      if (!statDetail.hidden && top > 0) b.style.setProperty("--pickh", Math.max(300, Math.floor(statDetail.clientHeight - top - parseFloat(cs.paddingBottom || 0) - 4)) + "px");
+    }
+    addEventListener("resize", () => { if (statView && statView.pick) fitPick(); });
     function renderStatDetail() {
       if (!statView || statDetail.hidden) return;
       if (statView.dups) {
@@ -4261,14 +4287,14 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
           const f = Array.isArray(it.prov) ? it.prov : [], bb = Array.isArray(it.provB) ? it.provB : [], pp = cleanPoster(it.poster), cs = castStrip(it);
           const kind = ["series", "saga"].includes(it.mediaType) ? it.mediaType : "movie", year = cleanYear(it.year), prio = isItemAvailable(it) ? "" : effPrio(it);
           const tag = (t, c) => t ? `<span class="tag"${c ? ` style="--k:${c}"` : ""}>${esc(t)}</span>` : "", list0 = f.length ? f : bb;
-          const meta = tag({ series: "Serie", saga: "Collezione" }[kind] || "Film", `var(--k-${kind})`) + tag(String(it.quality || "").trim()) + tag({ ALTA: "Alta", MEDIA: "Media", BASSA: "Bassa" }[prio] || "", { ALTA: "var(--high-prio)", MEDIA: "var(--med-prio)", BASSA: "var(--low-prio)" }[prio]) + (isItemAvailable(it) ? itemLabels(it).map(l => tag(l, labelColor(l))).join("") : "");
+          const meta = tag({ series: "Serie", saga: "Collezione" }[kind] || "Film", kind === "movie" ? "" : `var(--k-${kind})`) + tag(String(it.quality || "").trim()) + tag({ ALTA: "Alta", MEDIA: "Media", BASSA: "Bassa" }[prio] || "", { ALTA: "var(--high-prio)", MEDIA: "var(--med-prio)", BASSA: "var(--low-prio)" }[prio]) + (isItemAvailable(it) ? itemLabels(it).map(l => tag(l, labelColor(l))).join("") : "");
           const where = it.provAt ? `<div><small class="muted">Dove vederlo</small>${list0.length ? `<div class="tags" style="margin-top:5px;">${list0.map(x => tag(x)).join("")}</div>` : `<div style="font-weight:600;">Non in streaming in Italia</div>`}</div>` : "";
           return `<div class="pick-slide"><div class="pick-card kind-${kind}" data-open-id="${esc(it.id)}">${pp ? `<span class="art" aria-hidden="true"><i style="background-image:url(https://image.tmdb.org/t/p/w154${pp})"></i></span>` : ""}
             <div class="pick-poster">${pp ? `<img src="https://image.tmdb.org/t/p/w342${pp}" alt="" loading="lazy">` : `<span>${esc((it.title || "?").slice(0, 1).toUpperCase())}</span>`}</div>
             <div class="pick-body"><h3>${esc(cardTitle(it))}${year ? `<span class="yr">&nbsp;·</span> <span class="yr">${esc(year)}</span>` : ""}</h3><div class="tags">${meta}</div>
               ${it.plot ? `<p class="pick-plot">${esc(it.plot)}</p>` : ""}${cs ? `<div><small class="muted">Cast</small><div class="cast-strip" style="margin-top:6px;">${cs}</div></div>` : ""}${where}</div></div></div>`;
         };
-        setCards(box, list.length ? `<div class="pick-wrap"><div class="pick-deck">${list.map(slide).join("")}</div></div>` : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
+        fitPick(); setCards(box, list.length ? `<div class="pick-wrap"><div class="pick-deck">${list.map(slide).join("")}</div></div>` : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
         return;
       }
       if (statView.acts) {
@@ -4806,9 +4832,9 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
       // scorrimento laterale tra le schede principali: la scheda segue il dito e scorre insieme alla vicina
       { const IDS = { queue: "viewQueue", available: "viewAvailable", stats: "viewStats", settings: "viewSettings" };
         let sc = null, sx = 0, sy = 0, ok = false, lock = 0, cur = null, nb = null, nbBtn = null, dir = 0, W0 = 0, t0 = 0, lastDx = 0, busy = false;
-        const hb = () => [document.getElementById("actBtn"), document.getElementById("homeMoreBtn"), document.getElementById("fabAdd")];
+        const hb = () => [document.getElementById("actBtn"), document.getElementById("homeMoreBtn")];
         // i tasti in alto (campanella e tre puntini) appartengono alla Lista: seguono la sua scheda
-        const showHome = on => { document.getElementById("homeMoreBtn").hidden = document.getElementById("fabAdd").hidden = !on; document.getElementById("actBtn").hidden = !(on && currentUser && spaceMode !== "private" && activeSharedId); };
+        const showHome = on => { document.getElementById("homeMoreBtn").hidden = !on; document.getElementById("actBtn").hidden = !(on && currentUser && spaceMode !== "private" && activeSharedId); };
         const fade = x => x == null ? "" : String(Math.max(0, 1 - Math.abs(x) / (W0 * 0.4)));
         const shift = x => hb().forEach(b => { b.style.transition = "none"; b.style.transform = x == null ? "" : `translateX(${x}px)`; b.style.opacity = fade(x); });
         const clean = () => { hb().forEach(b => { b.style.transition = "none"; b.style.transform = ""; b.style.opacity = ""; setTimeout(() => { b.style.transition = ""; }, 60); }); document.documentElement.style.overflowX = ""; [cur, nb].forEach(el => { if (el) { el.style.transform = ""; } }); if (nb) { nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; } if (cur && cur.parentElement) cur.parentElement.style.overflowX = ""; cur = nb = nbBtn = null; lock = 0; dir = 0; };
