@@ -959,7 +959,7 @@
     .done-chip input:checked + span::before { content: "✓ "; }
     .done-chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
     .plot-text { margin: 6px 0 0; line-height: 1.5; color: var(--muted, var(--text)); opacity: .85; white-space: pre-line; }
-    #plotSec[hidden] { display: none !important; }
+    #plotSec[hidden], #castSec[hidden], #provSec[hidden] { display: none !important; }
     .sec-title { margin: 22px 0 4px; font-size: 1.15rem; letter-spacing: -0.01em; }
     .info-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; border-bottom: 1px solid var(--border); }
     .info-row > span { color: var(--muted); font-weight: 600; white-space: nowrap; }
@@ -1217,7 +1217,6 @@
         <button class="edit-btn home-more" id="homeMoreBtn" type="button" aria-label="Altro" aria-haspopup="menu"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg></button>
         <div class="more-menu" id="homeMenu" role="menu" hidden>
           <button type="button" role="menuitem" id="menuRefresh">Aggiorna</button>
-          <button type="button" role="menuitem" id="menuPick">Cosa guardo stasera</button>
           <button type="button" role="menuitem" id="menuSelect">Seleziona film</button>
           <button type="button" role="menuitem" id="menuSkipped">Mostra esclusi</button>
         </div>
@@ -1286,6 +1285,7 @@
           <button class="chip-btn" id="availSeriesBtn" type="button">Serie</button>
           <button class="chip-btn" id="availSagaBtn" type="button">Collezioni</button>
         </div>
+        <button class="edit-btn" id="pickBtn" type="button" aria-label="Cosa guardo stasera" style="width:40px; height:40px; padding:0; border-radius:50%; border:none; flex:none;"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle></svg></button>
       </div>
       <div class="chips-strip" id="availTagStrip" style="margin-top:-4px;" hidden>
         <div class="chips-left" id="availTagChips"></div>
@@ -1482,6 +1482,17 @@
         <p id="plotText" class="plot-text"></p>
       </section>
 
+      <section id="castSec" hidden>
+        <h4 class="sec-title">Con</h4>
+        <p id="castText" class="plot-text"></p>
+      </section>
+
+      <section id="provSec" hidden>
+        <h4 class="sec-title">Dove vederlo</h4>
+        <div id="provBox" style="display:grid; gap:8px;"></div>
+        <p class="muted" style="margin:8px 0 0; font-size:.78rem;">Italia · dati JustWatch</p>
+      </section>
+
       <section>
         <h4 class="sec-title">Note</h4>
         <textarea id="editNotes" rows="2" placeholder="Aggiungi una nota"></textarea>
@@ -1501,6 +1512,7 @@
     <div class="stat-detail-head">
       <button class="edit-btn" id="statDetailBack" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
       <h2 id="statDetailTitle"></h2>
+      <button class="action-btn primary" id="pickAgain" type="button" hidden style="margin:0 0 0 auto; width:auto;">Un altro</button>
       <button class="action-btn primary" id="dupMergeBtn" type="button" hidden style="margin:0 0 0 auto; width:auto;">Unisci</button>
     </div>
     <div class="cards" id="statDetailList"></div>
@@ -2224,6 +2236,7 @@
 
     function renderAll() {
       try { paintAct(); } catch {}
+      try { if (editingId) { const ci = items.find(x => x.id === editingId); if (ci) paintInfo(ci); } } catch {}
       const units = statUnits();
       const total = units.length;
       const availCount = units.filter(u => u.avail).length;
@@ -2436,6 +2449,15 @@
     // ---- TMDB (chiave facoltativa, salvata solo su questo dispositivo) ----
     let editPoster = "", editTmdbAt = 0, editPlot = "", editSagaParts = [];
     const cleanPlot = v => String(v || "").replace(/\s+/g, " ").trim().slice(0, 700);
+    function paintInfo(it) {
+      const cast = String((it && it.cast) || ""), f = Array.isArray(it && it.prov) ? it.prov : [], b = Array.isArray(it && it.provB) ? it.provB : [], has = !!(it && it.provAt);
+      document.getElementById("castText").textContent = cast; document.getElementById("castSec").hidden = !cast;
+      const pills = l => l.map(n => `<span class="pill">${esc(n)}</span>`).join(" ");
+      document.getElementById("provBox").innerHTML = f.length || b.length
+        ? (f.length ? `<div><small class="muted">In abbonamento</small><div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">${pills(f)}</div></div>` : "") + (b.length ? `<div><small class="muted">Noleggio o acquisto</small><div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">${pills(b)}</div></div>` : "")
+        : `<span class="muted">Non in streaming in Italia</span>`;
+      document.getElementById("provSec").hidden = !has;
+    }
     function paintPlot() { const t = document.getElementById("plotText"); t.textContent = editPlot; document.getElementById("plotSec").hidden = !editPlot; }
     const cleanPoster = v => /^\/[A-Za-z0-9_-]{5,60}\.(jpg|png)$/.test(String(v || "")) ? String(v) : "";
     const tmdbKey = () => { try { return (localStorage.getItem("lf-tmdb") || "").trim(); } catch { return ""; } };
@@ -2673,9 +2695,34 @@
     // Aggiornamento di tutta la lista: i titoli sicuri si aggiornano da soli, i dubbi si rivedono in una finestra
     let bulkBusy = false;
     const yearOf = r => (r.release_date || r.first_air_date || "").slice(0, 4);
+    // Attori e dove vederlo (Italia, dati JustWatch via TMDB)
+    function extrasFrom(d, isSeries, id) {
+      const names = a => (Array.isArray(a) ? a : []).map(x => String((x && x.provider_name) || "").trim().slice(0, 30)).filter(Boolean);
+      const cr = isSeries ? d.aggregate_credits : d.credits, cast = ((cr && cr.cast) || []).slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).slice(0, 6).map(x => String(x.name || "").trim()).filter(Boolean).join(", ").slice(0, 160);
+      const it = (((d["watch/providers"] || {}).results || {}).IT) || {}, f = [...new Set(names(it.flatrate))].slice(0, 8), b = [...new Set([...names(it.rent), ...names(it.buy)])].filter(n => !f.includes(n)).slice(0, 8);
+      return { tmdbId: Number(id) || 0, cast, prov: f, provB: b, provAt: Date.now() };
+    }
+    // Aggiorna gli estratti di un titolo già collegato a TMDB (dove vederlo cambia nel tempo)
+    const extrasBusy = new Set();
+    async function refreshExtras(it) {
+      if (!it || it.mediaType === "saga" || !tmdbKey() || !it.tmdbTitle) return;
+      if (it.provAt && Date.now() - it.provAt < 7 * 864e5) return;
+      if (extrasBusy.has(it.id)) return; extrasBusy.add(it.id);
+      try {
+        const colRef = getItemsRef(); if (!colRef) return;
+        const isSeries = it.mediaType === "series"; let id = it.tmdbId;
+        if (!id) {
+          const y = cleanYear(it.year);
+          const top = ((await tmdb(isSeries ? "/search/tv" : "/search/movie", { query: it.title, ...(y ? { [isSeries ? "first_air_date_year" : "year"]: y } : {}) })).results || [])[0];
+          if (!top) return; id = top.id;
+        }
+        const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), { append_to_response: isSeries ? "aggregate_credits,watch/providers" : "credits,watch/providers" });
+        await updateDoc(doc(colRef, it.id), { ...extrasFrom(d, isSeries, id), updatedAt: serverTimestamp() });
+      } catch {} finally { extrasBusy.delete(it.id); }
+    }
     async function applyToItem(colRef, it, id, isSeries) {
-      const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), isSeries ? {} : { append_to_response: "credits" });
-      const upd = {}, old = isStale(it);
+      const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), { append_to_response: isSeries ? "aggregate_credits,watch/providers" : "credits,watch/providers" });
+      const upd = { ...extrasFrom(d, isSeries, id) }, old = isStale(it);
       if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
       if (old || !cleanYear(it.year)) { const yy = cleanYear(yearOf(d)); if (yy) upd.year = yy; }
       if ((old || !it.plot) && cleanPlot(d.overview)) upd.plot = cleanPlot(d.overview);
@@ -2826,7 +2873,7 @@
       document.getElementById("editDirector").value = item.director || "";
       { const ms = document.getElementById("menuSkip"); ms.textContent = item.skip ? "Rimetti in lista" : "Non recuperare"; ms.hidden = item.mediaType === "saga"; }
       editPoster = cleanPoster(item.poster); editTmdbAt = Number(item.tmdbAt) || 0; editPlot = cleanPlot(item.plot); editSagaParts = []; paintPlot();
-      paintPoster(); paintTmdbBox(); paintTmdbNote();
+      paintPoster(); paintTmdbBox(); paintTmdbNote(); paintInfo(item);
       document.getElementById("editRating").value = cleanRating(item.rating) || "";
       document.getElementById("editWith").value = item.withWho || "";
       const seasons = cleanSeasons(item.seasons);
@@ -2848,7 +2895,7 @@
       const swapping = editModal.classList.contains("open") && !editModal.classList.contains("closing") && editingId && editingId !== id;
       const dirBack = swapping && !from;
       editingId = id;
-      fillEdit(item);
+      fillEdit(item); refreshExtras(item);
       clearTimeout(closeTimer);
       editModal.classList.remove("closing");
       editModal.classList.add("open");
@@ -3402,6 +3449,16 @@
       }
       document.getElementById("dupMergeBtn").hidden = !(statView.dups && statView.ids.size);
       document.getElementById("statDetailTitle").textContent = statView.label;
+      document.getElementById("pickAgain").hidden = !statView.pick;
+      if (statView.pick) {
+        const it = items.find(x => x.id === statView.id);
+        if (!it) { setCards(document.getElementById("statDetailList"), `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`); return; }
+        const cast = it.cast ? `<div class="panel"><small class="muted">Con</small><div>${esc(it.cast)}</div></div>` : "";
+        const pr = (Array.isArray(it.prov) ? it.prov : []).concat((Array.isArray(it.provB) ? it.provB : []));
+        const prov = it.provAt ? `<div class="panel"><small class="muted">Dove vederlo</small><div>${pr.length ? esc((it.prov || []).join(", ")) + ((it.provB || []).length ? `<br><small class="muted">Noleggio o acquisto: ${esc(it.provB.join(", "))}</small>` : "") : "Non in streaming in Italia"}</div></div>` : "";
+        setCards(document.getElementById("statDetailList"), buildCardHtml(it, 0) + cast + prov);
+        return;
+      }
       if (statView.acts) {
         const list = actList(), me = currentUser && currentUser.uid;
         setCards(document.getElementById("statDetailList"), list.length ? list.map(x => {
@@ -3429,25 +3486,27 @@
       if (!fromBack && history.state?.statdetail) history.back();
     }
     document.getElementById("statDetailBack").addEventListener("click", () => closeStatDetail(false));
+    // Cosa guardo stasera: un titolo disponibile a caso, nel rispetto dei filtri di Disponibili
+    function pickPool() {
+      return items.filter(x => x.mediaType !== "saga" && !x.skip && isItemAvailable(x) && (!availType || availType === "saga" || (x.mediaType === "series" ? "series" : "movie") === availType) && (!availTag || itemLabels(x).includes(availTag)));
+    }
+    function pickOne(avoid) {
+      const pool = pickPool(), rest = pool.length > 1 ? pool.filter(x => x.id !== avoid) : pool;
+      return rest.length ? rest[Math.floor(Math.random() * rest.length)] : null;
+    }
+    document.getElementById("pickBtn").addEventListener("click", () => {
+      const it = pickOne("");
+      if (!it) return showToast("Nessun titolo disponibile");
+      openStatDetail({ pick: true, id: it.id, label: "Stasera" });
+    });
+    document.getElementById("pickAgain").addEventListener("click", () => {
+      if (!statView || !statView.pick) return;
+      const it = pickOne(statView.id); if (!it) return;
+      statView.id = it.id; document.getElementById("statDetailList").lastKey = null; renderStatDetail();
+    });
     document.getElementById("statDetailList").addEventListener("click", (e) => { const r = e.target.closest("[data-act-id]"); if (r) window.openEdit(r.dataset.actId); });
     window.addEventListener("popstate", () => { if (!statDetail.hidden && !history.state?.statdetail && !history.state?.sheet) closeStatDetail(true); });
     window.renderStatDetail = renderStatDetail;
-    // Propone a caso un titolo disponibile
-    let lastPick = "";
-    async function pickTonight() {
-      const pool = items.filter(x => x.mediaType !== "saga" && !x.skip && isItemAvailable(x));
-      if (!pool.length) return await uiAlert("Nessun titolo disponibile.");
-      for (;;) {
-        const rest = pool.length > 1 ? pool.filter(x => x.id !== lastPick) : pool, it = rest[Math.floor(Math.random() * rest.length)];
-        lastPick = it.id;
-        const tipo = it.mediaType === "series" ? "Serie" : "Film", extra = [tipo, cleanYear(it.year), ...itemLabels(it)].filter(Boolean).join(" · ");
-        const r = await dialog({ message: `${it.title}\n${extra}`, ok: "Apri", cancel: "Chiudi", extra: pool.length > 1 ? "Un altro" : "" });
-        if (r === "extra") continue;
-        if (r === true) openEdit(it.id);
-        return;
-      }
-    }
-    document.getElementById("menuPick").addEventListener("click", () => { homeMenu.hidden = true; pickTonight(); });
     document.getElementById("menuSkipped").addEventListener("click", () => {
       showSkipped = !showSkipped;
       document.getElementById("menuSkipped").textContent = showSkipped ? "Nascondi esclusi" : "Mostra esclusi";
