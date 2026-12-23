@@ -3930,6 +3930,28 @@
       }
       addEventListener("resize", () => { if (cv) size(); });
       document.addEventListener("visibilitychange", () => { document.hidden ? stop() : start(); });
+      // scorrimento laterale tra le schede principali (niente animazione); non parte da elenchi che scorrono di lato
+      { let sx = 0, sy = 0, ok = false;
+        document.addEventListener("touchstart", e => {
+          ok = false; if (e.touches.length !== 1) return;
+          if (document.querySelector(".modal-bg.open, .dlg-bg") || !document.getElementById("statDetail").hidden) return;
+          for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+            if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+            const o = getComputedStyle(el).overflowX; if ((o === "auto" || o === "scroll") && el.scrollWidth > el.clientWidth + 2) return;
+          }
+          sx = e.touches[0].clientX; sy = e.touches[0].clientY; ok = true;
+        }, { passive: true });
+        document.addEventListener("touchend", e => {
+          if (!ok) return; ok = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+          if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+          const tabs = [...document.querySelectorAll(".tab-btn[data-tab]")], i = tabs.findIndex(b => b.classList.contains("active")), n = tabs[i + (dx < 0 ? 1 : -1)];
+          if (n) {
+            n.click();
+            const v = document.getElementById({ queue: "viewQueue", available: "viewAvailable", stats: "viewStats", settings: "viewSettings" }[n.dataset.tab]);
+            if (v && !matchMedia("(prefers-reduced-motion: reduce)").matches && v.animate) v.animate([{ transform: `translateX(${dx < 0 ? 36 : -36}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+          }
+        }, { passive: true });
+      }
       // manto di neve sulla prima scheda: segue gli angoli arrotondati e ha il bordo basso frastagliato
       const T0 = Date.now(), R = 24, t = 4, up = 7, SEED = Math.floor(Math.random() * 1e6);
       let tilt = 0, tiltT = 0, lastTilt = 0, lastPaint = 0;
