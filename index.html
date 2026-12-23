@@ -1172,17 +1172,17 @@
     .stat-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .pick-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
     .pick-deck::-webkit-scrollbar { display: none; }
-    .pick-slide { flex: 0 0 88%; scroll-snap-align: center; display: grid; gap: 8px; align-content: start; }
+    .pick-slide { flex: 0 0 82%; scroll-snap-align: center; display: grid; align-content: start; }
+    .pick-card { border-radius: 28px; overflow: hidden; background: var(--tonal-2); cursor: pointer; display: grid; }
+    .pick-poster { position: relative; aspect-ratio: 2 / 3; max-height: 46vh; width: 100%; background: linear-gradient(160deg, var(--tonal-3), var(--tonal-1)); display: grid; place-items: center; font-size: 4rem; font-weight: 800; color: var(--muted); overflow: hidden; }
+    .pick-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .pick-poster::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(to bottom, transparent, var(--tonal-2)); }
+    .pick-body { display: grid; gap: 12px; padding: 4px 18px 18px; }
+    .pick-body h3 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .pick-plot { margin: 0; font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
     /* neve che si accumula sulla prima scheda (con la neve natalizia accesa); la forma la disegna paintSnowCap */
     .snow-on #queueList, .snow-on #availList { padding-top: 12px; }
-    .snow-on .has-snow::before {
-      content: ""; position: absolute; left: -4px; right: -4px; top: -16px; height: 50px; z-index: 2; pointer-events: none;
-      opacity: var(--o1, 1); background: var(--cap) no-repeat center top / 100% 100%;
-    }
-    .snow-on .has-snow::after {
-      content: ""; position: absolute; left: -4px; right: -4px; top: -16px; height: 50px; z-index: 2; pointer-events: none;
-      opacity: var(--o2, 1); background: var(--cap2) no-repeat center top / 100% 100%;
-    }
+    .snow-svg { position: absolute; left: -4px; top: -16px; width: calc(100% + 8px); height: 50px; z-index: 2; pointer-events: none; overflow: visible; }
     .stat-detail-head [hidden] { display: none !important; }
     .stat-detail-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
     .stat-detail-head .edit-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; }
@@ -3502,12 +3502,17 @@
       document.getElementById("pickAgain").hidden = !statView.pick;
       if (statView.pick) {
         const box = document.getElementById("statDetailList"), list = statView.ids.map(id => items.find(x => x.id === id)).filter(Boolean);
-        const extra = it => {
-          const f = Array.isArray(it.prov) ? it.prov : [], bb = Array.isArray(it.provB) ? it.provB : [];
-          return (castStrip(it) ? `<div class="panel"><small class="muted">Cast</small><div class="cast-strip" style="margin-top:6px;">${castStrip(it)}</div></div>` : it.cast ? `<div class="panel"><small class="muted">Cast</small><div>${esc(it.cast)}</div></div>` : "")
-            + (it.provAt ? `<div class="panel"><small class="muted">Dove vederlo</small><div>${f.length || bb.length ? esc(f.join(", ")) + (bb.length ? `${f.length ? "<br>" : ""}<small class="muted">Noleggio o acquisto: ${esc(bb.join(", "))}</small>` : "") : "Non in streaming in Italia"}</div></div>` : "");
+        const slide = it => {
+          const f = Array.isArray(it.prov) ? it.prov : [], bb = Array.isArray(it.provB) ? it.provB : [], pp = cleanPoster(it.poster), cs = castStrip(it);
+          const tag = t => `<span style="background:var(--tonal-3); padding:5px 11px; border-radius:999px; font-weight:700; font-size:.8rem;">${esc(t)}</span>`;
+          const meta = [it.mediaType === "series" ? "Serie" : "Film", cleanYear(it.year), it.priority && String(it.priority).toUpperCase()].filter(Boolean).map(tag).join("") + itemLabels(it).map(l => `<span style="background:color-mix(in srgb, ${labelColor(l)} 45%, var(--surface)); padding:5px 11px; border-radius:999px; font-weight:700; font-size:.8rem;">${esc(l)}</span>`).join("");
+          const where = it.provAt ? `<div><small class="muted">Dove vederlo</small><div style="font-weight:700;">${f.length || bb.length ? esc(f.join(", ") || bb.join(", ")) : "Non in streaming in Italia"}</div></div>` : "";
+          return `<div class="pick-slide"><div class="pick-card" data-open-id="${esc(it.id)}">
+            <div class="pick-poster">${pp ? `<img src="https://image.tmdb.org/t/p/w342${pp}" alt="" loading="lazy">` : `<span>${esc((it.title || "?").slice(0, 1).toUpperCase())}</span>`}</div>
+            <div class="pick-body"><h3>${esc(it.title)}</h3><div style="display:flex; flex-wrap:wrap; gap:6px;">${meta}</div>
+              ${it.plot ? `<p class="pick-plot">${esc(it.plot)}</p>` : ""}${cs ? `<div><small class="muted">Cast</small><div class="cast-strip" style="margin-top:6px;">${cs}</div></div>` : ""}${where}</div></div></div>`;
         };
-        setCards(box, list.length ? `<div class="pick-deck">${list.map((it, i) => `<div class="pick-slide">${buildCardHtml(it, i)}${extra(it)}</div>`).join("")}</div><p class="muted" style="text-align:center; margin:4px 0 0;">${list.length > 1 ? "Scorri di lato · " : ""}«Rimescola» per altri</p>` : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
+        setCards(box, list.length ? `<div class="pick-deck">${list.map(slide).join("")}</div><p class="muted" style="text-align:center; margin:4px 0 0;">${list.length > 1 ? "Scorri di lato · " : ""}«Rimescola» per altri</p>` : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
         return;
       }
       if (statView.acts) {
@@ -3557,7 +3562,7 @@
       const box = document.getElementById("statDetailList"); box.lastKey = null; renderStatDetail();
       const dk = box.querySelector(".pick-deck"); if (dk) dk.scrollLeft = 0;
     });
-    document.getElementById("statDetailList").addEventListener("click", (e) => { const r = e.target.closest("[data-act-id]"); if (r) window.openEdit(r.dataset.actId); });
+    document.getElementById("statDetailList").addEventListener("click", (e) => { const r = e.target.closest("[data-act-id], [data-open-id]"); if (r) window.openEdit(r.dataset.actId || r.dataset.openId); });
     window.addEventListener("popstate", () => { if (!statDetail.hidden && !history.state?.statdetail && !history.state?.sheet) closeStatDetail(true); });
     window.renderStatDetail = renderStatDetail;
     document.getElementById("menuSkipped").addEventListener("click", () => {
@@ -3929,38 +3934,44 @@
         // curve morbide: tangenti orizzontali, così niente spigoli nei cambi di direzione
         const wave = (px, py, x, y) => `C${f(px + (x - px) / 2)} ${f(py)} ${f(px + (x - px) / 2)} ${f(y)} ${f(x)} ${f(y)}`;
         let d = `M0.5 ${f(R + 4 * g)}Q${f(-tt - 1)} ${f(R + 2 * g)} ${f(-tt)} ${R}A${f(R + tt)} ${f(R + tt)} 0 0 1 ${R} ${f(-tt)}`, px = R, py = -tt;
-        for (let x = R + 20; x < W - R - 10; x += 20) { const y = -tt - g * m(x) * (1 + rnd() * (up - 1)); d += wave(px, py, x, y); px = x; py = y; }
+        for (let x = R + 20; x < W - R - 10; x += 20) { const y = -tt - g * (1 + rnd() * (up - 1)); d += wave(px, py, x, y); px = x; py = y; }
         d += wave(px, py, W - R, -tt) + `A${f(R + tt)} ${f(R + tt)} 0 0 1 ${f(W + tt)} ${R}Q${f(W + tt + 1)} ${f(R + 2 * g)} ${f(W - 0.5)} ${f(R + 4 * g)}`;
+        const dTop = d;
         let lx = W - 7, ly = yo(W - 7) + 4 * g, k = 0;
         d += `L${f(lx)} ${f(ly)}`;
         for (let x = W - 20; x > 14; x -= 14) {
-          const y = Math.max(yo(x) + 3 * g, g * m(x) * (k++ % 2 ? 3 + rnd() * 2 : 8 + rnd() * 3));
+          const y = Math.max(yo(x) + 3 * g, g * m(x) * 0.85 * (k++ % 2 ? 3 + rnd() * 2 : 8 + rnd() * 3));
           d += wave(lx, ly, x, y); lx = x; ly = y;
         }
         d += `L7 ${f(yo(7) + 4 * g)}Z`;
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${f(W + 2 * t)}' height='50' viewBox='${-t} -16 ${f(W + 2 * t)} 50'><path d='${d}' fill='white' stroke='#95acd0' stroke-opacity='.5' stroke-width='1' stroke-linejoin='round'/></svg>`;
-        return `url("data:image/svg+xml,${svg.replace(/#/g, "%23")}")`;
+        return [d, dTop, f(W + 2 * t)];
       }
       const growth = () => { const p = Math.min(1, (Date.now() - T0) / 50000); return Math.max(0.04, 1 - (1 - p) * (1 - p)); };
-      let growT = 0;
-      // l'inclinazione sfuma in modo continuo tra due forme (più spessa a sinistra / a destra): nessuno scatto
-      const setOp = c => { c.style.setProperty("--o1", String(1 - Math.max(0, tilt))); c.style.setProperty("--o2", String(1 + Math.min(0, tilt))); };
-      let opRaf = 0;
+      let growT = 0, tiltRaf = 0;
+      // la forma si aggiorna di continuo (stesso disegno, piccole variazioni): niente cambi a scatti
       window.paintSnowCap = function () {
         const live = document.body.classList.contains("snow-on"), g = growth();
+        const firsts = ["queueList", "availList"].map(i => document.getElementById(i)?.querySelector(".movie-card"));
+        document.querySelectorAll(".snow-svg").forEach(e => { if (!live || !firsts.includes(e.parentNode)) e.remove(); });
         for (const id of ["queueList", "availList"]) {
           const box = document.getElementById(id); if (!box) continue;
-          box.querySelectorAll(".movie-card.has-snow").forEach(c => c.classList.remove("has-snow"));
           const c = live && box.querySelector(".movie-card"); if (!c || !c.offsetWidth) continue;
-          c.style.setProperty("--cap", capSvg(c.offsetWidth, 24, g, -1)); c.style.setProperty("--cap2", capSvg(c.offsetWidth, 24, g, 1)); c.classList.add("has-snow"); setOp(c);
+          let sv = c.querySelector(":scope > .snow-svg");
+          if (!sv) { sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "snow-svg"); sv.setAttribute("aria-hidden", "true"); sv.setAttribute("preserveAspectRatio", "none");
+            const p1 = document.createElementNS(sv.namespaceURI, "path"), p2 = document.createElementNS(sv.namespaceURI, "path");
+            p1.setAttribute("fill", "white"); p2.setAttribute("fill", "none"); p2.setAttribute("stroke", "#95acd0"); p2.setAttribute("stroke-opacity", ".5"); p2.setAttribute("stroke-width", "1"); p2.setAttribute("stroke-linejoin", "round");
+            sv.append(p1, p2); c.append(sv); }
+          const [d, dTop, w] = capSvg(c.offsetWidth, 24, g, tilt);
+          sv.setAttribute("viewBox", `${-t} -16 ${w} 50`); sv.children[0].setAttribute("d", d); sv.children[1].setAttribute("d", dTop);
         }
-        if (live && g < 1 && !growT) growT = setInterval(() => { window.paintSnowCap(); if (growth() >= 1) { clearInterval(growT); growT = 0; } }, 600);
+        if (live && g < 1 && !growT) growT = setInterval(() => { window.paintSnowCap(); if (growth() >= 1) { clearInterval(growT); growT = 0; } }, 200);
       };
-      // inclinando il telefono, i fiocchi vanno di lato e la neve sulla scheda si accumula dalla parte più bassa
+      // inclinando il telefono, i fiocchi vanno di lato e la neve sulla scheda si accumula dalla parte più bassa (seguito morbido, frame per frame)
+      const follow = () => { tiltRaf = 0; tilt += (tiltT - tilt) * 0.12; window.paintSnowCap(); if (Math.abs(tiltT - tilt) > 0.004) tiltRaf = requestAnimationFrame(follow); };
       addEventListener("deviceorientation", e => {
         if (typeof e.gamma !== "number") return;
-        tiltT = Math.max(-1, Math.min(1, e.gamma / 35)); tilt += (tiltT - tilt) * 0.15;
-        if (!opRaf) opRaf = requestAnimationFrame(() => { opRaf = 0; document.querySelectorAll(".has-snow").forEach(setOp); });
+        tiltT = Math.max(-1, Math.min(1, e.gamma / 35));
+        if (!tiltRaf && Math.abs(tiltT - tilt) > 0.004 && document.body.classList.contains("snow-on")) tiltRaf = requestAnimationFrame(follow);
       });
       const cap = () => { document.body.classList.toggle("snow-on", on && !reduce && inSeason()); window.paintSnowCap(); };
       addEventListener("resize", () => window.paintSnowCap());
