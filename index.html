@@ -1614,7 +1614,7 @@
       getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDoc,
+      getFirestore, clearIndexedDbPersistence, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, getDoc,
       getDocs, query, where, orderBy, onSnapshot, arrayUnion, arrayRemove, deleteField, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1629,8 +1629,9 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    // copia locale dei dati: al ricaricamento si vede subito l'ultima lista, poi si aggiorna da sola
-    let db; try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch { db = getFirestore(app); }
+    const db = getFirestore(app);
+    // una versione precedente lasciava sul telefono una copia dei dati anche dopo l'uscita: si elimina
+    try { clearIndexedDbPersistence(db).catch(() => {}); } catch {}
     const provider = new GoogleAuthProvider();
 
     let currentUser = null;
@@ -2502,7 +2503,11 @@
       document.getElementById("actDot").hidden = true;
       openStatDetail({ acts: true, seen, label: "Attività recenti" });
     });
+    // senza rete Firestore resta in attesa senza dare errore: meglio dirlo subito
+    function needNet() { if (!navigator.onLine) throw new Error("offline"); }
+    const saveErr = () => uiAlert(navigator.onLine ? "Non è stato salvato. Riprova." : "Sei offline: non è stato salvato.");
     async function applyDone(colRef, cur, nextDone) {
+      needNet();
       await updateDoc(doc(colRef, cur.id), {
         available: nextDone,
         ...(nextDone ? actField("av") : { avLabels: [], avKind: "" }),
@@ -2525,7 +2530,7 @@
       // niente conferma: si fa subito e «Annulla» rimette com'era
       const prev = { available: !!cur.available, status: cur.status || "pending", avLabels: itemLabels(cur), epAv: cleanHave(cur.epAv || [], cleanSeasons(cur.seasons)) };
       toggledId = id;
-      await applyDone(colRef, cur, nextDone);
+      try { await applyDone(colRef, cur, nextDone); } catch { toggledId = null; await saveErr(); return; }
       showToast(nextDone ? `«${nm}» disponibile` : `«${nm}» da recuperare`, () => {
         toggledId = id;
         updateDoc(doc(colRef, id), { available: prev.available, status: prev.status, avLabels: prev.avLabels, avKind: "", ...(cur.mediaType === "series" ? { epAv: prev.epAv } : {}), updatedAt: serverTimestamp() }).catch(() => {});
@@ -2846,6 +2851,8 @@
     }
     async function applyToItem(colRef, it, id, isSeries, quiet) {
       const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), { append_to_response: isSeries ? "aggregate_credits,watch/providers" : "credits,watch/providers" });
+      if (quiet && editingId === it.id) return false;
+      it = items.find(x => x.id === it.id) || it; // durante la richiesta può essere cambiato
       const upd = { ...extrasFrom(d, isSeries, id), metaAt: Date.now() }, old = isStale(it);
       if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
       if (old || !cleanYear(it.year)) { const yy = cleanYear(yearOf(d)); if (yy) upd.year = yy; }
@@ -2873,8 +2880,10 @@
       const colRef = getItemsRef(); if (!colRef) return;
       autoDone.add(here);
       const old = items.filter(it => it.title && !it.skip && isStale(it)).sort((a, b) => Number(a.tmdbAt) - Number(b.tmdbAt)).slice(0, 15);
-      for (const it of old) {
+      for (const o of old) {
         if (bulkBusy || key() !== here) return;
+        const it = items.find(x => x.id === o.id);
+        if (!it || editingId === it.id || !isStale(it)) continue;
         try {
           const saga = it.mediaType === "saga", isSeries = it.mediaType === "series";
           let id = saga ? 0 : it.tmdbId;
@@ -2887,6 +2896,7 @@
           }
           if (saga) {
             const d = await tmdb("/collection/" + encodeURIComponent(id));
+            if (editingId === it.id) continue;
             await updateDoc(doc(colRef, it.id), { ...(cleanPoster(d.poster_path) ? { poster: cleanPoster(d.poster_path) } : {}), tmdbAt: Date.now() });
           } else await applyToItem(colRef, it, id, isSeries, true);
         } catch {}
@@ -3219,7 +3229,9 @@
       if (editMode || !editingId) return;
       const colRef = getItemsRef(); if (!colRef) return;
       const seasons = cleanSeasons(editList), films = cleanFilms(editFilms), avail = document.getElementById("editAvailable").checked;
+      const forId = editingId;
       try {
+        needNet();
         const was = items.find(x => x.id === editingId);
         if (was && was.mediaType === "saga" && avail !== isItemAvailable(was)) {
           await setSagaAvailability(colRef, was, avail);
@@ -3228,7 +3240,12 @@
         }
         await updateDoc(doc(colRef, editingId), { have: cleanHave([...editHave], seasons), epAv: cleanHave([...editEpAv], seasons), filmHave: cleanFilmHave([...editFilmHave], films.length), rating: cleanRating(val("editRating")), available: avail, ...(avail && !isItemAvailable(items.find(x => x.id === editingId) || {}) ? actField("av") : {}), avLabels: avail ? [...editLabels] : [], avKind: "", status: avail ? "collection" : "pending", updatedAt: serverTimestamp() });
         editSnap = snap();
-      } catch {}
+      } catch {
+        // la scheda torna com'è davvero nella lista
+        const it = items.find(x => x.id === forId);
+        if (it && editingId === forId && !editMode) { fillEdit(it); editSnap = snap(); }
+        await saveErr();
+      }
     }
     document.getElementById("doneEditBtn").addEventListener("click", finishEdit);
     document.getElementById("menuEdit").addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; setEditMode(true); });
@@ -3273,7 +3290,7 @@
       const seasons = cleanSeasons(editList);
       const prevItem = items.find(x => x.id === editingId);
       const sagaFlip = prevItem && prevItem.mediaType === "saga" && document.getElementById("editType").value === "saga" && avail !== isItemAvailable(prevItem);
-      await updateDoc(doc(colRef, editingId), {
+      try { needNet(); await updateDoc(doc(colRef, editingId), {
         year: cleanYear(document.getElementById("editYear").value),
         director: document.getElementById("editDirector").value.trim(),
         poster: editPoster,
@@ -3298,11 +3315,11 @@
         ...(avail && !isItemAvailable(items.find(x => x.id === editingId) || {}) ? actField("av") : {}),
         status: avail ? "collection" : "pending",
         updatedAt: serverTimestamp()
-      });
-      if (editSagaParts.length && document.getElementById("editType").value === "saga") await addSagaFilms(colRef, editingId, editSagaParts);
+      }); } catch { await saveErr(); return false; }
+      if (editSagaParts.length && document.getElementById("editType").value === "saga") { try { await addSagaFilms(colRef, editingId, editSagaParts); } catch { await uiAlert("Collezione salvata, ma non sono riuscito ad aggiungere tutti i film."); } }
       editSagaParts = [];
       // "Completato" su una collezione, salvato dalla modifica: vale per tutti i suoi film
-      if (sagaFlip) { try { await setSagaAvailability(colRef, { ...prevItem, films: cleanFilms(editFilms) }, avail); } catch {} }
+      if (sagaFlip) { try { await setSagaAvailability(colRef, { ...prevItem, films: cleanFilms(editFilms) }, avail); } catch { await uiAlert("Collezione salvata, ma non tutti i suoi film sono stati aggiornati. Riprova."); } }
       editSnap = snap();
       return true;
     }
@@ -3952,6 +3969,9 @@
             if (row.saga) links.push([ref, row.saga]);
           }
         }
+        // etichette: si aggiungono quelle mancanti, senza cambiare i colori già scelti
+        const labRow = parsed.find(r => r && !r.title && Array.isArray(r.labels));
+        if (labRow) { const names = new Set(labelCat.map(c => c.name)), extra = cleanCat(labRow.labels).filter(c => !names.has(c.name)); if (extra.length) await saveCat([...labelCat, ...extra]); }
         // collega di nuovo i film alle loro collezioni, che ora hanno un altro ID
         for (const [ref, old] of links) if (newIds.has(old)) await updateDoc(ref, { saga: newIds.get(old) });
         await uiAlert(`Importazione completata!\nAggiunti: ${added}\nAggiornati: ${updated}`);
@@ -3992,6 +4012,7 @@
           filmHave: cleanFilmHave(x.filmHave, cleanFilms(x.films).length)
         };
       });
+      if (labelCat.length) data.push({ labels: labelCat });
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -4033,7 +4054,7 @@
         subscribeItems();
       } else {
         if (unsubscribeItems) unsubscribeItems();
-        items = []; bootCache = false; try { localStorage.removeItem("lf-cache"); } catch {} document.documentElement.classList.remove("restoring");
+        items = []; bootCache = false; try { localStorage.removeItem("lf-cache"); ["lf-shot", "lf-sheet", "lf-stat"].forEach(k => sessionStorage.removeItem(k)); } catch {} document.documentElement.classList.remove("restoring");
         authBtn.textContent = "Accedi";
         accountEmailLbl.textContent = "Non connesso";
         syncSub.textContent = "Non connesso";
