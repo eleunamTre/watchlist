@@ -2264,7 +2264,18 @@
       el.innerHTML = html;
     }
 
+    // dopo un ricaricamento si torna dove eri: schermata di dettaglio (come la campanella) e scheda film aperta
+    let viewRestored = false;
+    function restoreView() {
+      if (viewRestored || !items.length) return; viewRestored = true;
+      try {
+        const sv = sessionStorage.getItem("lf-stat"), sh = sessionStorage.getItem("lf-sheet");
+        if (sv && typeof openStatDetail === "function") openStatDetail(JSON.parse(sv));
+        if (sh && items.some(x => x.id === sh)) window.openEdit(sh);
+      } catch {}
+    }
     function renderAll() {
+      try { restoreView(); } catch {}
       try { paintAct(); } catch {}
       clearTimeout(window._snowT); window._snowT = setTimeout(() => { try { window.paintSnowCap && window.paintSnowCap(); } catch {} }, 0);
       try { if (editingId) { const ci = items.find(x => x.id === editingId); if (ci) paintInfo(ci); } } catch {}
@@ -2951,7 +2962,7 @@
       returnToId = from || null;
       const swapping = editModal.classList.contains("open") && !editModal.classList.contains("closing") && editingId && editingId !== id;
       const dirBack = swapping && !from;
-      editingId = id;
+      editingId = id; try { sessionStorage.setItem("lf-sheet", id); } catch {}
       fillEdit(item); refreshExtras(item);
       clearTimeout(closeTimer);
       editModal.classList.remove("closing");
@@ -3023,7 +3034,7 @@
 
     let closeTimer;
     function hideSheet() {
-      editingId = null; editMode = false;
+      editingId = null; editMode = false; try { sessionStorage.removeItem("lf-sheet"); } catch {}
       if (!editModal.classList.contains("open")) return;
       // si anima l'uscita, poi si nasconde
       editModal.classList.add("closing");
@@ -3346,7 +3357,7 @@
         const tab = btn.dataset.tab;
         try { sessionStorage.setItem("lf-tab", tab); } catch {}
         // il menu in alto riguarda solo la Home
-        document.getElementById("homeMoreBtn").hidden = tab !== "queue"; document.getElementById("homeMenu").hidden = true; setTimeout(() => { paintAct(); window.paintSnowCap && window.paintSnowCap(); }, 0);
+        document.getElementById("homeMoreBtn").hidden = tab !== "queue"; if (tab !== "queue") document.getElementById("actBtn").hidden = true; document.getElementById("homeMenu").hidden = true; setTimeout(() => { paintAct(); window.paintSnowCap && window.paintSnowCap(); }, 0);
         // «indietro» progressivo: una scheda diversa dalla home occupa un passo di cronologia
         if (!popping && history.state?.guard) history.replaceState({ guard: true, tab: tab !== "queue" }, "");
         else if (!popping) {
@@ -3547,12 +3558,13 @@
       statView = v; clearTimeout(statDetail._t); statDetail.classList.remove("closing"); statDetail.hidden = false; statDetail.scrollTop = 0;
       statDetail.style.animation = "none"; void statDetail.offsetWidth; statDetail.style.animation = "";
       document.getElementById("statDetailList").lastKey = null;
-      history.pushState({ statdetail: true }, "");
+      if (!history.state?.statdetail && !history.state?.sheet) history.pushState({ statdetail: true }, "");
+      try { sessionStorage.setItem("lf-stat", JSON.stringify(v)); } catch {}
       renderStatDetail();
     }
     function closeStatDetail(fromBack) {
       if (statDetail.hidden || statDetail.classList.contains("closing")) return;
-      statView = null;
+      statView = null; try { sessionStorage.removeItem("lf-stat"); } catch {}
       statDetail.classList.add("closing");
       clearTimeout(statDetail._t);
       statDetail._t = setTimeout(() => { statDetail.hidden = true; statDetail.classList.remove("closing"); }, 220);
@@ -3944,7 +3956,8 @@
       // scorrimento laterale tra le schede principali: la scheda segue il dito e scorre insieme alla vicina
       { const IDS = { queue: "viewQueue", available: "viewAvailable", stats: "viewStats", settings: "viewSettings" };
         let sc = null, sx = 0, sy = 0, ok = false, lock = 0, cur = null, nb = null, nbBtn = null, dir = 0, W0 = 0, t0 = 0, lastDx = 0, busy = false;
-        const clean = () => { [cur, nb].forEach(el => { if (el) { el.style.transform = ""; } }); if (nb) { nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; } if (cur && cur.parentElement) cur.parentElement.style.overflowX = ""; cur = nb = nbBtn = null; lock = 0; dir = 0; };
+        const hb = () => [document.getElementById("actBtn"), document.getElementById("homeMoreBtn")];
+        const clean = () => { hb().forEach(b => b.style.opacity = ""); [cur, nb].forEach(el => { if (el) { el.style.transform = ""; } }); if (nb) { nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; } if (cur && cur.parentElement) cur.parentElement.style.overflowX = ""; cur = nb = nbBtn = null; lock = 0; dir = 0; };
         document.addEventListener("touchstart", e => {
           ok = false; if (busy || e.touches.length !== 1) return;
           if (document.querySelector(".modal-bg.open, .dlg-bg") || !document.getElementById("statDetail").hidden) return;
@@ -3976,6 +3989,7 @@
           lastDx = dx;
           const eff = nb ? dx : dx / 4;
           cur.style.transform = `translateX(${eff}px)`;
+          if (cur.id === "viewQueue") hb().forEach(b => b.style.opacity = String(Math.max(0, 1 - Math.abs(eff) / W0 * 1.6)));
           if (nb) nb.style.transform = `translateX(${eff + (dx < 0 ? W0 : -W0)}px)`;
         }, { passive: false });
         const end = e => {
@@ -3987,7 +4001,7 @@
           if (n) n.animate([{ transform: n.style.transform || "none" }, { transform: `translateX(${go ? 0 : (dx < 0 ? W0 : -W0)}px)` }], opt);
           a1.onfinish = () => {
             c.getAnimations().forEach(x => x.cancel()); if (n) n.getAnimations().forEach(x => x.cancel());
-            if (go) { clean(); btn.click(); window.scrollTo(0, 0); } else clean();
+            if (go) { clean(); btn.click(); window.scrollTo(0, 0); if (btn.dataset.tab === "queue") setTimeout(() => hb().forEach(b => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 })), 0); } else clean();
             busy = false;
           };
         };
