@@ -1314,8 +1314,9 @@
     .chip-btn, .action-btn, .add-cta { font-weight: 650; }
     .tab-btn { font-weight: 550; } .tab-btn.active { font-weight: 750; }
     .pill { font-weight: 700; letter-spacing: .01em; }
-    /* sfondo quasi pieno, appena colorato */
-    body, [data-mode="light"] body { --glow: 9%; --glow2: 7%; }
+    /* luce colorata nello sfondo: è quella che traspare dalle schede */
+    body { --glow: 24%; --glow2: 20%; }
+    [data-mode="light"] body { --glow: 30%; --glow2: 26%; }
     /* superfici piene, senza bordini */
     .quick-add-box, #viewSettings .panel, #viewStats .panel, .st-hero, .st-tile, .chip-btn, .search-row .input-dark, .sort-wrap, .accent-choice, .movie-card { box-shadow: none; }
     #viewSettings .panel, #viewStats .panel, [data-mode="light"] body #viewSettings .panel, [data-mode="light"] body #viewStats .panel { background: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
@@ -1366,16 +1367,24 @@
     .pm-box button.on, [data-mode="light"] body .pm-box button.on { background: var(--strong); color: var(--accent-ink); }
     .pm-box button.danger { color: var(--danger); }
     .pm-box button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
-    /* pagina Aggiungi: nasce dal «+» */
-    .add-page { position: fixed; inset: 0; z-index: 65; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-top); animation: addIn .36s cubic-bezier(.2, .85, .25, 1); }
+    /* pagina Aggiungi: la lista resta dietro, sfocata */
+    .add-page { position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column; background: color-mix(in srgb, var(--bg-top) 58%, transparent); backdrop-filter: blur(26px) saturate(150%); -webkit-backdrop-filter: blur(26px) saturate(150%); animation: addIn .42s cubic-bezier(.2, .85, .25, 1); }
+    /* mentre si allarga, quello che c'è dietro si scurisce */
+    body::after { content: ""; position: fixed; inset: 0; z-index: 64; background: #000; opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+    body.adding::after { opacity: .5; }
+    [data-mode="light"] body.adding::after { opacity: .16; }
+    html[data-mode="dark"] { color-scheme: dark; }
+    html[data-mode="light"] { color-scheme: light; }
+    .fab { -webkit-tap-highlight-color: transparent; outline: none; }
+    .fab:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
     .add-page[hidden] { display: none; }
-    .add-page.out { opacity: 0; transition: opacity .17s ease; pointer-events: none; }
+    .add-page.out { visibility: hidden; opacity: 0; transition: opacity .17s ease, visibility 0s .17s; pointer-events: none; }
     @keyframes addIn { from { clip-path: inset(calc(100% - 164px) 18px 104px calc(100% - 78px) round 20px); } to { clip-path: inset(0 0 0 0 round 0px); } }
-    .add-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; background: var(--bg-top); max-width: 680px; margin: 0 auto; }
+    .add-head { width: 100%; flex: none; display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; max-width: 680px; margin: 0 auto; }
     .add-head h2 { margin: 0; flex: 1; font-size: 1.4rem; font-weight: 800; font-stretch: 116%; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .add-head .edit-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; flex: none; }
     .add-head .add-cta { width: auto; margin: 0; min-height: 44px; padding: 0 20px; font-size: .95rem; border-radius: 22px; box-shadow: none; flex: none; }
-    .add-body { max-width: 680px; margin: 0 auto; padding: 8px 16px 46vh; } /* spazio in fondo: con la tastiera aperta si può scorrere fino all'anno */
+    .add-body { width: 100%; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; max-width: 680px; margin: 0 auto; padding: 8px 16px 46vh; } /* spazio in fondo: con la tastiera aperta si può scorrere fino all'anno */
     .add-body #titleInput { min-height: 62px; border-radius: 22px; font-size: 1.2rem; font-weight: 600; padding: 0 18px; }
     .add-body .field-lbl { display: block; margin: 20px 4px 8px; }
     .add-body .sug { position: static; margin-top: 6px; padding: 0; background: none; box-shadow: none; display: grid; gap: 3px; border-radius: 0; }
@@ -1392,6 +1401,14 @@
     .seg[data-for="priorityInput"] button.on[data-v="ALTA"] { background: var(--high-prio); color: #fff; }
     .seg[data-for="priorityInput"] button.on[data-v="MEDIA"] { background: var(--med-prio); color: #2b1c05; }
     .seg[data-for="priorityInput"] button.on[data-v="BASSA"] { background: var(--low-prio); color: #fff; }
+    /* schede traslucide: lasciano passare lo sfondo e i fiocchi (senza sfocatura, che peserebbe sullo scorrimento) */
+    .movie-card, .act-row.panel { --veil: color-mix(in srgb, var(--bg-top) 45%, transparent); background: color-mix(in srgb, var(--accent) 20%, var(--veil)); }
+    .movie-card:is(.tone-red, .tone-yellow, .tone-green), .movie-card.tone-blue:has(.pill-bassa) { background: color-mix(in srgb, var(--tone-color) 33%, var(--veil)); }
+    [data-mode="light"] body .movie-card, [data-mode="light"] body .act-row.panel { background: color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, .42)); }
+    [data-mode="light"] body .movie-card:is(.tone-red, .tone-yellow, .tone-green), [data-mode="light"] body .movie-card.tone-blue:has(.pill-bassa) { background: color-mix(in srgb, var(--tone-color) 34%, rgba(255, 255, 255, .42)); }
+    .movie-card.selected, [data-mode="light"] body .movie-card.selected { background: color-mix(in srgb, var(--accent) 52%, transparent); }
+    .movie-card { box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent); }
+    [data-mode="light"] body .movie-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); }
   </style>
 </head>
 <body>
@@ -3657,18 +3674,24 @@
     });
     function openAdd() {
       if (addOpen) return; addOpen = true;
-      clearTimeout(addSheet._t); addSheet.classList.remove("out"); addSheet.hidden = false; addSheet.scrollTop = 0; document.body.style.overflow = "hidden"; segs.forEach(p => p());
+      clearTimeout(addSheet._t); addSheet.classList.remove("out"); addSheet.hidden = false; addSheet.querySelector(".add-body").scrollTop = 0; document.body.style.overflow = "hidden"; document.body.classList.add("adding"); segs.forEach(p => p());
       history.pushState({ ...(history.state || {}), add: true }, "");
     }
     function closeAdd(fromBack) {
       if (!addOpen) return; addOpen = false; hideSug();
       if (addSheet.contains(document.activeElement)) document.activeElement.blur();
-      document.body.style.overflow = ""; addSheet.classList.add("out");
-      addSheet._t = setTimeout(() => { addSheet.hidden = true; addSheet.classList.remove("out"); }, 180);
+      document.body.style.overflow = ""; document.body.classList.remove("adding"); addSheet.classList.add("out");
+      addSheet._t = setTimeout(() => { addSheet.hidden = true; addSheet.classList.remove("out"); if (!addOpen) kbOver(false); }, 350);
       if (!fromBack && history.state?.add) history.back();
     }
     if (history.state?.add || history.state?.menu) { const st = { ...history.state }; delete st.add; delete st.menu; history.replaceState(st, ""); }
-    document.getElementById("fabAdd").addEventListener("click", () => { openAdd(); titleInputEl.focus(); });
+    // solo in questa pagina la tastiera sta sopra al contenuto: Chrome non restringe la pagina e dietro non si vede il fondo bianco
+    const kbOver = on => { if ("virtualKeyboard" in navigator) navigator.virtualKeyboard.overlaysContent = on; };
+    const fabAdd = document.getElementById("fabAdd");
+    fabAdd.addEventListener("pointerdown", () => { kbOver(true); setTimeout(() => { if (!addOpen) kbOver(false); }, 1200); }); // già al tocco, prima che la tastiera parta
+    fabAdd.addEventListener("click", () => { kbOver(true); openAdd(); titleInputEl.focus(); });
+    // con la tastiera sopra, Chrome non porta più in vista il campo toccato: lo si fa qui
+    document.getElementById("yearInput").addEventListener("focus", (e) => { const b = e.target.closest(".add-body"); setTimeout(() => b.scrollTo({ top: b.scrollHeight, behavior: "smooth" }), 60); });
     document.getElementById("addClose").addEventListener("click", () => closeAdd());
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && addOpen && !document.querySelector(".dlg-bg, .pm")) closeAdd(); });
 
@@ -4359,6 +4382,7 @@
       function stop() { cancelAnimationFrame(raf); raf = 0; if (cv) { cv.remove(); cv = null; ctx = null; } }
       function frame(t) {
         raf = requestAnimationFrame(frame);
+        if (document.body.classList.contains("adding")) { last = t; return; } // dietro la sfocatura i fiocchi si fermano: meno lavoro per il telefono
         const dt = Math.min((t - last) / 1000 || 0, 0.05); last = t;
         ctx.clearRect(0, 0, W, H);
         const k = document.documentElement.dataset.mode === "dark" ? 0.75 : 1; // tema scuro: fiocchi più piccoli

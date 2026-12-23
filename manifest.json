@@ -4,7 +4,7 @@
   "start_url": "/watchlist/",
   "scope": "/watchlist/",
   "display": "standalone",
-  "background_color": "#f9f4f6",
+  "background_color": "#1f1522",
   "icons": [
     {
       "src": "icon.svg",
