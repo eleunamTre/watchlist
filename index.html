@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Lista Film</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" id="themeColorMeta" content="#fdf8f6" />
@@ -151,6 +151,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* niente zoom con le dita né con il doppio tocco; lo scorrimento resta libero */
+    html, body { touch-action: pan-x pan-y; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -1163,14 +1165,10 @@
     .pick-deck::-webkit-scrollbar { display: none; }
     .pick-slide { flex: 0 0 88%; scroll-snap-align: center; display: grid; gap: 8px; align-content: start; }
     /* neve che si accumula sulla prima scheda (con la neve natalizia accesa); la forma la disegna paintSnowCap */
-    .snow-on .bottom-nav.has-snow { position: relative; }
     .snow-on .has-snow::before {
       content: ""; position: absolute; left: -4px; right: -4px; top: -11px; height: 44px; z-index: 2; pointer-events: none;
       background: var(--cap) no-repeat center top / 100% 100%;
-      transform-origin: 50% 11px; animation: snowGrow 50s ease-out both; animation-delay: var(--snow-delay, 0s);
     }
-    @keyframes snowGrow { from { transform: scaleY(0.08); opacity: .4; } to { transform: scaleY(1); opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .snow-on .has-snow::before { animation: none; } }
     .stat-detail-head [hidden] { display: none !important; }
     .stat-detail-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
     .stat-detail-head .edit-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; }
@@ -3884,35 +3882,37 @@
       document.addEventListener("visibilitychange", () => { document.hidden ? stop() : start(); });
       // manto di neve sulla prima scheda: segue gli angoli arrotondati e ha il bordo basso frastagliato
       const T0 = Date.now(), R = 24, t = 4, up = 7;
-      function capSvg(W, R = 24) {
+      // g va da 0 a 1: la neve nasce sottile appoggiata al bordo della scheda e si ingrossa seguendone gli angoli
+      function capSvg(W, R = 24, g = 1) {
         let seed = Math.round(W + R * 997) || 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-        const f = n => Math.round(n * 10) / 10;
+        const f = n => Math.round(n * 10) / 10, tt = t * g;
         const yo = x => x < R ? R - Math.sqrt(R * R - (R - x) * (R - x)) : x > W - R ? R - Math.sqrt(R * R - (x - (W - R)) * (x - (W - R))) : 0;
         // curve morbide: tangenti orizzontali, così niente spigoli nei cambi di direzione
         const wave = (px, py, x, y) => `C${f(px + (x - px) / 2)} ${f(py)} ${f(px + (x - px) / 2)} ${f(y)} ${f(x)} ${f(y)}`;
-        let d = `M0.5 ${R + 4}Q${-t - 1} ${R + 2} ${-t} ${R}A${R + t} ${R + t} 0 0 1 ${R} ${-t}`, px = R, py = -t;
-        for (let x = R + 20; x < W - R - 10; x += 20) { const y = -t - 1 - rnd() * (up - 1); d += wave(px, py, x, y); px = x; py = y; }
-        d += wave(px, py, W - R, -t) + `A${R + t} ${R + t} 0 0 1 ${W + t} ${R}Q${W + t + 1} ${R + 2} ${f(W - 0.5)} ${R + 4}`;
-        let lx = W - 7, ly = yo(W - 7) + 4, k = 0;
+        let d = `M0.5 ${f(R + 4 * g)}Q${f(-tt - 1)} ${f(R + 2 * g)} ${f(-tt)} ${R}A${f(R + tt)} ${f(R + tt)} 0 0 1 ${R} ${f(-tt)}`, px = R, py = -tt;
+        for (let x = R + 20; x < W - R - 10; x += 20) { const y = -tt - g * (1 + rnd() * (up - 1)); d += wave(px, py, x, y); px = x; py = y; }
+        d += wave(px, py, W - R, -tt) + `A${f(R + tt)} ${f(R + tt)} 0 0 1 ${f(W + tt)} ${R}Q${f(W + tt + 1)} ${f(R + 2 * g)} ${f(W - 0.5)} ${f(R + 4 * g)}`;
+        let lx = W - 7, ly = yo(W - 7) + 4 * g, k = 0;
         d += `L${f(lx)} ${f(ly)}`;
         for (let x = W - 20; x > 14; x -= 14) {
-          const y = Math.max(yo(x) + 3, (k++ % 2 ? 3 + rnd() * 2 : 8 + rnd() * 3));
+          const y = Math.max(yo(x) + 3 * g, g * (k++ % 2 ? 3 + rnd() * 2 : 8 + rnd() * 3));
           d += wave(lx, ly, x, y); lx = x; ly = y;
         }
-        d += `L7 ${f(yo(7) + 4)}Z`;
+        d += `L7 ${f(yo(7) + 4 * g)}Z`;
         const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${f(W + 2 * t)}' height='44' viewBox='${-t} ${-(t + up)} ${f(W + 2 * t)} 44'><path d='${d}' fill='white' stroke='#95acd0' stroke-opacity='.5' stroke-width='1' stroke-linejoin='round'/></svg>`;
         return `url("data:image/svg+xml,${svg.replace(/#/g, "%23")}")`;
       }
+      const growth = () => { const p = Math.min(1, (Date.now() - T0) / 50000); return Math.max(0.04, 1 - (1 - p) * (1 - p)); };
+      let growT = 0;
       window.paintSnowCap = function () {
-        const live = document.body.classList.contains("snow-on");
-        const nav = document.querySelector(".bottom-nav");
-        if (nav) { nav.classList.remove("has-snow"); if (live && nav.offsetWidth) { nav.style.setProperty("--cap", capSvg(nav.offsetWidth, 32)); nav.style.setProperty("--snow-delay", -Math.round((Date.now() - T0) / 1000) + "s"); nav.classList.add("has-snow"); } }
+        const live = document.body.classList.contains("snow-on"), g = growth();
         for (const id of ["queueList", "availList"]) {
           const box = document.getElementById(id); if (!box) continue;
           box.querySelectorAll(".movie-card.has-snow").forEach(c => c.classList.remove("has-snow"));
           const c = live && box.querySelector(".movie-card"); if (!c || !c.offsetWidth) continue;
-          c.style.setProperty("--cap", capSvg(c.offsetWidth)); c.style.setProperty("--snow-delay", -Math.round((Date.now() - T0) / 1000) + "s"); c.classList.add("has-snow");
+          c.style.setProperty("--cap", capSvg(c.offsetWidth, 24, g)); c.classList.add("has-snow");
         }
+        if (live && g < 1 && !growT) growT = setInterval(() => { window.paintSnowCap(); if (growth() >= 1) { clearInterval(growT); growT = 0; } }, 600);
       };
       const cap = () => { document.body.classList.toggle("snow-on", on && !reduce && inSeason()); window.paintSnowCap(); };
       addEventListener("resize", () => window.paintSnowCap());
