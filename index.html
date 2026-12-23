@@ -2012,6 +2012,7 @@
       itemsReady = false;
       unsubscribeItems = onSnapshot(q, (snap) => {
         itemsReady = true; bootCache = false;
+        clearTimeout(window._autoT); window._autoT = setTimeout(() => autoRefresh(), 6000);
         const catDoc = snap.docs.find(d => d.id === "_labels");
         labelCat = catDoc ? cleanCat(catDoc.data().labels) : [];
         items = snap.docs.filter(d => d.id !== "_labels" && isSafeId(d.id)).map(d => ({ ...d.data(), id: d.id }));
@@ -2622,7 +2623,7 @@
       document.getElementById("tmdbResults").replaceChildren();
       document.getElementById("tmdbQuery").value = document.getElementById("editTitle").value.trim();
     }
-    const SIX_MONTHS = 180 * 86400000;
+    const SIX_MONTHS = 150 * 86400000; // margine di un mese sui 6 di TMDB
     const isStale = it => Number(it.tmdbAt) > 0 && Date.now() - Number(it.tmdbAt) > SIX_MONTHS;
     // metadati da recuperare: mai controllati (metaAt assente) oppure controllati da più di 30 giorni
     const needsMeta = it => Boolean(it.title) && it.mediaType !== "saga" && !it.skip && (!Number(it.metaAt) || (Array.isArray(it.castP) && it.castP.some(x => !("c" in x))) || Date.now() - Number(it.metaAt) > 30 * 864e5 || isStale(it));
@@ -2835,7 +2836,7 @@
         await updateDoc(doc(colRef, it.id), { ...extrasFrom(d, isSeries, id), updatedAt: serverTimestamp() });
       } catch {} finally { extrasBusy.delete(it.id); }
     }
-    async function applyToItem(colRef, it, id, isSeries) {
+    async function applyToItem(colRef, it, id, isSeries, quiet) {
       const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), { append_to_response: isSeries ? "aggregate_credits,watch/providers" : "credits,watch/providers" });
       const upd = { ...extrasFrom(d, isSeries, id), metaAt: Date.now() }, old = isStale(it);
       if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
@@ -2851,9 +2852,40 @@
         if (eps.length) { upd.seasons = eps; upd.have = cleanHave(it.have, eps); upd.epAv = cleanHave(it.epAv, eps); }
       }
       if (!Object.keys(upd).length) return false;
-      await updateDoc(doc(colRef, it.id), { ...upd, tmdbAt: Date.now(), updatedAt: serverTimestamp() });
+      // tmdbAt è la data di trama e copertina: avanza solo quando vengono davvero riscaricate
+      if (old || !it.tmdbAt) upd.tmdbAt = Date.now();
+      await updateDoc(doc(colRef, it.id), quiet ? upd : { ...upd, updatedAt: serverTimestamp() });
       return true;
     }
+    // Aggiornamento automatico e silenzioso dei dati TMDB vecchi, pochi titoli a ogni apertura
+    const autoDone = new Set();
+    async function autoRefresh() {
+      const key = () => spaceMode + ":" + (activeSharedId || ""), here = key();
+      if (autoDone.has(here) || bulkBusy || !tmdbKey() || !navigator.onLine) return;
+      const colRef = getItemsRef(); if (!colRef) return;
+      autoDone.add(here);
+      const old = items.filter(it => it.title && !it.skip && isStale(it)).sort((a, b) => Number(a.tmdbAt) - Number(b.tmdbAt)).slice(0, 15);
+      for (const it of old) {
+        if (bulkBusy || key() !== here) return;
+        try {
+          const saga = it.mediaType === "saga", isSeries = it.mediaType === "series";
+          let id = saga ? 0 : it.tmdbId;
+          if (!id) {
+            // senza collegamento certo si accetta solo un titolo identico, mai un abbinamento dubbio
+            const y = saga ? "" : cleanYear(it.year);
+            const found = (await tmdb(saga ? "/search/collection" : isSeries ? "/search/tv" : "/search/movie", { query: it.title, ...(y ? { [isSeries ? "first_air_date_year" : "year"]: y } : {}) })).results || [];
+            const same = found.filter(r => normTitle(r.title || r.name) === normTitle(it.title));
+            if (same.length !== 1) continue; id = same[0].id;
+          }
+          if (saga) {
+            const d = await tmdb("/collection/" + encodeURIComponent(id));
+            await updateDoc(doc(colRef, it.id), { ...(cleanPoster(d.poster_path) ? { poster: cleanPoster(d.poster_path) } : {}), tmdbAt: Date.now() });
+          } else await applyToItem(colRef, it, id, isSeries, true);
+        } catch {}
+        await new Promise(r => setTimeout(r, 400));
+      }
+    }
+
     document.getElementById("tmdbBulkBtn").addEventListener("click", async () => {
       if (bulkBusy) return;
       const colRef = getItemsRef();
