@@ -221,11 +221,11 @@
       justify-content: center;
     }
 
-    .sync-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
+    .sync-dot { border: none; background: none; padding: 12px; margin: -12px -4px -12px -8px; cursor: pointer; display: inline-flex; }
+    .sync-dot i { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); transition: background-color .25s ease; }
+    .sync-dot[data-state="ok"] i { background: #4fb878; box-shadow: 0 0 0 3px rgba(79, 184, 120, .22); }
+    .sync-dot[data-state="wait"] i { background: #e0a63e; box-shadow: 0 0 0 3px rgba(224, 166, 62, .22); }
+    .sync-dot[data-state="err"] i { background: #e0475b; box-shadow: 0 0 0 3px rgba(224, 71, 91, .22); }
 
     .refresh-btn {
       background: var(--surface);
@@ -714,6 +714,8 @@
     html.restoring body { visibility: hidden; }
     html.restoring #editModal, html.restoring #statDetail { visibility: visible; }
     .brand-row { position: relative; z-index: 3; }
+    /* i fiocchi (z-index 0) cadono dietro a testi, pulsanti e schede */
+    .wrap { position: relative; z-index: 1; }
     .head-right { z-index: 1; }
     .is-loading #queueList, .is-loading #availList, .is-loading #countPill, .is-loading #syncSub { visibility: hidden; }
     .swiped #viewQueue, .swiped #viewAvailable, .swiped #viewStats, .swiped #viewSettings { animation: none; }
@@ -741,12 +743,11 @@
       --tonal-3: color-mix(in srgb, var(--accent) 34%, var(--surface));
     }
     .chips-strip:has(#onlyMovieBtn) { margin-bottom: 8px; }
-    /* filtri e ordinamento sempre sulla stessa riga */
-    .chips-strip:has(#sortSelect) { flex-wrap: nowrap; }
-    .chips-strip:has(#sortSelect) .chips-left { flex-wrap: nowrap; flex: none; }
-    #sortSelect { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; }
-    @media (max-width: 400px) { .chips-strip:has(#sortSelect) .chip-btn { padding-left: 11px; padding-right: 11px; } .chips-strip:has(#sortSelect), .chips-strip:has(#sortSelect) .chips-left { gap: 6px; } #sortSelect { padding-left: 11px; padding-right: 30px; } }
     .brand-title { font-size: 1.75rem; letter-spacing: -0.03em; }
+    /* titolo, contatore e pallino sempre su una riga, anche con la campanella */
+    .top-header .brand-row { flex-wrap: nowrap; white-space: nowrap; }
+    @media (max-width: 408px) { .top-header .brand-row > .ico { display: none; } }
+    @media (max-width: 379px) { .top-header .brand-title { font-size: 1.45rem; } .top-header .brand-row { gap: 6px; } }
     .panel-title, .modal-title { font-size: 1.25rem; letter-spacing: -0.01em; }
 
     /* Superfici a tono, senza bordi né ombre */
@@ -1239,6 +1240,78 @@
     @keyframes wiggleA { from { transform: rotate(-.55deg); } to { transform: rotate(.55deg); } }
     @keyframes wiggleB { from { transform: rotate(.5deg); } to { transform: rotate(-.5deg); } }
     @media (prefers-reduced-motion: reduce) { #editModal .modal-card:not(.locked) * { animation: none !important; } }
+
+    /* ---- Atmosfera e forme (Pixel) ---- */
+    /* luce morbida nel colore del tema; in cima resta il colore della barra di stato */
+    body { background: transparent; --glow: 26%; --glow2: 20%; }
+    [data-mode="light"] body { --glow: 30%; --glow2: 24%; }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(75% 42% at 100% 40%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent 100%),
+        radial-gradient(85% 45% at 0% 88%, color-mix(in srgb, var(--accent) var(--glow2), transparent), transparent 100%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 340px);
+    }
+    /* bordo di luce sottile sulle superfici */
+    .quick-add-box, #viewSettings .panel, .st-hero, .st-tile, #viewStats .panel { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent); }
+    .movie-card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent); }
+    /* tondi da spenti, squadrati morbidi da attivi */
+    .chip-btn, .accent-choice { border-radius: 26px; transition: border-radius .45s var(--spring), transform .25s var(--spring), background-color .2s ease, color .2s ease; }
+    .chip-btn.active, .accent-choice.active { border-radius: 13px; }
+    .accent-choice .dot { transition: border-radius .45s var(--spring), transform .45s var(--spring); }
+    .accent-choice.active .dot { border-radius: 32%; transform: scale(1.15); }
+    .tab-btn .ico-nav { border-radius: 16px; transition: border-radius .45s var(--spring), background-color .2s ease, padding .35s var(--spring); }
+    .tab-btn.active .ico-nav { border-radius: 11px; }
+    /* vetro solo sulle barre in basso: sulle schede rallenterebbe lo scorrimento */
+    .bottom-nav, .sel-bar {
+      background: color-mix(in srgb, var(--surface) 62%, transparent);
+      backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+    }
+    .floating-nav-wrap::before { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-bottom) 45%, transparent) 60%, color-mix(in srgb, var(--bg-bottom) 80%, transparent)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+    /* ---- Disposizione ---- */
+    .chip-btn, .search-row .input-dark, .sort-wrap, .accent-choice { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent); }
+    .chip-btn.active { box-shadow: none; }
+    .top-header { margin-bottom: 10px; min-height: 44px; } /* stessa altezza con e senza i tasti: niente salti tra le schede */
+    .chips-strip { margin-bottom: 10px; }
+    .chips-queue { flex-wrap: nowrap; width: 100%; gap: 6px; }
+    .chips-queue .chip-btn { flex: 1 1 auto; padding: 0 10px; min-width: 0; }
+    @media (min-width: 560px) { .chips-queue .chip-btn { flex: none; padding: 0 16px; } }
+    .sort-wrap { position: relative; flex: none; width: 52px; height: 52px; border-radius: 26px; background: var(--tonal-2); display: grid; place-items: center; transition: border-radius .45s var(--spring), background-color .2s ease; }
+    .sort-wrap .ico { width: 22px; height: 22px; }
+    .sort-wrap select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+    .sort-wrap select option { color: var(--text); background: var(--surface); }
+    .sort-wrap.on { border-radius: 16px; background: var(--strong); color: var(--accent-ink); }
+    .sort-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #viewQueue { padding-bottom: 72px; }
+    .fab { position: fixed; z-index: 29; right: max(18px, calc((100% - 520px) / 2)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border: none; border-radius: 20px; display: grid; place-items: center; cursor: pointer; background: var(--strong); color: var(--accent-ink); box-shadow: 0 8px 22px rgba(0, 0, 0, .28); transition: border-radius .45s var(--spring), transform .25s var(--spring); }
+    .fab .ico { width: 28px; height: 28px; stroke-width: 2.4; }
+    .fab:active { border-radius: 30px; transform: scale(.94); }
+    .fab[hidden], body:has(.sel-bar:not([hidden])) .fab { display: none; }
+    .add-sheet { position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 65; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .46); animation: dlgFade .2s ease; }
+    .add-sheet[hidden] { display: none; }
+    .add-sheet .quick-add-box, [data-mode="light"] body .add-sheet .quick-add-box { width: 100%; max-width: 560px; margin: 0; padding: 10px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 32px 32px 0 0; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); animation: sheetUp .38s cubic-bezier(.2, .9, .3, 1); }
+    .add-sheet.out { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
+    .add-sheet.out .quick-add-box { transform: translateY(60px); transition: transform .18s ease; }
+    @keyframes sheetUp { from { transform: translateY(100%); } }
+    .add-grip { width: 40px; height: 4px; border-radius: 4px; margin: 0 auto 14px; background: color-mix(in srgb, var(--text) 28%, transparent); }
+    /* con la selezione attiva la barra delle azioni prende il posto del menu */
+    .floating-nav-wrap:has(.sel-bar:not([hidden])) .bottom-nav { display: none; }
+    .sel-bar { margin-bottom: 0; padding: 8px 8px 8px 6px; gap: 2px; border-radius: 32px; min-height: 74px; }
+    .sel-bar span { padding-left: 2px; white-space: nowrap; }
+    .sel-x, .sel-act { border: none; background: none; color: var(--text); font: inherit; cursor: pointer; border-radius: 20px; transition: transform .2s var(--spring), background-color .2s ease; }
+    .sel-x { width: 44px; height: 44px; display: grid; place-items: center; }
+    .sel-act { display: grid; justify-items: center; gap: 4px; padding: 8px 9px; font-size: .74rem; font-weight: 700; }
+    .sel-act .ico { width: 21px; height: 21px; }
+    .sel-act.danger { color: var(--danger); }
+    .sel-act:active, .sel-x:active { transform: scale(.94); background: var(--tonal-2); }
+    .sel-act:disabled { opacity: .38; }
+    /* l'avviso lascia libero il «+» */
+    body:has(#fabAdd:not([hidden])):not(:has(.stat-detail:not([hidden]), .modal-bg.open, .sel-bar:not([hidden]))) .toast { left: 14px; max-width: calc(100% - 106px); transform: translateY(12px); }
+    body:has(#fabAdd:not([hidden])):not(:has(.stat-detail:not([hidden]), .modal-bg.open, .sel-bar:not([hidden]))) .toast.show { transform: none; }
+    .movie-card.is-done .sel-box:not(.on) { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+    .panel-title.sub { margin-top: 22px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
   </style>
 </head>
 <body>
@@ -1253,8 +1326,8 @@
           </svg>
           <h1 class="brand-title">Lista Film</h1>
           <span class="count-pill" id="countPill">0/0</span>
+          <button class="sync-dot" id="syncSub" type="button" data-state="off" aria-label="Non connesso"><i></i></button>
         </div>
-        <div class="sync-sub" id="syncSub">Non connesso</div>
       </div>
 
       <div class="head-right" style="position:relative;">
@@ -1271,50 +1344,26 @@
 
     <!-- VISTA 1: IN CODA -->
     <section id="viewQueue">
-      <div class="quick-add-box" id="quickAddBox">
-        <div class="sug-wrap"><input class="input-dark" id="titleInput" type="search" enterkeyhint="done" placeholder="Titolo" autocomplete="off" /><div class="sug" id="titleSug" hidden></div></div>
-        <div class="row-2">
-          <select class="input-dark" id="priorityInput" aria-label="Priorità">
-            <option value="">Priorità</option>
-            <option value="ALTA">Alta</option>
-            <option value="MEDIA">Media</option>
-            <option value="BASSA">Bassa</option>
-          </select>
-          <select class="input-dark" id="qualityInput" aria-label="Qualità">
-            <option value="">Qualità</option>
-            <option value="4K">4K</option>
-            <option value="1080p">1080p</option>
-            <option value="720p">720p</option>
-          </select>
-        </div>
-        <div class="row-2">
-          <select class="input-dark" id="typeInput" aria-label="Tipo">
-            <option value="movie">Film</option>
-            <option value="series">Serie TV</option>
-            <option value="saga">Collezione</option>
-          </select>
-          <input class="input-dark" id="yearInput" type="text" inputmode="numeric" maxlength="4" placeholder="Anno" aria-label="Anno di uscita" />
-        </div>
-        <button class="add-cta" id="addBtn" type="button">+ Aggiungi</button>
-      </div>
-
       <div class="search-row">
         <input class="input-dark" id="searchQueueInput" type="search" placeholder="Cerca" />
-        <button class="chip-btn" id="hideDoneBtn" type="button">Da recuperare</button>
+        <label class="sort-wrap" id="sortWrap">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"></path></svg>
+          <select id="sortSelect" aria-label="Ordina per">
+            <option value="priority">Priorità</option>
+            <option value="recent">Più recenti</option>
+            <option value="title">Titolo (A-Z)</option>
+            <option value="status">Disponibilità</option>
+          </select>
+        </label>
       </div>
 
       <div class="chips-strip">
-        <div class="chips-left">
+        <div class="chips-left chips-queue">
+          <button class="chip-btn" id="hideDoneBtn" type="button">Da recuperare</button>
           <button class="chip-btn" id="onlyMovieBtn" type="button">Film</button>
           <button class="chip-btn" id="onlySeriesBtn" type="button">Serie</button>
           <button class="chip-btn" id="onlySagaBtn" type="button">Collezioni</button>
         </div>
-        <select class="sort-select" id="sortSelect" aria-label="Ordina per">
-          <option value="priority">↕ Priorità</option>
-          <option value="recent">↕ Recenti</option>
-          <option value="title">↕ Titolo</option>
-          <option value="status">↕ Stato</option>
-        </select>
       </div>
 
       <div class="cards" id="queueList"></div>
@@ -1372,10 +1421,7 @@
           <span class="muted" id="accountEmailLbl">Non connesso</span>
           <button class="action-btn" id="authBtn" type="button">Accedi</button>
         </div>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">Condivisione</h2>
+        <h2 class="panel-title sub">Condivisione</h2>
 
         <div class="btn-row">
           <button class="action-btn" id="modePrivateBtn" type="button">Privato</button>
@@ -1399,10 +1445,7 @@
         <p class="muted" style="margin:4px 0 0;">In elenco restano solo le collezioni.</p>
         <button class="action-btn" id="sugColBtn" type="button" style="margin-top:14px; width:100%;">Suggerisci collezioni</button>
         <p class="muted" id="sugColState" style="margin-top:8px;" hidden></p>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">Etichette</h2>
+        <h2 class="panel-title sub">Etichette</h2>
         <div id="labelList"></div>
         <p class="muted" style="margin:8px 0 0;">Le assegni dalla scheda di un titolo disponibile. Tocca il pallino per cambiare colore.</p>
       </div>
@@ -1566,12 +1609,46 @@
     <div class="cards" id="statDetailList"></div>
   </div>
 
+  <!-- Aggiungi: foglio che sale dal basso -->
+  <div class="add-sheet" id="addSheet" hidden>
+      <div class="quick-add-box" id="quickAddBox" role="dialog" aria-modal="true" aria-label="Aggiungi un titolo">
+        <div class="add-grip" aria-hidden="true"></div>
+        <div class="sug-wrap"><input class="input-dark" id="titleInput" type="search" enterkeyhint="done" placeholder="Titolo" autocomplete="off" /><div class="sug" id="titleSug" hidden></div></div>
+        <div class="row-2">
+          <select class="input-dark" id="priorityInput" aria-label="Priorità">
+            <option value="">Priorità</option>
+            <option value="ALTA">Alta</option>
+            <option value="MEDIA">Media</option>
+            <option value="BASSA">Bassa</option>
+          </select>
+          <select class="input-dark" id="qualityInput" aria-label="Qualità">
+            <option value="">Qualità</option>
+            <option value="4K">4K</option>
+            <option value="1080p">1080p</option>
+            <option value="720p">720p</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <select class="input-dark" id="typeInput" aria-label="Tipo">
+            <option value="movie">Film</option>
+            <option value="series">Serie TV</option>
+            <option value="saga">Collezione</option>
+          </select>
+          <input class="input-dark" id="yearInput" type="text" inputmode="numeric" maxlength="4" placeholder="Anno" aria-label="Anno di uscita" />
+        </div>
+        <button class="add-cta" id="addBtn" type="button">+ Aggiungi</button>
+      </div>
+  </div>
+  <button class="fab" id="fabAdd" type="button" aria-label="Aggiungi un titolo"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
+
   <!-- Bottom Navigation flottante a pillola -->
   <div class="floating-nav-wrap">
     <div class="sel-bar" id="selBar" hidden>
-    <span id="selCount">0</span>
-    <button class="action-btn" id="selCancel" type="button">Annulla</button>
-    <button class="action-btn primary" id="selCreate" type="button">Crea collezione</button>
+      <button class="sel-x" id="selCancel" type="button" aria-label="Annulla selezione"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+      <span id="selCount">0</span>
+      <button class="sel-act" id="selCreate" type="button"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="12.5" rx="3"></rect><path d="M6.5 4.5h11"></path></svg>Collezione</button>
+      <button class="sel-act" id="selMeta" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4L3 9.500M3 4.500v5h5M4 13a8 8 0 0 0 14.500 4L21 14.500M21 19.500v-5h-5"></path></svg>Metadati</button>
+      <button class="sel-act danger" id="selDel" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13"></path></svg>Elimina</button>
   </div>
   <nav class="bottom-nav" aria-label="Navigazione principale">
       <button class="tab-btn active" data-tab="queue" type="button">
@@ -1734,6 +1811,8 @@
 
     const sortSelect = document.getElementById("sortSelect");
     sortSelect.value = currentSort;
+    const paintSort = () => document.getElementById("sortWrap").classList.toggle("on", sortSelect.value !== "priority"); paintSort();
+    sortSelect.addEventListener("change", paintSort);
     sortSelect.addEventListener("change", (e) => {
       currentSort = e.target.value;
       localStorage.setItem("lf-sort", currentSort);
@@ -1742,6 +1821,11 @@
 
     const countPill = document.getElementById("countPill");
     const syncSub = document.getElementById("syncSub");
+    // pallino accanto al titolo: verde sincronizzato, ambra senza rete, rosso errore, grigio non connesso; toccandolo dice lo stato
+    let syncState = "off", syncText = "Non connesso";
+    function setSync(state, text) { if (state) { syncState = state; syncText = text; } const net = navigator.onLine; syncSub.dataset.state = net ? syncState : "wait"; syncSub.setAttribute("aria-label", net ? syncText : "Sei offline"); }
+    syncSub.addEventListener("click", () => showToast(syncSub.getAttribute("aria-label")));
+    addEventListener("online", () => setSync()); addEventListener("offline", () => setSync());
     const authBtn = document.getElementById("authBtn");
     const accountEmailLbl = document.getElementById("accountEmailLbl");
     const queueList = document.getElementById("queueList");
@@ -2024,12 +2108,12 @@
         const catDoc = snap.docs.find(d => d.id === "_labels");
         labelCat = catDoc ? cleanCat(catDoc.data().labels) : [];
         items = snap.docs.filter(d => d.id !== "_labels" && isSafeId(d.id)).map(d => ({ ...d.data(), id: d.id }));
-        if (currentUser) syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
+        if (currentUser) setSync("ok", `Sincronizzato alle ${formatTimeNow().slice(0, 5)}`);
         try { localStorage.setItem("lf-cache", JSON.stringify({ uid: currentUser && currentUser.uid, sm: spaceMode, sid: activeSharedId || null, items, labels: labelCat })); } catch {}
         renderAll();
       }, (err) => {
         console.error(err);
-        syncSub.textContent = `Errore sync: ${err.message}`;
+        setSync("err", "Errore di sincronizzazione");
       });
     }
 
@@ -2317,7 +2401,7 @@
           else { d.setAttribute("value", e.value); d.toggleAttribute("checked", e.checked); }
         });
         c.querySelectorAll("#tmdbKeyInput").forEach(d => d.removeAttribute("value"));
-        c.querySelectorAll("script, canvas, #bootShot").forEach(e => e.remove());
+        c.querySelectorAll("script, canvas, #bootShot, #addSheet").forEach(e => e.remove());
         sessionStorage.setItem("lf-shot", JSON.stringify({ html: c.innerHTML, cls: document.body.className, y: window.scrollY }));
       } catch {}
     });
@@ -2326,7 +2410,7 @@
     try {
       const c = JSON.parse(localStorage.getItem("lf-cache") || "null");
       if (c && Array.isArray(c.items) && c.items.length && c.sm === spaceMode && c.sid === (activeSharedId || null)) {
-        items = c.items; bootLabels = Array.isArray(c.labels) ? c.labels : []; bootCache = true; cacheUid = c.uid; syncSub.textContent = "";
+        items = c.items; bootLabels = Array.isArray(c.labels) ? c.labels : []; bootCache = true; cacheUid = c.uid;
       }
     } catch {}
     setTimeout(() => { document.documentElement.classList.remove("restoring"); if (!authReady || !itemsReady) { authReady = itemsReady = true; try { renderAll(); } catch {} } }, 5000);
@@ -3384,7 +3468,7 @@
       const colRef = getItemsRef();
       if (!colRef) return await uiAlert("Seleziona o crea prima una stanza condivisa.");
       const title = document.getElementById("titleInput").value.trim();
-      if (!title) return;
+      if (!title) { titleInputEl.focus(); return; }
 
       const addKind = document.getElementById("typeInput").value, meta = sugMeta && sugMeta.title === title ? sugMeta : null;
       const addYear = cleanYear(document.getElementById("yearInput").value);
@@ -3395,6 +3479,7 @@
       // il campo si svuota subito e si vede che il titolo è stato aggiunto
       ["titleInput", "yearInput", "priorityInput", "qualityInput"].forEach(id => { document.getElementById(id).value = ""; });
       document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      closeAdd();
       const newRef = doc(colRef);
       showToast(`Aggiunto: ${title}`, () => deleteDoc(newRef).catch(() => {}));
       try {
@@ -3416,11 +3501,33 @@
       } catch (e) {
         document.getElementById("titleInput").value = title; document.getElementById("yearInput").value = f.year;
         document.getElementById("priorityInput").value = f.prio; document.getElementById("qualityInput").value = f.qual;
+        openAdd();
         return await uiAlert("Non è stato aggiunto. Riprova.");
       }
       // completa subito attori, regista, trama, episodi ecc., anche se non si è toccato un suggerimento
       if (addKind !== "saga") completeNew(colRef, { id: newRef.id, title, mediaType: addKind, year: addYear }, sm && sm.id).catch(() => {});
     });
+
+    // foglio «Aggiungi»: si apre dal «+», si chiude toccando fuori, con «indietro» o dopo l'aggiunta
+    const addSheet = document.getElementById("addSheet"); let addOpen = false;
+    function fitAdd() { const v = window.visualViewport; if (addOpen && v) { addSheet.style.height = v.height + "px"; addSheet.style.top = v.offsetTop + "px"; } }
+    if (window.visualViewport) ["resize", "scroll"].forEach(ev => visualViewport.addEventListener(ev, fitAdd));
+    function openAdd() {
+      if (addOpen) return; addOpen = true;
+      clearTimeout(addSheet._t); addSheet.classList.remove("out"); addSheet.hidden = false; document.body.style.overflow = "hidden"; fitAdd();
+      history.pushState({ ...(history.state || {}), add: true }, "");
+    }
+    function closeAdd(fromBack) {
+      if (!addOpen) return; addOpen = false; hideSug();
+      if (addSheet.contains(document.activeElement)) document.activeElement.blur();
+      document.body.style.overflow = ""; addSheet.classList.add("out");
+      addSheet._t = setTimeout(() => { addSheet.hidden = true; addSheet.classList.remove("out"); }, 180);
+      if (!fromBack && history.state?.add) history.back();
+    }
+    if (history.state?.add) { const st = { ...history.state }; delete st.add; history.replaceState(st, ""); }
+    document.getElementById("fabAdd").addEventListener("click", () => { openAdd(); titleInputEl.focus(); });
+    addSheet.addEventListener("click", (e) => { if (e.target === addSheet) closeAdd(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && addOpen && !document.querySelector(".dlg-bg")) closeAdd(); });
 
     async function completeNew(colRef, it, id) {
       if (!tmdbKey()) return;
@@ -3483,7 +3590,7 @@
         const tab = btn.dataset.tab;
         try { sessionStorage.setItem("lf-tab", tab); } catch {}
         // il menu in alto riguarda solo la Home
-        document.getElementById("homeMoreBtn").hidden = tab !== "queue"; if (tab !== "queue") document.getElementById("actBtn").hidden = true; document.getElementById("homeMenu").hidden = true; setTimeout(() => { paintAct(); window.paintSnowCap && window.paintSnowCap(); }, 0);
+        document.getElementById("homeMoreBtn").hidden = document.getElementById("fabAdd").hidden = tab !== "queue"; if (tab !== "queue") document.getElementById("actBtn").hidden = true; document.getElementById("homeMenu").hidden = true; setTimeout(() => { paintAct(); window.paintSnowCap && window.paintSnowCap(); }, 0);
         // «indietro» progressivo: una scheda diversa dalla home occupa un passo di cronologia
         if (!popping && history.state?.guard) history.replaceState({ guard: true, tab: tab !== "queue" }, "");
         else if (!popping) {
@@ -3497,6 +3604,7 @@
         Object.entries(views).forEach(([k, el]) => {
           el.style.display = k === tab ? "block" : "none";
         });
+        window.scrollTo(0, 0);
       });
     });
 
@@ -3509,7 +3617,7 @@
     // il cursore nella ricerca occupa un passo di cronologia, così «indietro» lo toglie senza uscire dalla schermata
     ["searchQueueInput", "searchAvailInput", "titleInput"].forEach(id => {
       const inp = document.getElementById(id);
-      inp.addEventListener("focus", () => { const st = history.state || {}; if (!(st.sheet || st.statdetail || st.sel || st.find)) history.pushState({ ...st, find: true }, ""); });
+      inp.addEventListener("focus", () => { const st = history.state || {}; if (!(st.sheet || st.statdetail || st.sel || st.find || st.add)) history.pushState({ ...st, find: true }, ""); });
       inp.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (history.state?.find && !(a && a.matches && a.matches("#searchQueueInput, #searchAvailInput, #titleInput"))) history.back(); }, 0));
     });
     // quando la tastiera si chiude (anche col tasto indietro di sistema) il cursore esce dalla ricerca
@@ -3531,6 +3639,7 @@
     // indietro di Android: prima chiude ciò che è aperto, poi la selezione, poi torna alla home, infine esce
     window.addEventListener("popstate", () => {
       const st = history.state || {};
+      if (addOpen && !st.add) { closeAdd(true); return; }
       if (st.sheet || st.statdetail) return;
       // con il cursore nella ricerca, «indietro» toglie solo il cursore
       const ae = document.activeElement;
@@ -3549,7 +3658,7 @@
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       if (!currentUser) return await uiAlert("Accedi prima con Google.");
       subscribeItems();
-      syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
+      setSync("ok", `Sincronizzato alle ${formatTimeNow().slice(0, 5)}`);
     });
 
     // Menu in alto e selezione dei film per creare una saga
@@ -3565,6 +3674,7 @@
       document.getElementById("selBar").hidden = !selMode;
       document.getElementById("selCount").textContent = selected.size === 1 ? "1 film" : `${selected.size} film`;
       document.getElementById("selCreate").disabled = selected.size < 2;
+      document.getElementById("selMeta").disabled = document.getElementById("selDel").disabled = !selected.size;
       renderAll();
     }
     // Quello che contempla ogni numero delle statistiche
@@ -3765,6 +3875,25 @@
       ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { cancelLp(); if (lpFired) setTimeout(() => { lpFired = false; }, 400); }));
       document.addEventListener("contextmenu", (e) => { if (e.target.closest(".movie-card")) e.preventDefault(); });
     }
+    const endSel = () => { selMode = false; selected.clear(); paintSel(); };
+    document.getElementById("selDel").addEventListener("click", async () => {
+      const colRef = getItemsRef(); if (!colRef || !currentUser) return;
+      const picked = items.filter(x => selected.has(x.id)), n = picked.length; if (!n) return;
+      if (!await uiConfirm(n === 1 ? `Eliminare definitivamente «${picked[0].title}»?` : `Eliminare definitivamente ${n} film?`, { ok: "Elimina", danger: true })) return;
+      try { needNet(); for (const x of picked) await deleteDoc(doc(colRef, x.id)); }
+      catch { endSel(); await uiAlert(navigator.onLine ? "Non tutti i film sono stati eliminati. Riprova." : "Sei offline: riprova più tardi."); return; }
+      endSel(); showToast(n === 1 ? "Eliminato 1 film" : `Eliminati ${n} film`);
+    });
+    document.getElementById("selMeta").addEventListener("click", async () => {
+      const colRef = getItemsRef(); if (!colRef || !currentUser) return;
+      if (!tmdbKey()) return await uiAlert("Inserisci prima la chiave TMDB nelle Impostazioni.");
+      if (!navigator.onLine) return await uiAlert("Sei offline: riprova più tardi.");
+      const picked = items.filter(x => selected.has(x.id)); if (!picked.length) return;
+      endSel(); showToast("Recupero i metadati…");
+      let bad = 0;
+      for (const x of picked) { try { await completeNew(colRef, { ...x, year: cleanYear(x.year) }, x.tmdbTitle && x.tmdbId); } catch { bad++; } }
+      showToast(bad ? `Non riusciti: ${bad} su ${picked.length}` : "Metadati controllati");
+    });
     document.getElementById("selCreate").addEventListener("click", async () => {
       const colRef = getItemsRef(); if (!colRef || !currentUser) return;
       const picked = items.filter(x => selected.has(x.id)).sort((a, b) => String(cleanYear(a.year) || "9999").localeCompare(String(cleanYear(b.year) || "9999")));
@@ -4051,7 +4180,7 @@
       if (user) {
         authBtn.textContent = "Esci";
         accountEmailLbl.textContent = user.email || user.displayName || "Connesso";
-        syncSub.textContent = `Aggiornato ${formatTimeNow()}`;
+        setSync("ok", `Sincronizzato alle ${formatTimeNow().slice(0, 5)}`);
         await loadSpaces();
         subscribeItems();
       } else {
@@ -4059,7 +4188,7 @@
         items = []; bootCache = false; try { localStorage.removeItem("lf-cache"); ["lf-shot", "lf-sheet", "lf-stat"].forEach(k => sessionStorage.removeItem(k)); } catch {} document.documentElement.classList.remove("restoring");
         authBtn.textContent = "Accedi";
         accountEmailLbl.textContent = "Non connesso";
-        syncSub.textContent = "Non connesso";
+        setSync("off", "Non connesso");
         renderSpaceControls();
         updateOwnerUI();
         renderAll();
@@ -4102,7 +4231,7 @@
       function start() {
         if (cv || reduce || !on || !inSeason() || document.hidden) return;
         cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true");
-        cv.style.cssText = "position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:55;";
+        cv.style.cssText = "position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;";
         document.body.append(cv); ctx = cv.getContext("2d"); size();
         const n = Math.round(Math.min(44, Math.max(20, W / 9)));
         flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.35 + Math.random() * 2.3, v: 22 + Math.random() * 38, d: 8 + Math.random() * 16, s: 0.6 + Math.random() * 1.2, p: Math.random() * 6.283, a: 0.75 + Math.random() * 0.25 }));
@@ -4113,15 +4242,15 @@
       // scorrimento laterale tra le schede principali: la scheda segue il dito e scorre insieme alla vicina
       { const IDS = { queue: "viewQueue", available: "viewAvailable", stats: "viewStats", settings: "viewSettings" };
         let sc = null, sx = 0, sy = 0, ok = false, lock = 0, cur = null, nb = null, nbBtn = null, dir = 0, W0 = 0, t0 = 0, lastDx = 0, busy = false;
-        const hb = () => [document.getElementById("actBtn"), document.getElementById("homeMoreBtn")];
+        const hb = () => [document.getElementById("actBtn"), document.getElementById("homeMoreBtn"), document.getElementById("fabAdd")];
         // i tasti in alto (campanella e tre puntini) appartengono alla Lista: seguono la sua scheda
-        const showHome = on => { document.getElementById("homeMoreBtn").hidden = !on; document.getElementById("actBtn").hidden = !(on && currentUser && spaceMode !== "private" && activeSharedId); };
+        const showHome = on => { document.getElementById("homeMoreBtn").hidden = document.getElementById("fabAdd").hidden = !on; document.getElementById("actBtn").hidden = !(on && currentUser && spaceMode !== "private" && activeSharedId); };
         const fade = x => x == null ? "" : String(Math.max(0, 1 - Math.abs(x) / (W0 * 0.4)));
         const shift = x => hb().forEach(b => { b.style.transition = "none"; b.style.transform = x == null ? "" : `translateX(${x}px)`; b.style.opacity = fade(x); });
         const clean = () => { hb().forEach(b => { b.style.transition = "none"; b.style.transform = ""; b.style.opacity = ""; setTimeout(() => { b.style.transition = ""; }, 60); }); document.documentElement.style.overflowX = ""; [cur, nb].forEach(el => { if (el) { el.style.transform = ""; } }); if (nb) { nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; } if (cur && cur.parentElement) cur.parentElement.style.overflowX = ""; cur = nb = nbBtn = null; lock = 0; dir = 0; };
         document.addEventListener("touchstart", e => {
           ok = false; if (busy || e.touches.length !== 1) return;
-          if (document.querySelector(".modal-bg.open, .dlg-bg") || !document.getElementById("statDetail").hidden) return;
+          if (document.querySelector(".modal-bg.open, .dlg-bg, .add-sheet:not([hidden])") || !document.getElementById("statDetail").hidden) return;
           sc = null;
           for (let el = e.target; el && el !== document.body; el = el.parentElement) {
             if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) return;
@@ -4245,7 +4374,7 @@
         host.id = "bootShot";
         host.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow:hidden;visibility:visible;";
         var sh = host.attachShadow({ mode: "open" });
-        sh.innerHTML = "<style>" + css + " .h{height:100%;overflow:hidden} .h *{animation:none!important;transition:none!important}</style><div class='h'><div class='b'></div></div>";
+        sh.innerHTML = "<style>" + css + " .h{height:100%;overflow:hidden;position:relative;z-index:0} .h *{animation:none!important;transition:none!important}</style><div class='h'><div class='b'></div></div>";
         var h = sh.querySelector(".h"), b = sh.querySelector(".b");
         h.setAttribute("data-mode", root.getAttribute("data-mode") || "light");
         h.setAttribute("data-accent", root.getAttribute("data-accent") || "malva");
