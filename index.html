@@ -2262,6 +2262,7 @@
       if (el.lastKey === key) return;
       el.lastKey = key;
       el.innerHTML = html;
+      if ((el.id === "queueList" || el.id === "availList") && window.paintSnowCap) window.paintSnowCap(); // la neve nasce insieme alla scheda, senza comparire dopo
     }
 
     // dopo un ricaricamento si torna dove eri: schermata di dettaglio (come la campanella) e scheda film aperta
@@ -4001,7 +4002,7 @@
           if (n) n.animate([{ transform: n.style.transform || "none" }, { transform: `translateX(${go ? 0 : (dx < 0 ? W0 : -W0)}px)` }], opt);
           a1.onfinish = () => {
             c.getAnimations().forEach(x => x.cancel()); if (n) n.getAnimations().forEach(x => x.cancel());
-            if (go) { clean(); btn.click(); window.scrollTo(0, 0); if (btn.dataset.tab === "queue") setTimeout(() => hb().forEach(b => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 })), 0); } else clean();
+            if (go) { clean(); const toQ = btn.dataset.tab === "queue"; if (toQ) hb().forEach(b => b.style.opacity = "0"); btn.click(); window.scrollTo(0, 0); if (toQ) setTimeout(() => { hb().forEach(b => { b.style.transition = "opacity .18s"; b.style.opacity = ""; }); setTimeout(() => hb().forEach(b => b.style.transition = ""), 220); }, 30); } else clean();
             busy = false;
           };
         };
