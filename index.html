@@ -3909,11 +3909,12 @@
         raf = requestAnimationFrame(frame);
         const dt = Math.min((t - last) / 1000 || 0, 0.05); last = t;
         ctx.clearRect(0, 0, W, H);
+        const k = document.documentElement.dataset.mode === "dark" ? 0.75 : 1; // tema scuro: fiocchi più piccoli
         for (const f of flakes) {
           f.y += f.v * dt; f.x += Math.sin(t / 1000 * f.s + f.p) * f.d * dt + tilt * 70 * dt;
           if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
           if (f.x < -6) f.x = W + 6; else if (f.x > W + 6) f.x = -6;
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r * k, 0, 6.283);
           ctx.fillStyle = `rgba(255,255,255,${f.a})`; ctx.fill();
           ctx.lineWidth = 0.8; ctx.strokeStyle = `rgba(120,150,200,${f.a * 0.6})`; ctx.stroke();
         }
