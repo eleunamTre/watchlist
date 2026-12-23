@@ -706,6 +706,7 @@
     .modal-bg.open { animation: fadeIn 0.2s ease; }
     @keyframes checkPop { 40% { transform: scale(1.28); } }
     @keyframes checkDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    .swiped #viewQueue, .swiped #viewAvailable, .swiped #viewStats, .swiped #viewSettings { animation: none; }
     @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } }
     @keyframes fadeIn { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
@@ -3958,7 +3959,7 @@
           if (!lock) {
             if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
             if (Math.abs(dx) < Math.abs(dy) * 1.5) { ok = false; return; }
-            lock = 1; W0 = innerWidth;
+            lock = 1; W0 = innerWidth; document.body.classList.add("swiped");
             const tabs = [...document.querySelectorAll(".tab-btn[data-tab]")], i = tabs.findIndex(b => b.classList.contains("active"));
             cur = document.getElementById(IDS[tabs[i] && tabs[i].dataset.tab]); if (!cur) { ok = false; return; }
           }
@@ -3967,7 +3968,7 @@
           if (want !== dir) {
             if (nb) { nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; nb = null; nbBtn = null; }
             dir = want; nbBtn = tabs[i + want] || null;
-            if (nbBtn) { nb = document.getElementById(IDS[nbBtn.dataset.tab]); if (nb) { nb.dataset.keep = nb.style.cssText; const p = cur.parentElement; p.style.overflowX = "clip"; if (getComputedStyle(p).position === "static") p.style.position = "relative"; nb.style.cssText += `;display:block;position:absolute;left:0;right:0;top:${Math.max(0, -p.getBoundingClientRect().top)}px;`; } }
+            if (nbBtn) { nb = document.getElementById(IDS[nbBtn.dataset.tab]); if (nb) { nb.dataset.keep = nb.style.cssText; const p = cur.parentElement; p.style.overflowX = "clip"; if (getComputedStyle(p).position === "static") p.style.position = "relative"; nb.style.cssText += `;display:block;position:absolute;left:${cur.offsetLeft}px;width:${cur.offsetWidth}px;top:${window.scrollY > 0 ? Math.max(cur.offsetTop, -p.getBoundingClientRect().top) : cur.offsetTop}px;margin:0;`; } }
           }
           lastDx = dx;
           const eff = nb ? dx : dx / 4;
