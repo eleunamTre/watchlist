@@ -1170,9 +1170,9 @@
     @media (prefers-reduced-motion: reduce) { .stat-detail.closing { animation: none; } }
     .stat-detail[hidden] { display: none !important; }
     .stat-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .pick-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 9% 6px; align-items: stretch; scrollbar-width: none; }
+    .pick-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; width: calc(100% + 32px); box-sizing: border-box; padding: 0 calc(50vw - min(41vw, 210px)) 6px; align-items: stretch; scrollbar-width: none; }
     .pick-deck::-webkit-scrollbar { display: none; }
-    .pick-slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; }
+    .pick-slide { flex: 0 0 min(82vw, 420px); scroll-snap-align: center; display: flex; }
     .pick-card { border-radius: 28px; overflow: hidden; background: var(--tonal-2); cursor: pointer; display: grid; grid-template-rows: auto 1fr; width: 100%; }
     .pick-poster { position: relative; height: 34vh; width: 100%; background: linear-gradient(160deg, var(--tonal-3), var(--tonal-1)); display: grid; place-items: center; font-size: 4rem; font-weight: 800; color: var(--muted); overflow: hidden; }
     .pick-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
@@ -1310,7 +1310,7 @@
           <button class="chip-btn" id="availSeriesBtn" type="button">Serie</button>
           <button class="chip-btn" id="availSagaBtn" type="button">Collezioni</button>
         </div>
-        <button class="edit-btn" id="pickBtn" type="button" aria-label="Cosa guardo stasera" style="width:40px; height:40px; padding:0; border-radius:50%; border:none; flex:none;"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle></svg></button>
+        <button class="edit-btn" id="pickBtn" type="button" aria-label="Scegli per me" style="width:auto; height:40px; padding:0 14px 0 10px; border-radius:999px; border:none; flex:none; display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:.85rem;"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle></svg>Scegli per me</button>
       </div>
       <div class="chips-strip" id="availTagStrip" style="margin-top:-4px;" hidden>
         <div class="chips-left" id="availTagChips"></div>
@@ -2814,6 +2814,7 @@
           const nm = r => normTitle(r.title || r.name);
           const sure = found.length === 1 || (nm(top) === normTitle(it.title) && !found.slice(1).some(r => nm(r) === normTitle(it.title) && yearOf(r) !== yearOf(top)));
           if (sure) { if (await applyToItem(colRef, it, top.id, isSeries)) done++; }
+          else if (it.tmdbTitle) { skipped++; await updateDoc(doc(colRef, it.id), { metaAt: Date.now() }); }
           else doubtful.push({ it, isSeries, cands: found.slice(0, 4) });
           await new Promise(r => setTimeout(r, 120));
         }
@@ -2824,7 +2825,7 @@
             if (!p.id) { skipped++; await updateDoc(doc(colRef, p.it.id), { metaAt: Date.now() }); continue; }
             if (await applyToItem(colRef, p.it, p.id, p.isSeries)) done++;
           }
-          else skipped += doubtful.length;
+          else { skipped += doubtful.length; for (const x of doubtful) await updateDoc(doc(colRef, x.it.id), { metaAt: Date.now() }); }
         }
         state.textContent = `${done} aggiornati, ${skipped} saltati`; paintTmdbState();
       } catch (e) { state.textContent = e.message; }
@@ -3557,7 +3558,7 @@
     document.getElementById("pickBtn").addEventListener("click", () => {
       const ids = pickMany(6, []);
       if (!ids.length) return showToast("Nessun titolo disponibile");
-      openStatDetail({ pick: true, ids, label: "Stasera" });
+      openStatDetail({ pick: true, ids, label: "Scegli per me" });
     });
     document.getElementById("pickAgain").addEventListener("click", () => {
       if (!statView || !statView.pick) return;
