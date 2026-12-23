@@ -4097,7 +4097,7 @@
             if (nb) { if (nb.id === "viewQueue") { showHome(false); shift(null); } nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; nb = null; nbBtn = null; }
             dir = want; nbBtn = tabs[i + want] || null;
             if (nbBtn && nbBtn.dataset.tab === "settings") { try { paintTmdbState(); } catch {} } // contenuto già aggiornato prima dello scorrimento: nessun salto a fine corsa
-            if (nbBtn) { nb = document.getElementById(IDS[nbBtn.dataset.tab]); if (nb) { nb.dataset.keep = nb.style.cssText; const p = cur.parentElement; p.style.overflowX = "clip"; if (getComputedStyle(p).position === "static") p.style.position = "relative"; nb.style.cssText += `;display:block;position:absolute;left:${cur.offsetLeft}px;width:${cur.offsetWidth}px;top:${window.scrollY > 0 ? Math.max(cur.offsetTop, -p.getBoundingClientRect().top) : cur.offsetTop}px;margin:0;`; if (nb.id === "viewQueue") showHome(true); } }
+            if (nbBtn) { nb = document.getElementById(IDS[nbBtn.dataset.tab]); if (nb) { nb.dataset.keep = nb.style.cssText; const p = cur.parentElement; p.style.overflowX = "clip"; if (getComputedStyle(p).position === "static") p.style.position = "relative"; nb.style.cssText += `;display:block;position:absolute;left:${cur.offsetLeft}px;width:${cur.offsetWidth}px;top:${cur.offsetTop + window.scrollY}px;margin:0;`; if (nb.id === "viewQueue") showHome(true); } }
           }
           lastDx = dx;
           const eff = nb ? dx : dx / 4;
