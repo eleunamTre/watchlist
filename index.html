@@ -1170,14 +1170,14 @@
     @media (prefers-reduced-motion: reduce) { .stat-detail.closing { animation: none; } }
     .stat-detail[hidden] { display: none !important; }
     .stat-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .pick-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+    .pick-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 9% 6px; align-items: stretch; scrollbar-width: none; }
     .pick-deck::-webkit-scrollbar { display: none; }
-    .pick-slide { flex: 0 0 82%; scroll-snap-align: center; display: grid; align-content: start; }
-    .pick-card { border-radius: 28px; overflow: hidden; background: var(--tonal-2); cursor: pointer; display: grid; }
-    .pick-poster { position: relative; aspect-ratio: 2 / 3; max-height: 46vh; width: 100%; background: linear-gradient(160deg, var(--tonal-3), var(--tonal-1)); display: grid; place-items: center; font-size: 4rem; font-weight: 800; color: var(--muted); overflow: hidden; }
+    .pick-slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; }
+    .pick-card { border-radius: 28px; overflow: hidden; background: var(--tonal-2); cursor: pointer; display: grid; grid-template-rows: auto 1fr; width: 100%; }
+    .pick-poster { position: relative; height: 34vh; width: 100%; background: linear-gradient(160deg, var(--tonal-3), var(--tonal-1)); display: grid; place-items: center; font-size: 4rem; font-weight: 800; color: var(--muted); overflow: hidden; }
     .pick-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
     .pick-poster::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(to bottom, transparent, var(--tonal-2)); }
-    .pick-body { display: grid; gap: 12px; padding: 4px 18px 18px; }
+    .pick-body { display: grid; align-content: start; gap: 12px; padding: 4px 18px 18px; }
     .pick-body h3 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
     .pick-plot { margin: 0; font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
     /* neve che si accumula sulla prima scheda (con la neve natalizia accesa); la forma la disegna paintSnowCap */
@@ -1397,7 +1397,7 @@
           <button class="action-btn danger" id="tmdbKeyRemove" type="button" style="width:auto; margin-top:0;">Rimuovi</button>
         </div>
         <p class="muted" id="tmdbKeyState" style="margin-top:8px;"></p>
-        <button class="action-btn" id="tmdbBulkBtn" type="button" style="margin-top:6px; width:100%;">Aggiorna lista</button>
+        <button class="action-btn" id="tmdbBulkBtn" type="button" style="margin-top:6px; width:100%;">Aggiorna metadati</button>
         <p class="muted" id="tmdbBulkState" style="margin-top:8px;"></p>
         <div class="tmdb-credit"><svg class="tmdb-logo" viewBox="0 0 190.24 81.52" role="img" aria-label="TMDB"><defs><linearGradient id="tmdbGrad" y1="40.76" x2="190.24" y2="40.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><path fill="url(#tmdbGrad)" d="M105.67,36.06h66.9A17.67,17.67,0,0,0,190.24,18.4h0A17.67,17.67,0,0,0,172.57.73h-66.9A17.67,17.67,0,0,0,88,18.4h0A17.67,17.67,0,0,0,105.67,36.06Zm-88,45h76.9A17.67,17.67,0,0,0,112.24,63.4h0A17.67,17.67,0,0,0,94.57,45.73H17.67A17.67,17.67,0,0,0,0,63.4H0A17.67,17.67,0,0,0,17.67,81.06ZM10.41,35.42h7.8V6.92h10.1V0H.31v6.9h10.1Zm28.1,0h7.8V8.25h.1l9,27.15h6l9.3-27.15h.1V35.4h7.8V0H66.76l-8.2,23.1h-.1L50.31,0H38.51ZM152.43,55.67a15.07,15.07,0,0,0-4.52-5.52,18.57,18.57,0,0,0-6.68-3.08,33.54,33.54,0,0,0-8.07-1h-11.7v35.4h12.75a24.58,24.58,0,0,0,7.55-1.15A19.34,19.34,0,0,0,148.11,77a16.27,16.27,0,0,0,4.37-5.5,16.91,16.91,0,0,0,1.63-7.58A18.5,18.5,0,0,0,152.43,55.67ZM145,68.6A8.8,8.8,0,0,1,142.36,72a10.7,10.7,0,0,1-4,1.82,21.57,21.57,0,0,1-5,.55h-4.05v-21h4.6a17,17,0,0,1,4.67.63,11.66,11.66,0,0,1,3.88,1.87A9.14,9.14,0,0,1,145,59a9.87,9.87,0,0,1,1,4.52A11.89,11.89,0,0,1,145,68.6Zm44.63-.13a8,8,0,0,0-1.58-2.62A8.38,8.38,0,0,0,185.63,64a10.31,10.31,0,0,0-3.17-1v-.1a9.22,9.22,0,0,0,4.42-2.82,7.43,7.43,0,0,0,1.68-5,8.42,8.42,0,0,0-1.15-4.65,8.09,8.09,0,0,0-3-2.72,12.56,12.56,0,0,0-4.18-1.3,32.84,32.84,0,0,0-4.62-.33h-13.2v35.4h14.5a22.41,22.41,0,0,0,4.72-.5,13.53,13.53,0,0,0,4.28-1.65,9.42,9.42,0,0,0,3.1-3,8.52,8.52,0,0,0,1.2-4.68A9.39,9.39,0,0,0,189.66,68.47ZM170.21,52.72h5.3a10,10,0,0,1,1.85.18,6.18,6.18,0,0,1,1.7.57,3.39,3.39,0,0,1,1.22,1.13,3.22,3.22,0,0,1,.48,1.82,3.63,3.63,0,0,1-.43,1.8,3.4,3.4,0,0,1-1.12,1.2,4.92,4.92,0,0,1-1.58.65,7.51,7.51,0,0,1-1.77.2h-5.65Zm11.72,20a3.9,3.9,0,0,1-1.22,1.3,4.64,4.64,0,0,1-1.68.7,8.18,8.18,0,0,1-1.82.2h-7v-8h5.9a15.35,15.35,0,0,1,2,.15,8.47,8.47,0,0,1,2.05.55,4,4,0,0,1,1.57,1.18,3.11,3.11,0,0,1,.63,2A3.71,3.71,0,0,1,181.93,72.72Z"/></svg><p class="muted">Questa app usa TMDB e le API di TMDB ma non è approvata, certificata o altrimenti autorizzata da TMDB.</p></div>
       </div>
@@ -2561,8 +2561,10 @@
     }
     const SIX_MONTHS = 180 * 86400000;
     const isStale = it => Number(it.tmdbAt) > 0 && Date.now() - Number(it.tmdbAt) > SIX_MONTHS;
+    // metadati da recuperare: mai controllati (metaAt assente) oppure controllati da più di 30 giorni
+    const needsMeta = it => Boolean(it.title) && it.mediaType !== "saga" && !it.skip && (!Number(it.metaAt) || Date.now() - Number(it.metaAt) > 30 * 864e5 || isStale(it));
     function paintTmdbState() {
-      const stale = (typeof items !== "undefined" ? items : []).filter(isStale).length;
+      const stale = (typeof items !== "undefined" ? items : []).filter(needsMeta).length;
       const has = Boolean(tmdbKey());
       document.getElementById("tmdbKeyRow").hidden = has;
       document.getElementById("tmdbKeyUsed").hidden = !has;
@@ -2772,7 +2774,7 @@
     }
     async function applyToItem(colRef, it, id, isSeries) {
       const d = await tmdb((isSeries ? "/tv/" : "/movie/") + encodeURIComponent(id), { append_to_response: isSeries ? "aggregate_credits,watch/providers" : "credits,watch/providers" });
-      const upd = { ...extrasFrom(d, isSeries, id) }, old = isStale(it);
+      const upd = { ...extrasFrom(d, isSeries, id), metaAt: Date.now() }, old = isStale(it);
       if ((old || !cleanPoster(it.poster)) && cleanPoster(d.poster_path)) upd.poster = cleanPoster(d.poster_path);
       if (old || !cleanYear(it.year)) { const yy = cleanYear(yearOf(d)); if (yy) upd.year = yy; }
       if ((old || !it.plot) && cleanPlot(d.overview)) upd.plot = cleanPlot(d.overview);
@@ -2794,8 +2796,8 @@
       const colRef = getItemsRef();
       if (!tmdbKey()) { await uiAlert("Inserire la chiave TMDB."); return; }
       if (!colRef) { await uiAlert("Aprire una lista."); return; }
-      const todo = items.filter(it => it.title && it.mediaType !== "saga" && (isStale(it) || !it.tmdbTitle || !cleanPoster(it.poster) || !it.plot || !cleanYear(it.year) || (it.mediaType === "series" && !cleanSeasons(it.seasons).length)));
-      if (!todo.length) { await uiAlert("Nessun titolo da aggiornare."); return; }
+      const todo = items.filter(needsMeta);
+      if (!todo.length) { await uiAlert("Tutto aggiornato."); return; }
       if (!await uiConfirm(`Aggiornare ${todo.length} titoli?`, { ok: "Aggiorna" })) return;
       bulkBusy = true;
       const state = document.getElementById("tmdbBulkState");
@@ -2805,9 +2807,10 @@
         for (const it of todo) {
           n++; state.textContent = `${n}/${todo.length} · ${it.title}`;
           const isSeries = it.mediaType === "series", y = cleanYear(it.year);
+          if (it.tmdbTitle && it.tmdbId) { if (await applyToItem(colRef, it, it.tmdbId, isSeries)) done++; await new Promise(r => setTimeout(r, 120)); continue; }
           const found = (await tmdb(isSeries ? "/search/tv" : "/search/movie", { query: it.title, ...(y ? { [isSeries ? "first_air_date_year" : "year"]: y } : {}) })).results || [];
           const top = found[0];
-          if (!top) { skipped++; continue; }
+          if (!top) { skipped++; await updateDoc(doc(colRef, it.id), { metaAt: Date.now() }); continue; }
           const nm = r => normTitle(r.title || r.name);
           const sure = found.length === 1 || (nm(top) === normTitle(it.title) && !found.slice(1).some(r => nm(r) === normTitle(it.title) && yearOf(r) !== yearOf(top)));
           if (sure) { if (await applyToItem(colRef, it, top.id, isSeries)) done++; }
@@ -2818,12 +2821,12 @@
           state.textContent = `${doubtful.length} da controllare`;
           const picks = await uiReview(doubtful);
           if (picks) for (const p of picks) {
-            if (!p.id) { skipped++; continue; }
+            if (!p.id) { skipped++; await updateDoc(doc(colRef, p.it.id), { metaAt: Date.now() }); continue; }
             if (await applyToItem(colRef, p.it, p.id, p.isSeries)) done++;
           }
           else skipped += doubtful.length;
         }
-        state.textContent = `${done} aggiornati, ${skipped} saltati`;
+        state.textContent = `${done} aggiornati, ${skipped} saltati`; paintTmdbState();
       } catch (e) { state.textContent = e.message; }
       finally { bulkBusy = false; }
     });
