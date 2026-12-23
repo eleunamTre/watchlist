@@ -712,7 +712,6 @@
     @keyframes checkDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
     html { background: var(--bg-bottom); }
     html.restoring body { visibility: hidden; }
-    html.no-anim *, html.no-anim *::before, html.no-anim *::after { animation: none !important; transition: none !important; }
     html.restoring #editModal, html.restoring #statDetail { visibility: visible; }
     .brand-row { position: relative; z-index: 3; }
     .head-right { z-index: 1; }
@@ -2286,9 +2285,9 @@
       if (viewRestored || !items.length) return; viewRestored = true;
       try {
         const sv = sessionStorage.getItem("lf-stat"), sh = sessionStorage.getItem("lf-sheet");
-        if (sv || sh) { document.documentElement.classList.add("no-anim"); setTimeout(() => { if (!document.getElementById("bootShot")) document.documentElement.classList.remove("no-anim"); }, 600); }
         if (sv && typeof openStatDetail === "function") openStatDetail(JSON.parse(sv));
         if (sh && items.some(x => x.id === sh)) window.openEdit(sh);
+        if (sv || sh) document.getAnimations().forEach(a => { try { a.finish(); } catch {} });
       } catch {}
       document.documentElement.classList.remove("restoring");
     }
@@ -4125,6 +4124,8 @@
   <script>
     /* ricaricamento: finché l'app non è pronta resta a schermo l'immagine di quello che si stava guardando */
     (function () {
+      /* le animazioni di entrata vengono portate alla fine, senza rifarle partire */
+      function finishAnims() { document.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) {} }); }
       try {
         var raw = sessionStorage.getItem("lf-shot"); sessionStorage.removeItem("lf-shot");
         var nav = performance.getEntriesByType("navigation")[0];
@@ -4146,13 +4147,18 @@
         root.appendChild(host);
         sh.querySelectorAll("[data-bst]").forEach(function (e) { e.scrollTop = +e.getAttribute("data-bst"); });
         sh.querySelectorAll("[data-bsl]").forEach(function (e) { e.scrollLeft = +e.getAttribute("data-bsl"); });
-        root.classList.add("no-anim");
         var done = false;
         window.bootDone = function () {
           if (done) return; done = true;
           setTimeout(function () {
             window.scrollTo(0, shot.y);
-            requestAnimationFrame(function () { requestAnimationFrame(function () { host.remove(); setTimeout(function () { root.classList.remove("no-anim"); }, 100); }); });
+            /* prima di scoprire la pagina vera si aspettano le copertine visibili */
+            var imgs = Array.prototype.filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; });
+            var wait = Promise.all(imgs.map(function (i) { i.loading = "eager"; return i.decode ? i.decode().catch(function () {}) : null; }));
+            Promise.race([wait, new Promise(function (ok) { setTimeout(ok, 2500); })]).then(function () {
+              finishAnims();
+              requestAnimationFrame(function () { finishAnims(); requestAnimationFrame(function () { host.remove(); }); });
+            });
           }, 250);
         };
         setTimeout(function () { window.bootDone(); }, 6000);
