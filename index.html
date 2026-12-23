@@ -1585,6 +1585,17 @@
     [data-mode="light"] .tag { color: color-mix(in srgb, var(--k, var(--text)) 78%, #1f1522); background: color-mix(in srgb, var(--k, var(--text)) 12%, #fff); }
     .card-note { display: block; margin-top: 4px; line-height: 20px; }
     .hero .tags { justify-content: center; gap: 6px; margin-top: 10px; } .hero .tag { padding: 5px 13px; font-size: .84rem; }
+    /* collezione: mazzo di copertine; serie: segmenti delle stagioni; film: copertina semplice */
+    .movie-card:not(.no-poster):is(.kind-saga, .kind-series) .thumb-btn { background: none; overflow: visible; }
+    .movie-card:is(.kind-saga, .kind-series) .thumb-btn img { border-radius: inherit; }
+    .movie-card.kind-saga .thumb-btn img { z-index: 2; width: 56px; border-top-right-radius: 12px; border-bottom-right-radius: 12px; box-shadow: 2px 0 6px rgba(0, 0, 0, .4); }
+    .deck i { position: absolute; z-index: 1; left: 30px; top: 7px; bottom: 7px; width: 33px; border-radius: 0 11px 11px 0; background: color-mix(in srgb, var(--k) 82%, var(--bg-top)); box-shadow: 2px 0 5px rgba(0, 0, 0, .3); }
+    .deck i:last-child { z-index: 0; top: 14px; bottom: 14px; width: 40px; background: color-mix(in srgb, var(--k) 48%, var(--bg-top)); }
+    [data-mode="light"] .deck i { background: color-mix(in srgb, var(--k) 62%, #fff); } [data-mode="light"] .deck i:last-child { background: color-mix(in srgb, var(--k) 34%, #fff); }
+    .movie-card.kind-series .thumb-btn img { width: 60px; }
+    .seas { position: absolute; left: 63px; top: 8px; bottom: 8px; width: 5px; display: flex; flex-direction: column; gap: 3px; }
+    .seas i { flex: 1; border-radius: 3px; background: linear-gradient(to bottom, var(--k) var(--p), color-mix(in srgb, var(--k) 38%, var(--bg-top)) 0); }
+    [data-mode="light"] .seas i { background: linear-gradient(to bottom, var(--k) var(--p), color-mix(in srgb, var(--k) 34%, #fff) 0); }
     /* «Scegli per me»: la locandina si scioglie nel suo stesso sfondo sfocato, come le card della lista */
     .pick-card { position: relative; isolation: isolate; grid-template-rows: auto 1fr; border-radius: 32px; background: color-mix(in srgb, var(--accent) 19%, var(--surface)); }
     [data-mode="light"] body .pick-card { background: color-mix(in srgb, var(--accent) 24%, #fff); }
@@ -2637,14 +2648,17 @@
       const tags = tag({ series: "Serie", saga: "Collezione" }[kind] || "Film", `var(--k-${kind})`) + tag(String(item.quality || "").trim()) + tag(total ? `${cleanHave(item.have, seasons).length}/${total} ep.` : "") + tag(prog ? `${prog.have}/${prog.total} film` : "") + tag(rating ? "★".repeat(rating) : "")
         + (done ? itemLabels(item).map(l => tag(l, labelColor(l))).join("") : "") + tag(String(item.where || "").trim()) + (parent ? tag(cardTitle(parent), "var(--k-saga)") : "") + (item.skip ? tag("Escluso") : "");
       const note = String(item.notes || "").trim();
+      // la forma dice il tipo: mazzo di copertine per le collezioni, un segmento per stagione (pieno = episodi visti) per le serie
+      const seenEp = kind === "series" ? cleanHave(item.have, seasons) : [];
+      const shape = kind === "saga" ? `<span class="deck" aria-hidden="true"><i></i><i></i></span>` : kind === "series" ? `<span class="seas" aria-hidden="true">${(total ? seasons.slice(0, 12) : [0]).map((n, i) => `<i style="--p:${n ? Math.round(seenEp.filter(k => k.startsWith(`${i + 1}x`)).length / n * 100) : 0}%"></i>`).join("")}</span>` : "";
       const poster = cleanPoster(item.poster), tick = `<svg class="ico" style="width:18px; height:18px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
       return `
         <div class="movie-card${poster ? "" : " no-poster"} kind-${kind}${selMode ? " selectable" : ""}${selMode && selected.has(item.id) ? " selected" : ""} ${toneClass} ${done ? "is-done" : ""}${item.skip ? " is-skip" : ""}${seenIds.has(item.id) ? "" : " anim-enter"}${toggledId === item.id ? " anim-toggled" : ""}" data-id="${item.id}" style="animation-delay:${Math.min(idx * 20, 200)}ms;">
           ${poster ? `<span class="art" aria-hidden="true"><i style="background-image:url(https://image.tmdb.org/t/p/w154${poster})"></i></span>` : ""}
-          <button class="thumb-btn kind-${kind}" type="button" aria-label="Apri la scheda" onclick="openEdit('${item.id}')"><svg class="ico" viewBox="0 0 24 24">${TYPE_ICO[kind]}</svg>${poster ? `<img src="https://image.tmdb.org/t/p/w154${poster}" alt="" loading="lazy" onerror="noPoster(this)" />` : ""}</button>
+          <button class="thumb-btn kind-${kind}" type="button" aria-label="Apri la scheda" onclick="openEdit('${item.id}')"><svg class="ico" viewBox="0 0 24 24">${TYPE_ICO[kind]}</svg>${poster ? `<img src="https://image.tmdb.org/t/p/w154${poster}" alt="" loading="lazy" onerror="noPoster(this)" />${shape}` : ""}</button>
           <div class="movie-body" role="button" tabindex="0" style="cursor:pointer;" onclick="openEdit('${item.id}')">
-            <div class="movie-title">${esc(cardTitle(item))}${year ? ` <span class="yr">${esc(year)}</span>` : ""}</div>
+            <div class="movie-title">${esc(cardTitle(item))}${year ? `<span class="yr">&nbsp;·</span> <span class="yr">${esc(year)}</span>` : ""}</div>
             <div class="tags">${tags}<span class="sr">${done ? "Disponibile" : prio ? `Priorità ${prio.toLowerCase()}` : ""}</span></div>
             ${note ? `<span class="card-note">${esc(note)}</span>` : ""}
           </div>
@@ -4251,7 +4265,7 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
           const where = it.provAt ? `<div><small class="muted">Dove vederlo</small>${list0.length ? `<div class="tags" style="margin-top:5px;">${list0.map(x => tag(x)).join("")}</div>` : `<div style="font-weight:600;">Non in streaming in Italia</div>`}</div>` : "";
           return `<div class="pick-slide"><div class="pick-card kind-${kind}" data-open-id="${esc(it.id)}">${pp ? `<span class="art" aria-hidden="true"><i style="background-image:url(https://image.tmdb.org/t/p/w154${pp})"></i></span>` : ""}
             <div class="pick-poster">${pp ? `<img src="https://image.tmdb.org/t/p/w342${pp}" alt="" loading="lazy">` : `<span>${esc((it.title || "?").slice(0, 1).toUpperCase())}</span>`}</div>
-            <div class="pick-body"><h3>${esc(cardTitle(it))}${year ? ` <span class="yr">${esc(year)}</span>` : ""}</h3><div class="tags">${meta}</div>
+            <div class="pick-body"><h3>${esc(cardTitle(it))}${year ? `<span class="yr">&nbsp;·</span> <span class="yr">${esc(year)}</span>` : ""}</h3><div class="tags">${meta}</div>
               ${it.plot ? `<p class="pick-plot">${esc(it.plot)}</p>` : ""}${cs ? `<div><small class="muted">Cast</small><div class="cast-strip" style="margin-top:6px;">${cs}</div></div>` : ""}${where}</div></div></div>`;
         };
         setCards(box, list.length ? `<div class="pick-wrap"><div class="pick-deck">${list.map(slide).join("")}</div></div>` : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
