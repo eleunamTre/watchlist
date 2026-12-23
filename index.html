@@ -1289,13 +1289,6 @@
     .fab .ico { width: 28px; height: 28px; stroke-width: 2.4; }
     .fab:active { border-radius: 30px; transform: scale(.94); }
     .fab[hidden], body:has(.sel-bar:not([hidden])) .fab { display: none; }
-    .add-sheet { position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 65; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .46); animation: dlgFade .2s ease; }
-    .add-sheet[hidden] { display: none; }
-    .add-sheet .quick-add-box, [data-mode="light"] body .add-sheet .quick-add-box { width: 100%; max-width: 560px; margin: 0; padding: 10px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 32px 32px 0 0; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); animation: sheetUp .38s cubic-bezier(.2, .9, .3, 1); }
-    .add-sheet.out { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
-    .add-sheet.out .quick-add-box { transform: translateY(60px); transition: transform .18s ease; }
-    @keyframes sheetUp { from { transform: translateY(100%); } }
-    .add-grip { width: 40px; height: 4px; border-radius: 4px; margin: 0 auto 14px; background: color-mix(in srgb, var(--text) 28%, transparent); }
     /* con la selezione attiva la barra delle azioni prende il posto del menu */
     .floating-nav-wrap:has(.sel-bar:not([hidden])) .bottom-nav { display: none; }
     .sel-bar { margin-bottom: 0; padding: 8px 8px 8px 6px; gap: 2px; border-radius: 32px; min-height: 74px; }
@@ -1312,6 +1305,93 @@
     body:has(#fabAdd:not([hidden])):not(:has(.stat-detail:not([hidden]), .modal-bg.open, .sel-bar:not([hidden]))) .toast.show { transform: none; }
     .movie-card.is-done .sel-box:not(.on) { background: color-mix(in srgb, var(--surface) 70%, transparent); }
     .panel-title.sub { margin-top: 22px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
+
+    /* ==== Material 3 Expressive ==== */
+    @font-face { font-family: "Roboto Flex"; src: url("roboto-flex.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 25% 151%; font-display: swap; }
+    * { font-family: "Roboto Flex", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .brand-title, .panel-title, .modal-title, .stat-detail-head h2, .st-hero .big, .st-tile b, .pick-body h3, #editTitle { font-weight: 800; font-stretch: 116%; letter-spacing: -.015em; }
+    .movie-title { font-weight: 650; font-size: 1.08rem; letter-spacing: -.003em; }
+    .chip-btn, .action-btn, .add-cta { font-weight: 650; }
+    .tab-btn { font-weight: 550; } .tab-btn.active { font-weight: 750; }
+    .pill { font-weight: 700; letter-spacing: .01em; }
+    /* sfondo quasi pieno, appena colorato */
+    body, [data-mode="light"] body { --glow: 9%; --glow2: 7%; }
+    /* superfici piene, senza bordini */
+    .quick-add-box, #viewSettings .panel, #viewStats .panel, .st-hero, .st-tile, .chip-btn, .search-row .input-dark, .sort-wrap, .accent-choice, .movie-card { box-shadow: none; }
+    #viewSettings .panel, #viewStats .panel, [data-mode="light"] body #viewSettings .panel, [data-mode="light"] body #viewStats .panel { background: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
+    [data-mode="light"] body #viewSettings .panel, [data-mode="light"] body #viewStats .panel { background: color-mix(in srgb, var(--accent) 13%, #fff); }
+    #viewSettings .panel :is(.action-btn, .accent-choice, .input-dark):not(.primary):not(.danger):not(.active) { background-color: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
+    [data-mode="light"] body #viewSettings .panel :is(.action-btn, .accent-choice, .input-dark):not(.primary):not(.danger):not(.active) { background-color: color-mix(in srgb, var(--accent) 30%, #fff); }
+    #viewStats .panel .bar { background: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
+    /* lista a blocco unico: angoli grandi solo in cima e in fondo */
+    .cards { gap: 3px; }
+    .movie-card, .act-row.panel {
+      background: color-mix(in srgb, var(--accent) 17%, var(--surface));
+      border-radius: 7px; transition: border-radius .4s var(--spring), background-color .2s ease, transform .25s var(--spring);
+    }
+    [data-mode="light"] body .movie-card, [data-mode="light"] body .act-row.panel { background: color-mix(in srgb, var(--accent) 31%, #fff); }
+    .act-row.panel { margin: 0; }
+    .cards > :first-child { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+    .cards > :last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+    .movie-card:active, .movie-card.selected { border-radius: 24px; }
+    /* la priorità colora tutta la scheda */
+    .movie-card:is(.tone-red, .tone-yellow, .tone-green), .movie-card.tone-blue:has(.pill-bassa) { background: color-mix(in srgb, var(--tone-color) 34%, var(--surface)); }
+    [data-mode="light"] body .movie-card:is(.tone-red, .tone-yellow, .tone-green), [data-mode="light"] body .movie-card.tone-blue:has(.pill-bassa) { background: color-mix(in srgb, var(--tone-color) 36%, #fff); }
+    .movie-card .pill:is(.pill-alta, .pill-media, .pill-bassa, .pill-done) { background: color-mix(in srgb, var(--surface) 62%, transparent); }
+    .movie-card.selected { outline: none; background: color-mix(in srgb, var(--accent) 44%, var(--surface)); }
+    [data-mode="light"] body .movie-card.selected { background: color-mix(in srgb, var(--accent) 48%, #fff); }
+    /* la priorità colora il riquadro della spunta */
+    .movie-card .check-box { width: 36px; height: 36px; border: none; border-radius: 12px; background: color-mix(in srgb, var(--tone-color) 72%, var(--surface)); }
+    .movie-card.tone-blue .check-box { background: color-mix(in srgb, var(--text) 15%, var(--surface)); }
+    .movie-card.tone-blue:has(.pill-bassa) .check-box:not(.sel-box) { background: color-mix(in srgb, var(--low-prio) 72%, var(--surface)); }
+    .movie-card.is-done .check-box:not(.sel-box) { border-radius: 50%; background: color-mix(in srgb, var(--ok-prio) 82%, var(--surface)); color: var(--bg-top); }
+    .movie-card .sel-box, .movie-card.is-done .sel-box:not(.on) { border-radius: 50%; background: color-mix(in srgb, var(--text) 15%, var(--surface)); }
+    .movie-card .sel-box.on { background: var(--strong); }
+    .movie-card .pill-qual, .movie-card .pill-info { background: color-mix(in srgb, var(--text) 9%, transparent); }
+    /* sfocatura solo dietro a ciò che si apre sopra */
+    .dlg-bg, .pm { background: color-mix(in srgb, var(--bg-bottom) 48%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .more-menu { background: color-mix(in srgb, var(--surface) 72%, transparent); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%); box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+    /* menu dell'app */
+    select { pointer-events: none; }
+    label.tile:not(.locked *), .sort-wrap { cursor: pointer; }
+    .pm { position: fixed; inset: 0; z-index: 1100; animation: dlgFade .16s ease; }
+    .pm.out { opacity: 0; transition: opacity .15s ease; pointer-events: none; }
+    .pm-box { position: absolute; min-width: 216px; max-height: calc(100dvh - 24px); overflow-y: auto; display: grid; gap: 3px; animation: pmIn .32s var(--spring); }
+    @keyframes pmIn { from { opacity: 0; transform: scale(.7); } }
+    .pm-box button { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 12px 18px; border: none; border-radius: 7px; text-align: left; font: inherit; font-weight: 600; font-size: 1rem; color: var(--text); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); cursor: pointer; transition: border-radius .35s var(--spring), background-color .15s ease; }
+    [data-mode="light"] body .pm-box button { background: color-mix(in srgb, var(--accent) 14%, #fff); }
+    .pm-box button:first-child { border-top-left-radius: 22px; border-top-right-radius: 22px; }
+    .pm-box button:last-child { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+    .pm-box button:active, .pm-box button.on { border-radius: 22px; }
+    .pm-box button.on, [data-mode="light"] body .pm-box button.on { background: var(--strong); color: var(--accent-ink); }
+    .pm-box button.danger { color: var(--danger); }
+    .pm-box button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+    /* pagina Aggiungi: nasce dal «+» */
+    .add-page { position: fixed; inset: 0; z-index: 65; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-top); animation: addIn .36s cubic-bezier(.2, .85, .25, 1); }
+    .add-page[hidden] { display: none; }
+    .add-page.out { opacity: 0; transition: opacity .17s ease; pointer-events: none; }
+    @keyframes addIn { from { clip-path: inset(calc(100% - 164px) 18px 104px calc(100% - 78px) round 20px); } to { clip-path: inset(0 0 0 0 round 0px); } }
+    .add-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; background: var(--bg-top); max-width: 680px; margin: 0 auto; }
+    .add-head h2 { margin: 0; flex: 1; font-size: 1.4rem; font-weight: 800; font-stretch: 116%; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .add-head .edit-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; flex: none; }
+    .add-head .add-cta { width: auto; margin: 0; min-height: 44px; padding: 0 20px; font-size: .95rem; border-radius: 22px; box-shadow: none; flex: none; }
+    .add-body { max-width: 680px; margin: 0 auto; padding: 8px 16px 46vh; } /* spazio in fondo: con la tastiera aperta si può scorrere fino all'anno */
+    .add-body #titleInput { min-height: 62px; border-radius: 22px; font-size: 1.2rem; font-weight: 600; padding: 0 18px; }
+    .add-body .field-lbl { display: block; margin: 20px 4px 8px; }
+    .add-body .sug { position: static; margin-top: 6px; padding: 0; background: none; box-shadow: none; display: grid; gap: 3px; border-radius: 0; }
+    .add-body .sug button { padding: 8px 14px; border-radius: 7px; background: color-mix(in srgb, var(--accent) 17%, var(--surface)); }
+    .add-body .sug button:first-child { border-top-left-radius: 22px; border-top-right-radius: 22px; }
+    .add-body .sug button:last-child { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+    /* pulsanti collegati */
+    .seg { display: flex; gap: 3px; }
+    .seg button { flex: 1 1 0; min-width: 0; min-height: 50px; padding: 0 6px; border: none; border-radius: 9px; font: inherit; font-weight: 650; font-size: .92rem; color: var(--text); background: color-mix(in srgb, var(--accent) 17%, var(--surface)); cursor: pointer; transition: border-radius .4s var(--spring), flex-grow .35s var(--spring), background-color .2s ease; }
+    .seg button:first-child { border-top-left-radius: 25px; border-bottom-left-radius: 25px; }
+    .seg button:last-child { border-top-right-radius: 25px; border-bottom-right-radius: 25px; }
+    .seg button.on { border-radius: 25px; background: var(--strong); color: var(--accent-ink); }
+    .seg button:active { flex-grow: 1.18; }
+    .seg[data-for="priorityInput"] button.on[data-v="ALTA"] { background: var(--high-prio); color: #fff; }
+    .seg[data-for="priorityInput"] button.on[data-v="MEDIA"] { background: var(--med-prio); color: #2b1c05; }
+    .seg[data-for="priorityInput"] button.on[data-v="BASSA"] { background: var(--low-prio); color: #fff; }
   </style>
 </head>
 <body>
@@ -1609,35 +1689,39 @@
     <div class="cards" id="statDetailList"></div>
   </div>
 
-  <!-- Aggiungi: foglio che sale dal basso -->
-  <div class="add-sheet" id="addSheet" hidden>
-      <div class="quick-add-box" id="quickAddBox" role="dialog" aria-modal="true" aria-label="Aggiungi un titolo">
-        <div class="add-grip" aria-hidden="true"></div>
-        <div class="sug-wrap"><input class="input-dark" id="titleInput" type="search" enterkeyhint="done" placeholder="Titolo" autocomplete="off" /><div class="sug" id="titleSug" hidden></div></div>
-        <div class="row-2">
-          <select class="input-dark" id="priorityInput" aria-label="Priorità">
-            <option value="">Priorità</option>
-            <option value="ALTA">Alta</option>
-            <option value="MEDIA">Media</option>
-            <option value="BASSA">Bassa</option>
-          </select>
-          <select class="input-dark" id="qualityInput" aria-label="Qualità">
-            <option value="">Qualità</option>
-            <option value="4K">4K</option>
-            <option value="1080p">1080p</option>
-            <option value="720p">720p</option>
-          </select>
-        </div>
-        <div class="row-2">
-          <select class="input-dark" id="typeInput" aria-label="Tipo">
-            <option value="movie">Film</option>
-            <option value="series">Serie TV</option>
-            <option value="saga">Collezione</option>
-          </select>
-          <input class="input-dark" id="yearInput" type="text" inputmode="numeric" maxlength="4" placeholder="Anno" aria-label="Anno di uscita" />
-        </div>
-        <button class="add-cta" id="addBtn" type="button">+ Aggiungi</button>
-      </div>
+  <!-- Aggiungi: pagina intera, i comandi stanno in alto e la tastiera non li copre -->
+  <div class="add-page" id="addSheet" role="dialog" aria-modal="true" aria-label="Aggiungi un titolo" hidden>
+    <div class="add-head">
+      <button class="edit-btn" id="addClose" type="button" aria-label="Chiudi"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+      <h2>Nuovo titolo</h2>
+      <button class="add-cta" id="addBtn" type="button">Aggiungi</button>
+    </div>
+    <div class="add-body">
+      <input class="input-dark" id="titleInput" type="search" enterkeyhint="done" placeholder="Titolo" aria-label="Titolo" autocomplete="off" />
+      <div class="sug" id="titleSug" hidden></div>
+      <div class="field-lbl">Tipo</div>
+      <select id="typeInput" aria-label="Tipo" data-seg hidden>
+        <option value="movie">Film</option>
+        <option value="series">Serie</option>
+        <option value="saga">Collezione</option>
+      </select>
+      <div class="field-lbl">Priorità</div>
+      <select id="priorityInput" aria-label="Priorità" data-seg hidden>
+        <option value="">Nessuna</option>
+        <option value="BASSA">Bassa</option>
+        <option value="MEDIA">Media</option>
+        <option value="ALTA">Alta</option>
+      </select>
+      <div class="field-lbl">Qualità</div>
+      <select id="qualityInput" aria-label="Qualità" data-seg hidden>
+        <option value="">Nessuna</option>
+        <option value="720p">720p</option>
+        <option value="1080p">1080p</option>
+        <option value="4K">4K</option>
+      </select>
+      <label class="field-lbl" for="yearInput">Anno</label>
+      <input class="input-dark" id="yearInput" type="text" inputmode="numeric" maxlength="4" placeholder="Facoltativo" />
+    </div>
   </div>
   <button class="fab" id="fabAdd" type="button" aria-label="Aggiungi un titolo"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
 
@@ -2401,7 +2485,7 @@
           else { d.setAttribute("value", e.value); d.toggleAttribute("checked", e.checked); }
         });
         c.querySelectorAll("#tmdbKeyInput").forEach(d => d.removeAttribute("value"));
-        c.querySelectorAll("script, canvas, #bootShot, #addSheet").forEach(e => e.remove());
+        c.querySelectorAll("script, canvas, #bootShot, #addSheet, .pm").forEach(e => e.remove());
         sessionStorage.setItem("lf-shot", JSON.stringify({ html: c.innerHTML, cls: document.body.className, y: window.scrollY }));
       } catch {}
     });
@@ -2754,7 +2838,7 @@
       try { localStorage.removeItem("lf-tmdb"); } catch {}
       paintTmdbState();
     });
-    document.getElementById("moreBtn").addEventListener("click", (e) => { e.stopPropagation(); const m = document.getElementById("moreMenu"); m.hidden = !m.hidden; });
+    document.getElementById("moreBtn").addEventListener("click", (e) => { e.stopPropagation(); popMenu(e.currentTarget, menuFrom("moreMenu")); });
     document.addEventListener("click", () => { document.getElementById("moreMenu").hidden = true; });
     document.getElementById("menuTmdb").addEventListener("click", () => {
       document.getElementById("moreMenu").hidden = true;
@@ -3357,6 +3441,9 @@
       hideSheet();
       if (history.state?.sheet) history.back();
     }
+    // va registrato prima degli altri: «indietro» con un menu aperto chiude solo il menu
+    let pm = null, pmAfter = null;
+    window.addEventListener("popstate", (e) => { if (!pm) return; e.stopImmediatePropagation(); dropMenu(); const f = pmAfter; pmAfter = null; if (f) f(); });
     window.addEventListener("popstate", () => {
       // in modifica, «indietro» fa come «Fine»: esce dalla modifica restando nella scheda
       if (editMode && editModal.classList.contains("open")) { history.pushState({ sheet: true }, ""); finishEdit(); return; }
@@ -3453,7 +3540,7 @@
             n.textContent = name; y.textContent = yr || (kind === "saga" ? "Collezione" : "—"); t.append(n, y); b.append(pic, t);
             b.addEventListener("click", () => {
               titleInputEl.value = name; document.getElementById("yearInput").value = yr;
-              sugMeta = { id: r.id, title: name, poster: p, plot: cleanPlot(r.overview) }; hideSug();
+              sugMeta = { id: r.id, title: name, poster: p, plot: cleanPlot(r.overview) }; hideSug(); titleInputEl.blur();
             });
             sugBox.append(b);
           });
@@ -3462,7 +3549,6 @@
       }, 350);
     });
     sugBox.addEventListener("pointerdown", (e) => e.preventDefault());
-    titleInputEl.addEventListener("blur", () => setTimeout(hideSug, 250));
     document.getElementById("addBtn").addEventListener("click", async () => {
       if (!currentUser) return await uiAlert("Accedi prima con Google.");
       const colRef = getItemsRef();
@@ -3508,13 +3594,70 @@
       if (addKind !== "saga") completeNew(colRef, { id: newRef.id, title, mediaType: addKind, year: addYear }, sm && sm.id).catch(() => {});
     });
 
-    // foglio «Aggiungi»: si apre dal «+», si chiude toccando fuori, con «indietro» o dopo l'aggiunta
+    // Menu dell'app, uguale ovunque: sfoca lo sfondo, si apre dal punto toccato e si chiude toccando fuori o con «indietro»
+    function popMenu(anchor, list) {
+      if (pm || !list.length) return;
+      const r = anchor.getBoundingClientRect(), bg = document.createElement("div"), box = document.createElement("div");
+      bg.className = "pm"; box.className = "pm-box"; box.setAttribute("role", "menu");
+      list.forEach(o => {
+        const b = document.createElement("button"); b.type = "button"; b.className = (o.on ? "on" : "") + (o.danger ? " danger" : "");
+        b.setAttribute("role", o.on === undefined ? "menuitem" : "menuitemradio"); if (o.on !== undefined) b.setAttribute("aria-checked", !!o.on);
+        const t = document.createElement("span"); t.textContent = o.label; b.append(t);
+        if (o.on) b.insertAdjacentHTML("beforeend", '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"></path></svg>');
+        b.addEventListener("click", () => closeMenu(o.run)); box.append(b);
+      });
+      bg.append(box); document.body.append(bg); pm = bg;
+      // sotto al punto toccato, o sopra se non c'è posto; sempre dentro lo schermo
+      const vw = innerWidth, vh = innerHeight, w = Math.min(vw - 24, Math.max(box.offsetWidth, Math.min(r.width, 340))); box.style.width = w + "px";
+      const h = box.offsetHeight, right = r.left + r.width / 2 > vw / 2, up = r.bottom + 8 + h > vh - 12 && r.top - 8 - h > 12;
+      box.style.left = Math.max(12, Math.min(vw - w - 12, right ? r.right - w : r.left)) + "px";
+      box.style.top = Math.max(12, Math.min(vh - h - 12, up ? r.top - 8 - h : r.bottom + 8)) + "px";
+      box.style.transformOrigin = `${right ? "right" : "left"} ${up ? "bottom" : "top"}`;
+      bg.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === bg) closeMenu(); });
+      bg.addEventListener("keydown", (e) => {
+        const bs = [...box.children], i = bs.indexOf(document.activeElement);
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeMenu(); }
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus(); }
+      });
+      (box.querySelector(".on") || box.firstChild).focus({ preventScroll: true });
+      history.pushState({ ...(history.state || {}), menu: true }, "");
+    }
+    function dropMenu() { const m = pm; pm = null; if (!m) return; m.classList.add("out"); setTimeout(() => m.remove(), 150); }
+    function closeMenu(run) { if (!pm) return; pmAfter = run || null; if (history.state?.menu) history.back(); else { dropMenu(); const f = pmAfter; pmAfter = null; if (f) f(); } }
+    // le select dell'app aprono questo menu al posto di quello del browser (il tocco non le raggiunge: vedi CSS)
+    function openSelect(sel, anchor) {
+      popMenu(anchor || sel, [...sel.options].map((o, i) => ({ label: o.textContent, on: i === sel.selectedIndex, run: () => {
+        if (sel.selectedIndex === i) return; sel.selectedIndex = i;
+        sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true }));
+      } })));
+    }
+    document.addEventListener("click", (e) => {
+      if (pm || selMode || !(e.target instanceof Element)) return;
+      let sel = e.target.tagName === "SELECT" ? e.target : null;
+      if (!sel && !e.target.closest("label")) sel = [...e.target.children].find(c => { if (c.tagName !== "SELECT") return false; const q = c.getBoundingClientRect(); return q.width && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom; });
+      if (!sel || sel.disabled || sel.closest(".locked")) return;
+      e.preventDefault(); if (document.activeElement && document.activeElement !== sel) document.activeElement.blur();
+      openSelect(sel, sel.closest(".sort-wrap, .tile") || sel);
+    });
+    document.addEventListener("keydown", (e) => {
+      const sel = e.target; if (!sel || sel.tagName !== "SELECT" || !["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key) || sel.disabled || sel.closest(".locked")) return;
+      e.preventDefault(); openSelect(sel, sel.closest(".sort-wrap, .tile") || sel);
+    });
+    const menuFrom = id => [...document.getElementById(id).children].filter(b => !b.hidden).map(b => ({ label: b.textContent.trim(), danger: b.classList.contains("danger-item"), run: () => b.click() }));
+
+    // pagina «Aggiungi»: si apre dal «+», si chiude con la X, con «indietro» o dopo l'aggiunta
     const addSheet = document.getElementById("addSheet"); let addOpen = false;
-    function fitAdd() { const v = window.visualViewport; if (addOpen && v) { addSheet.style.height = v.height + "px"; addSheet.style.top = v.offsetTop + "px"; } }
-    if (window.visualViewport) ["resize", "scroll"].forEach(ev => visualViewport.addEventListener(ev, fitAdd));
+    // scelte a pulsanti collegati: il valore resta nella select nascosta
+    const segs = [...document.querySelectorAll("select[data-seg]")].map(sel => {
+      const box = document.createElement("div"); box.className = "seg"; box.setAttribute("role", "group"); box.setAttribute("aria-label", sel.getAttribute("aria-label")); box.dataset.for = sel.id;
+      const paint = () => [...box.children].forEach(b => { const on = b.dataset.v === sel.value; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+      [...sel.options].forEach(o => { const b = document.createElement("button"); b.type = "button"; b.textContent = o.textContent; b.dataset.v = o.value; b.addEventListener("click", () => { sel.value = o.value; paint(); if (sel.id === "typeInput" && titleInputEl.value.trim()) titleInputEl.dispatchEvent(new Event("input")); }); box.append(b); });
+      box.addEventListener("pointerdown", (e) => e.preventDefault()); // la tastiera, se aperta, resta com'è
+      sel.after(box); return paint;
+    });
     function openAdd() {
       if (addOpen) return; addOpen = true;
-      clearTimeout(addSheet._t); addSheet.classList.remove("out"); addSheet.hidden = false; document.body.style.overflow = "hidden"; fitAdd();
+      clearTimeout(addSheet._t); addSheet.classList.remove("out"); addSheet.hidden = false; addSheet.scrollTop = 0; document.body.style.overflow = "hidden"; segs.forEach(p => p());
       history.pushState({ ...(history.state || {}), add: true }, "");
     }
     function closeAdd(fromBack) {
@@ -3524,10 +3667,10 @@
       addSheet._t = setTimeout(() => { addSheet.hidden = true; addSheet.classList.remove("out"); }, 180);
       if (!fromBack && history.state?.add) history.back();
     }
-    if (history.state?.add) { const st = { ...history.state }; delete st.add; history.replaceState(st, ""); }
+    if (history.state?.add || history.state?.menu) { const st = { ...history.state }; delete st.add; delete st.menu; history.replaceState(st, ""); }
     document.getElementById("fabAdd").addEventListener("click", () => { openAdd(); titleInputEl.focus(); });
-    addSheet.addEventListener("click", (e) => { if (e.target === addSheet) closeAdd(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && addOpen && !document.querySelector(".dlg-bg")) closeAdd(); });
+    document.getElementById("addClose").addEventListener("click", () => closeAdd());
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && addOpen && !document.querySelector(".dlg-bg, .pm")) closeAdd(); });
 
     async function completeNew(colRef, it, id) {
       if (!tmdbKey()) return;
@@ -3663,7 +3806,7 @@
 
     // Menu in alto e selezione dei film per creare una saga
     const homeMenu = document.getElementById("homeMenu");
-    document.getElementById("homeMoreBtn").addEventListener("click", (e) => { e.stopPropagation(); homeMenu.hidden = !homeMenu.hidden; });
+    document.getElementById("homeMoreBtn").addEventListener("click", (e) => { e.stopPropagation(); popMenu(e.currentTarget, menuFrom("homeMenu")); });
     document.addEventListener("click", () => { homeMenu.hidden = true; });
     document.getElementById("menuRefresh").addEventListener("click", () => document.getElementById("refreshBtn").click());
     function paintSel() {
@@ -4250,7 +4393,7 @@
         const clean = () => { hb().forEach(b => { b.style.transition = "none"; b.style.transform = ""; b.style.opacity = ""; setTimeout(() => { b.style.transition = ""; }, 60); }); document.documentElement.style.overflowX = ""; [cur, nb].forEach(el => { if (el) { el.style.transform = ""; } }); if (nb) { nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; } if (cur && cur.parentElement) cur.parentElement.style.overflowX = ""; cur = nb = nbBtn = null; lock = 0; dir = 0; };
         document.addEventListener("touchstart", e => {
           ok = false; if (busy || e.touches.length !== 1) return;
-          if (document.querySelector(".modal-bg.open, .dlg-bg, .add-sheet:not([hidden])") || !document.getElementById("statDetail").hidden) return;
+          if (document.querySelector(".modal-bg.open, .dlg-bg, .pm, .add-page:not([hidden])") || !document.getElementById("statDetail").hidden) return;
           sc = null;
           for (let el = e.target; el && el !== document.body; el = el.parentElement) {
             if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) return;
