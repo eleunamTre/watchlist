@@ -406,12 +406,6 @@
 
     .movie-card.is-done {
       --tone-color: var(--ok-prio);
-      opacity: 0.84;
-    }
-    .movie-card.is-done .movie-title {
-      text-decoration: line-through;
-      text-decoration-thickness: 2px;
-      color: var(--muted);
     }
 
     .movie-card:hover {
@@ -864,7 +858,6 @@
       border: none; /* con un bordo trasparente la sfumatura si ripeteva a destra */
     }
     .movie-card.tone-blue { opacity: 1; }
-    .movie-card.is-done { opacity: 0.8; }
     .movie-card .pill-qual { background: color-mix(in srgb, var(--surface) 75%, transparent); }
     .add-cta { background: var(--add-btn-bg); }
     .action-btn.primary, .chip-btn.active, .tab-btn.active .ico-nav { background: var(--strong); }
@@ -1224,6 +1217,7 @@
         <button class="edit-btn home-more" id="homeMoreBtn" type="button" aria-label="Altro" aria-haspopup="menu"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg></button>
         <div class="more-menu" id="homeMenu" role="menu" hidden>
           <button type="button" role="menuitem" id="menuRefresh">Aggiorna</button>
+          <button type="button" role="menuitem" id="menuPick">Cosa guardo stasera</button>
           <button type="button" role="menuitem" id="menuSelect">Seleziona film</button>
           <button type="button" role="menuitem" id="menuSkipped">Mostra esclusi</button>
         </div>
@@ -2392,27 +2386,39 @@
       document.getElementById("actDot").hidden = !actList().some(x => x.act.by !== currentUser?.uid && x.act.at > seen);
     }
     const ago = at => { const m = Math.max(1, Math.round((Date.now() - at) / 6e4)); return m < 60 ? `${m} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : `${Math.round(m / 1440)} g fa`; };
-    document.getElementById("actBtn").addEventListener("click", async () => {
-      const list = actList();
+    document.getElementById("actBtn").addEventListener("click", () => {
       const seen = getSeen();
       try { localStorage.setItem(seenKey(), String(Date.now())); } catch {}
       document.getElementById("actDot").hidden = true;
-      await uiAlert(list.length ? list.map(x => `${x.act.by === currentUser.uid ? "Tu" : x.act.n}: ${x.act.k === "av" ? "disponibile" : "aggiunto"} «${x.title}» · ${ago(x.act.at)}${x.act.by !== currentUser.uid && x.act.at > seen ? " •" : ""}`).join("\n") : "Nessuna attività recente.");
+      openStatDetail({ acts: true, seen, label: "Attività recenti" });
     });
+    async function applyDone(colRef, cur, nextDone) {
+      await updateDoc(doc(colRef, cur.id), {
+        available: nextDone,
+        ...(nextDone ? actField("av") : { avLabels: [], avKind: "" }),
+        ...(cur.mediaType === "series" ? { epAv: nextDone ? cleanSeasons(cur.seasons).flatMap((n, i) => Array.from({ length: n }, (_, e) => `${i + 1}x${e + 1}`)) : [] } : {}),
+        status: nextDone ? "collection" : "pending",
+        updatedAt: serverTimestamp()
+      });
+    }
     window.toggleDone = async function(id, nextDone) {
       const colRef = getItemsRef();
       if (!colRef) return;
-      const cur = items.find(x => x.id === id), nm = cur ? cur.title : "questo titolo";
-      const isS = cur && cur.mediaType === "saga";
-      if (!await uiConfirm(isS ? (nextDone ? `Segnare tutti i film di «${nm}» come disponibili?` : `Rimettere tutti i film di «${nm}» da recuperare?`) : (nextDone ? `Segnare «${nm}» come disponibile?` : `Rimettere «${nm}» da recuperare?`), { ok: nextDone ? "Disponibile" : "Da recuperare" })) return;
+      const cur = items.find(x => x.id === id); if (!cur) return;
+      const nm = cur.title;
+      if (cur.mediaType === "saga") {
+        if (!await uiConfirm(nextDone ? `Segnare tutti i film di «${nm}» come disponibili?` : `Rimettere tutti i film di «${nm}» da recuperare?`, { ok: nextDone ? "Disponibile" : "Da recuperare" })) return;
+        toggledId = id;
+        try { await setSagaAvailability(colRef, cur, nextDone); } catch (e) { await uiAlert("Non sono riuscito ad aggiornare tutti i film. Riprova."); }
+        return;
+      }
+      // niente conferma: si fa subito e «Annulla» rimette com'era
+      const prev = { available: !!cur.available, status: cur.status || "pending", avLabels: itemLabels(cur), epAv: cleanHave(cur.epAv || [], cleanSeasons(cur.seasons)) };
       toggledId = id;
-      if (isS) { try { await setSagaAvailability(colRef, cur, nextDone); } catch (e) { await uiAlert("Non sono riuscito ad aggiornare tutti i film. Riprova."); } return; }
-      await updateDoc(doc(colRef, id), {
-        available: nextDone,
-        ...(nextDone ? actField("av") : { avLabels: [], avKind: "" }),
-        ...(cur && cur.mediaType === "series" ? { epAv: nextDone ? cleanSeasons(cur.seasons).flatMap((n, i) => Array.from({ length: n }, (_, e) => `${i + 1}x${e + 1}`)) : [] } : {}),
-        status: nextDone ? "collection" : "pending",
-        updatedAt: serverTimestamp()
+      await applyDone(colRef, cur, nextDone);
+      showToast(nextDone ? `«${nm}» disponibile` : `«${nm}» da recuperare`, () => {
+        toggledId = id;
+        updateDoc(doc(colRef, id), { available: prev.available, status: prev.status, avLabels: prev.avLabels, avKind: "", ...(cur.mediaType === "series" ? { epAv: prev.epAv } : {}), updatedAt: serverTimestamp() }).catch(() => {});
       });
     };
     // Avviso in basso con «Annulla»
@@ -2603,7 +2609,7 @@
       fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
       return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); };
     }
-    function dialog({ message, input = false, value = "", readonly = false, ok = "OK", cancel = "Annulla", danger = false, noCancel = false, strict = false }) {
+    function dialog({ message, input = false, value = "", readonly = false, ok = "OK", cancel = "Annulla", danger = false, noCancel = false, strict = false, extra = "" }) {
       return new Promise(resolve => {
         const bg = document.createElement("div"); bg.className = "dlg-bg";
         const box = document.createElement("div"); box.className = "dlg"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
@@ -2613,7 +2619,9 @@
         const row = document.createElement("div"); row.className = "dlg-btns";
         const no = document.createElement("button"); no.type = "button"; no.className = "action-btn"; no.textContent = cancel;
         const yes = document.createElement("button"); yes.type = "button"; yes.className = "action-btn " + (danger ? "danger" : "primary"); yes.textContent = ok;
-        if (!noCancel) row.append(no); row.append(yes); box.append(row); bg.append(box);
+        if (!noCancel) row.append(no);
+        if (extra) { const ex = document.createElement("button"); ex.type = "button"; ex.className = "action-btn"; ex.textContent = extra; ex.addEventListener("click", () => finish("extra")); row.append(ex); }
+        row.append(yes); box.append(row); bg.append(box);
         const finish = v => { document.removeEventListener("keydown", key, true); bg.dispatchEvent(new Event("remove-fit")); bg.classList.add("out"); setTimeout(() => bg.remove(), 160); resolve(v); };
         const accept = () => finish(input ? field.value : true);
         const refuse = () => finish(input ? null : false);
@@ -3394,6 +3402,14 @@
       }
       document.getElementById("dupMergeBtn").hidden = !(statView.dups && statView.ids.size);
       document.getElementById("statDetailTitle").textContent = statView.label;
+      if (statView.acts) {
+        const list = actList(), me = currentUser && currentUser.uid;
+        setCards(document.getElementById("statDetailList"), list.length ? list.map(x => {
+          const mine = x.act.by === me, fresh = !mine && x.act.at > statView.seen;
+          return `<button type="button" class="panel act-row" data-act-id="${esc(x.id)}" style="display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:none; font:inherit; color:inherit; cursor:pointer;"><span style="flex:none; width:10px; height:10px; border-radius:50%; background:${fresh ? "#e0475b" : "transparent"};"></span><span style="min-width:0; flex:1;"><b style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(x.title)}</b><small class="muted">${esc(mine ? "Tu" : x.act.n)} · ${x.act.k === "av" ? "disponibile" : "aggiunto"} · ${ago(x.act.at)}</small></span></button>`;
+        }).join("") : `<div class="panel muted" style="text-align:center;">Nessuna attività recente</div>`);
+        return;
+      }
       const list = statView.order ? items.filter(statView.test).sort(statView.order) : sortList(items.filter(statView.test));
       setCards(document.getElementById("statDetailList"), list.length ? list.map((it, i) => buildCardHtml(it, i)).join("") : `<div class="panel muted" style="text-align:center;">Nessun titolo</div>`);
     }
@@ -3413,8 +3429,25 @@
       if (!fromBack && history.state?.statdetail) history.back();
     }
     document.getElementById("statDetailBack").addEventListener("click", () => closeStatDetail(false));
+    document.getElementById("statDetailList").addEventListener("click", (e) => { const r = e.target.closest("[data-act-id]"); if (r) window.openEdit(r.dataset.actId); });
     window.addEventListener("popstate", () => { if (!statDetail.hidden && !history.state?.statdetail && !history.state?.sheet) closeStatDetail(true); });
     window.renderStatDetail = renderStatDetail;
+    // Propone a caso un titolo disponibile
+    let lastPick = "";
+    async function pickTonight() {
+      const pool = items.filter(x => x.mediaType !== "saga" && !x.skip && isItemAvailable(x));
+      if (!pool.length) return await uiAlert("Nessun titolo disponibile.");
+      for (;;) {
+        const rest = pool.length > 1 ? pool.filter(x => x.id !== lastPick) : pool, it = rest[Math.floor(Math.random() * rest.length)];
+        lastPick = it.id;
+        const tipo = it.mediaType === "series" ? "Serie" : "Film", extra = [tipo, cleanYear(it.year), ...itemLabels(it)].filter(Boolean).join(" · ");
+        const r = await dialog({ message: `${it.title}\n${extra}`, ok: "Apri", cancel: "Chiudi", extra: pool.length > 1 ? "Un altro" : "" });
+        if (r === "extra") continue;
+        if (r === true) openEdit(it.id);
+        return;
+      }
+    }
+    document.getElementById("menuPick").addEventListener("click", () => { homeMenu.hidden = true; pickTonight(); });
     document.getElementById("menuSkipped").addEventListener("click", () => {
       showSkipped = !showSkipped;
       document.getElementById("menuSkipped").textContent = showSkipped ? "Nascondi esclusi" : "Mostra esclusi";
