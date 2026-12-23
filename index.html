@@ -2286,13 +2286,31 @@
       if (viewRestored || !items.length) return; viewRestored = true;
       try {
         const sv = sessionStorage.getItem("lf-stat"), sh = sessionStorage.getItem("lf-sheet");
-        if (sv || sh) { document.documentElement.classList.add("no-anim"); setTimeout(() => document.documentElement.classList.remove("no-anim"), 600); }
+        if (sv || sh) { document.documentElement.classList.add("no-anim"); setTimeout(() => { if (!document.getElementById("bootShot")) document.documentElement.classList.remove("no-anim"); }, 600); }
         if (sv && typeof openStatDetail === "function") openStatDetail(JSON.parse(sv));
         if (sh && items.some(x => x.id === sh)) window.openEdit(sh);
       } catch {}
       document.documentElement.classList.remove("restoring");
     }
     // finché non si sa chi è connesso e non arrivano i titoli, niente «0/0» né messaggi di lista vuota
+    addEventListener("pagehide", () => {
+      try {
+        if (!currentUser || !items.length) return;
+        document.querySelectorAll("body *").forEach(e => { e.removeAttribute("data-bst"); e.removeAttribute("data-bsl"); if (e.scrollTop) e.setAttribute("data-bst", e.scrollTop); if (e.scrollLeft) e.setAttribute("data-bsl", e.scrollLeft); });
+        const c = document.body.cloneNode(true);
+        // i valori scritti nei campi non stanno nell'HTML: vanno copiati
+        const src = document.body.querySelectorAll("input, textarea, select"), dst = c.querySelectorAll("input, textarea, select");
+        src.forEach((e, i) => {
+          const d = dst[i]; if (!d || e.type === "file" || e.type === "password") return;
+          if (e.tagName === "SELECT") [...d.options].forEach((o, j) => o.toggleAttribute("selected", j === e.selectedIndex));
+          else if (e.tagName === "TEXTAREA") d.textContent = e.value;
+          else { d.setAttribute("value", e.value); d.toggleAttribute("checked", e.checked); }
+        });
+        c.querySelectorAll("#tmdbKeyInput").forEach(d => d.removeAttribute("value"));
+        c.querySelectorAll("script, canvas, #bootShot").forEach(e => e.remove());
+        sessionStorage.setItem("lf-shot", JSON.stringify({ html: c.innerHTML, cls: document.body.className, y: window.scrollY }));
+      } catch {}
+    });
     let authReady = false, itemsReady = false, bootCache = false, cacheUid = null, bootLabels = [];
     // ultima lista vista: si mostra subito al ricaricamento, poi arrivano i dati aggiornati
     try {
@@ -2305,6 +2323,7 @@
     function renderAll() {
       document.body.classList.toggle("is-loading", !bootCache && (!authReady || (!!currentUser && !itemsReady)));
       try { restoreView(); } catch {}
+      if (window.bootDone && authReady && (!currentUser || itemsReady)) window.bootDone();
       try { paintAct(); } catch {}
       clearTimeout(window._snowT); window._snowT = setTimeout(() => { try { window.paintSnowCap && window.paintSnowCap(); } catch {} }, 0);
       try { if (editingId) { const ci = items.find(x => x.id === editingId); if (ci) paintInfo(ci); } } catch {}
@@ -4101,6 +4120,43 @@
       const cap = () => { document.body.classList.toggle("snow-on", on && !reduce && inSeason()); window.paintSnowCap(); };
       addEventListener("resize", () => window.paintSnowCap());
       cap(); start();
+    })();
+  </script>
+  <script>
+    /* ricaricamento: finché l'app non è pronta resta a schermo l'immagine di quello che si stava guardando */
+    (function () {
+      try {
+        var raw = sessionStorage.getItem("lf-shot"); sessionStorage.removeItem("lf-shot");
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (!raw || !nav || nav.type !== "reload") return;
+        var shot = JSON.parse(raw), root = document.documentElement;
+        var css = document.querySelector("style").textContent.replace(/(^|[{}, \t\n])(body|html)(?=[ .:{,\[>#])/g, function (m, a, t) { return a + (t === "body" ? ".b" : ".h"); });
+        var host = document.createElement("div");
+        host.id = "bootShot";
+        host.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow:hidden;visibility:visible;";
+        var sh = host.attachShadow({ mode: "open" });
+        sh.innerHTML = "<style>" + css + " .h{height:100%;overflow:hidden} .h *{animation:none!important;transition:none!important}</style><div class='h'><div class='b'></div></div>";
+        var h = sh.querySelector(".h"), b = sh.querySelector(".b");
+        h.setAttribute("data-mode", root.getAttribute("data-mode") || "light");
+        h.setAttribute("data-accent", root.getAttribute("data-accent") || "malva");
+        b.className = "b " + shot.cls;
+        b.style.marginTop = -shot.y + "px";
+        b.style.minHeight = "calc(100% + " + shot.y + "px)";
+        b.innerHTML = shot.html;
+        root.appendChild(host);
+        sh.querySelectorAll("[data-bst]").forEach(function (e) { e.scrollTop = +e.getAttribute("data-bst"); });
+        sh.querySelectorAll("[data-bsl]").forEach(function (e) { e.scrollLeft = +e.getAttribute("data-bsl"); });
+        root.classList.add("no-anim");
+        var done = false;
+        window.bootDone = function () {
+          if (done) return; done = true;
+          setTimeout(function () {
+            window.scrollTo(0, shot.y);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { host.remove(); setTimeout(function () { root.classList.remove("no-anim"); }, 100); }); });
+          }, 250);
+        };
+        setTimeout(function () { window.bootDone(); }, 6000);
+      } catch (e) {}
     })();
   </script>
 </body>
