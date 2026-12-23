@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <script>
     /* tema subito, prima del primo disegno: niente lampo chiaro quando si ricarica */
-    try { var m = localStorage.getItem("lf-mode") || "auto"; if (m === "auto") m = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.setAttribute("data-mode", m); document.documentElement.setAttribute("data-accent", localStorage.getItem("lf-accent") || "malva"); if (sessionStorage.getItem("lf-sheet") || sessionStorage.getItem("lf-stat")) document.documentElement.classList.add("restoring"); } catch (e) {}
+    try { var m = localStorage.getItem("lf-mode") || "auto"; if (m === "auto") m = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.setAttribute("data-mode", m); document.documentElement.setAttribute("data-accent", localStorage.getItem("lf-accent") || "malva"); var tc = sessionStorage.getItem("lf-bar") || localStorage.getItem("lf-bar-" + m); if (tc) document.getElementById("themeColorMeta").setAttribute("content", tc); if (sessionStorage.getItem("lf-sheet") || sessionStorage.getItem("lf-stat")) document.documentElement.classList.add("restoring"); } catch (e) {}
   </script>
   <style>
     :root {
@@ -1693,6 +1693,7 @@
 
       const meta = document.getElementById("themeColorMeta");
       if (meta) meta.setAttribute("content", m === "dark" ? darkMeta[a] : lightMeta[a]);
+      try { localStorage.setItem("lf-bar-" + m, m === "dark" ? darkMeta[a] : lightMeta[a]); } catch {}
 
       document.querySelectorAll(".accent-choice[data-accent-choice]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.accentChoice === a);
@@ -2294,6 +2295,7 @@
     // finché non si sa chi è connesso e non arrivano i titoli, niente «0/0» né messaggi di lista vuota
     addEventListener("pagehide", () => {
       try {
+        sessionStorage.setItem("lf-bar", document.getElementById("themeColorMeta").getAttribute("content"));
         if (!currentUser || !items.length) return;
         document.querySelectorAll("body *").forEach(e => { e.removeAttribute("data-bst"); e.removeAttribute("data-bsl"); if (e.scrollTop) e.setAttribute("data-bst", e.scrollTop); if (e.scrollLeft) e.setAttribute("data-bsl", e.scrollLeft); });
         const c = document.body.cloneNode(true);
@@ -4143,7 +4145,7 @@
         b.className = "b " + shot.cls;
         b.style.marginTop = -shot.y + "px";
         b.style.minHeight = "calc(100% + " + shot.y + "px)";
-        b.innerHTML = shot.html;
+        b.innerHTML = shot.html.replace(/ loading="lazy"/g, ' loading="eager" decoding="sync"');
         root.appendChild(host);
         sh.querySelectorAll("[data-bst]").forEach(function (e) { e.scrollTop = +e.getAttribute("data-bst"); });
         sh.querySelectorAll("[data-bsl]").forEach(function (e) { e.scrollLeft = +e.getAttribute("data-bsl"); });
