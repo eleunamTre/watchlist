@@ -1283,10 +1283,6 @@
     .sort-wrap select option { color: var(--text); background: var(--surface); }
     .sort-wrap.on { border-radius: 16px; background: var(--strong); color: var(--accent-ink); }
     .sort-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-        .fab { position: fixed; z-index: 29; right: max(18px, calc((100% - 520px) / 2)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 60px; height: 60px; border: none; border-radius: 20px; display: grid; place-items: center; cursor: pointer; background: var(--strong); color: var(--accent-ink); box-shadow: 0 8px 22px rgba(0, 0, 0, .28); transition: border-radius .45s var(--spring), transform .25s var(--spring); }
-    .fab .ico { width: 28px; height: 28px; stroke-width: 2.4; }
-    .fab:active { border-radius: 30px; transform: scale(.94); }
-    .fab[hidden], body:has(.sel-bar:not([hidden])) .fab { display: none; }
     /* con la selezione attiva la barra delle azioni prende il posto del menu */
     .floating-nav-wrap:has(.sel-bar:not([hidden])) .bottom-nav { display: none; }
     .sel-bar { margin-bottom: 0; padding: 8px 8px 8px 6px; gap: 2px; border-radius: 32px; min-height: 74px; }
@@ -1374,7 +1370,7 @@
     .fab:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
     .add-page[hidden] { display: none; }
     .add-page.out { visibility: hidden; opacity: 0; transition: opacity .17s ease, visibility 0s .17s; pointer-events: none; }
-    @keyframes addIn { from { clip-path: inset(calc(100% - 164px) 18px 104px calc(100% - 78px) round 20px); } to { clip-path: inset(0 0 0 0 round 0px); } }
+    @keyframes addIn { from { clip-path: inset(var(--from-fab, calc(100% - 78px) 22px 20px calc(100% - 90px)) round 22px); } to { clip-path: inset(0 0 0 0 round 0px); } }
     .add-head { width: 100%; flex: none; display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; max-width: 680px; margin: 0 auto; }
     .add-head h2 { margin: 0; flex: 1; font-size: 1.4rem; font-weight: 800; font-stretch: 116%; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .add-head .edit-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: none; flex: none; }
@@ -1490,13 +1486,6 @@
     html.vt-open::view-transition-new(vthero) { animation: vtRise .46s .05s var(--sp-pop) both, vtShow .14s .07s linear both; }
     html.vt-open::view-transition-new(vthead) { animation: vtShow .14s .1s linear both; }
     html.vt-back::view-transition-old(vthero), html.vt-back::view-transition-old(vthead) { animation: vtHide .07s linear both; }
-    /* barra in basso e «+»: scendono all'apertura, risalgono alla chiusura */
-    html.vt-open::view-transition-old(vtnav), html.vt-open::view-transition-old(vtfab) { animation: vtDrop .16s cubic-bezier(.3, 0, .8, .4) both; }
-    html.vt-back::view-transition-new(vtnav) { animation: vtLift .4s .03s var(--sp-pop) both; }
-    html.vt-back::view-transition-new(vtfab) { animation: vtPop .4s .07s var(--sp-pop) both; }
-    @keyframes vtDrop { to { transform: translateY(240px); } }
-    @keyframes vtLift { from { transform: translateY(130px); } }
-    @keyframes vtPop { from { transform: scale(0); } }
     @keyframes vtRise { from { transform: translateY(56px) scale(.94); } }
     @keyframes vtShow { from { opacity: 0; } }
     @keyframes vtHide { to { opacity: 0; } }
@@ -1592,25 +1581,33 @@
     .seas { position: absolute; left: 60px; top: 5px; bottom: 5px; width: 10px; display: flex; flex-direction: column; gap: 3px; }
     .seas i { flex: 1; min-height: 0; border-radius: 5px; background: linear-gradient(to bottom, var(--k) var(--p), color-mix(in srgb, var(--k) 30%, var(--bg-top)) 0); box-shadow: inset 0 0 0 1.5px var(--k); }
     [data-mode="light"] .seas i { background: linear-gradient(to bottom, var(--k) var(--p), color-mix(in srgb, var(--k) 18%, #fff) 0); }
-    /* «+» accanto al menu, sulla stessa riga: non copre più le spunte. Fuori dalla Lista il menu si riprende lo spazio */
-    .fab { --nav-h: 74px; z-index: 31; right: max(14px, calc((100% - 520px) / 2)); bottom: calc(12px + env(safe-area-inset-bottom)); width: 68px; height: var(--nav-h); border-radius: 26px; box-shadow: 0 4px 14px rgba(0, 0, 0, .22); transition: border-radius .45s var(--spring), transform .35s var(--spring), opacity .15s ease; }
-    .fab:active { border-radius: 34px; }
-    /* stesso vetro del menu, ma tinto col colore dell'app: resta il pulsante principale */
-    .fab { background: color-mix(in srgb, color-mix(in srgb, var(--strong) 72%, var(--bg-top)) 74%, transparent); color: var(--text); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid color-mix(in srgb, var(--strong) 70%, transparent); box-sizing: border-box; }
-    [data-mode="light"] .fab { background: color-mix(in srgb, var(--strong) 78%, transparent); color: var(--accent-ink); }
+    /* menu in basso, uguale in ogni schermata: tre schede e il «+» fisso a destra */
+    .bottom-nav { min-height: 74px; box-sizing: border-box; grid-template-columns: repeat(3, 1fr) auto; padding: 6px 8px 6px 6px; }
+    .bottom-nav, .sel-bar { background: color-mix(in srgb, var(--surface) 72%, transparent); backdrop-filter: blur(32px) saturate(210%); -webkit-backdrop-filter: blur(32px) saturate(210%); }
+    .fab { width: 68px; height: 58px; border: none; border-radius: 22px; display: grid; place-items: center; cursor: pointer; background: var(--strong); color: var(--accent-ink); transition: border-radius .45s var(--spring), transform .25s var(--spring); }
+    .fab .ico { width: 28px; height: 28px; stroke-width: 2.4; }
+    .fab:active { border-radius: 29px; transform: scale(.94); }
     /* la striscia dietro al menu è già sfocata: sotto il vetro restano solo sfumature di colore, mai scritte o contorni */
     .floating-nav-wrap::before { top: -14px; backdrop-filter: blur(26px) saturate(150%); -webkit-backdrop-filter: blur(26px) saturate(150%); background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-bottom) 56%, transparent) 70%); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px); mask-image: linear-gradient(to bottom, transparent, #000 22px); }
-    .bottom-nav, .sel-bar, .fab { backdrop-filter: blur(32px) saturate(210%); -webkit-backdrop-filter: blur(32px) saturate(210%); }
-    .bottom-nav, .sel-bar { background: color-mix(in srgb, var(--surface) 72%, transparent); }
-    .fab[hidden] { display: grid; visibility: hidden; opacity: 0; transform: scale(.4); transition: transform .2s ease, opacity .15s ease, visibility 0s .2s; }
-    .bottom-nav { min-height: 74px; box-sizing: border-box; width: min(100%, 520px); grid-template-columns: repeat(4, auto); justify-content: space-around; transition: width .4s var(--spring), margin-right .4s var(--spring); }
-    body:has(#fabAdd:not([hidden])) .bottom-nav { width: calc(min(100%, 520px) - 76px); margin-right: 76px; }
-    .bottom-nav .tab-btn { padding-left: 2px; padding-right: 2px; min-width: 62px; }
-    @media (max-width: 399px) {
-      .fab { width: 58px; border-radius: 23px; }
-      body:has(#fabAdd:not([hidden])) .bottom-nav { width: calc(min(100%, 520px) - 64px); margin-right: 64px; padding: 6px 4px; gap: 0; }
-      .bottom-nav .tab-btn { min-width: 0; font-size: .66rem; letter-spacing: -.02em; } .tab-btn .ico-nav, .tab-btn.active .ico-nav { padding-left: 15px; padding-right: 15px; }
-    }
+    /* profilo: foto in alto a destra con il pallino della sincronizzazione */
+    .avatar-btn { position: relative; width: 44px; height: 44px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; flex: none; transition: transform .25s var(--spring); -webkit-tap-highlight-color: transparent; }
+    .avatar-btn:active { transform: scale(.92); }
+    .av { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: color-mix(in srgb, var(--accent) 46%, var(--surface)); color: var(--text); font-weight: 800; font-size: 1.1rem; }
+    .av img { width: 100%; height: 100%; object-fit: cover; display: block; } .av .ico { width: 24px; height: 24px; }
+    .avatar-btn .sync-dot { position: absolute; right: -1px; bottom: -1px; margin: 0; padding: 0; pointer-events: none; }
+    .avatar-btn .sync-dot i { width: 11px; height: 11px; box-shadow: 0 0 0 3px var(--bg-top) !important; }
+    .prof-page { z-index: 41; transform-origin: calc(100% - 38px) 38px; animation: profIn .42s var(--sp-in); }
+    .prof-page.closing { animation: profOut .2s cubic-bezier(.3, 0, .8, .4) forwards; }
+    @keyframes profIn { from { transform: scale(.7); opacity: 0; border-radius: 44px; } 45% { opacity: 1; } }
+    @keyframes profOut { to { transform: scale(.8); opacity: 0; border-radius: 44px; } }
+    @media (prefers-reduced-motion: reduce) { .prof-page, .prof-page.closing { animation: none; } }
+    .prof-page > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+    .prof-me { display: flex; align-items: center; gap: 14px; } .prof-me .action-btn { width: auto; flex: none; }
+    .av-big { width: 64px; height: 64px; flex: none; font-size: 1.6rem; } .av-big .ico { width: 32px; height: 32px; }
+    .prof-who { flex: 1; min-width: 0; display: grid; gap: 2px; } .prof-who b { font-size: 1.15rem; } .prof-who > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .prof-who > span { font-size: .84rem; color: color-mix(in srgb, var(--text) 74%, transparent); } .prof-who > span:empty { display: none; }
+    .prof-sync i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--muted); } .prof-sync i[data-state="ok"] { background: #4fb878; } .prof-sync i[data-state="wait"] { background: #e0a63e; } .prof-sync i[data-state="err"] { background: #e0475b; }
+    @media (max-width: 379px) { .top-header .head-right { gap: 4px; } .top-header .brand-title { font-size: 1.3rem; } }
     /* «Scegli per me»: la locandina si scioglie nel suo stesso sfondo sfocato, come le card della lista */
     .pick-card { position: relative; isolation: isolate; grid-template-rows: auto 1fr; border-radius: 32px; background: color-mix(in srgb, var(--accent) 19%, var(--surface)); }
     [data-mode="light"] body .pick-card { background: color-mix(in srgb, var(--accent) 24%, #fff); }
@@ -1646,14 +1643,8 @@
     <header class="top-header">
       <div>
         <div class="brand-row">
-          <svg class="ico" style="width:22px; height:22px; color:var(--accent);" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-            <line x1="9" y1="4" x2="9" y2="20"></line>
-          </svg>
           <h1 class="brand-title">Lista Film</h1>
           <span class="count-pill" id="countPill">0/0</span>
-          <button class="sync-dot" id="syncSub" type="button" data-state="off" aria-label="Non connesso"><i></i></button>
         </div>
       </div>
 
@@ -1661,6 +1652,7 @@
         <button class="refresh-btn" id="refreshBtn" type="button" hidden></button>
         <button class="edit-btn home-more" id="actBtn" type="button" aria-label="Attività recenti" hidden style="position:relative;"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"></path></svg><i id="actDot" hidden style="position:absolute; top:9px; right:10px; width:11px; height:11px; border-radius:50%; background:#e0475b; box-shadow:0 0 0 2px var(--surface-2);"></i></button>
         <button class="edit-btn home-more" id="homeMoreBtn" type="button" aria-label="Altro" aria-haspopup="menu"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg></button>
+        <button class="avatar-btn" id="profBtn" type="button" aria-label="Profilo e impostazioni"><span class="av" data-av></span><span class="sync-dot" id="syncSub" data-state="off"><i></i></span></button>
         <div class="more-menu" id="homeMenu" role="menu" hidden>
           <button type="button" role="menuitem" id="menuRefresh">Aggiorna</button>
           <button type="button" role="menuitem" id="menuSelect">Seleziona</button>
@@ -1721,89 +1713,6 @@
     </section>
 
     <!-- VISTA 4: IMPOSTAZIONI -->
-    <section id="viewSettings" style="display:none;">
-      <div class="panel">
-        <h2 class="panel-title">Aspetto</h2>
-        
-
-        <div class="mode-row" style="margin-top:10px;">
-          <button class="action-btn" id="modeAutoBtn" type="button" style="grid-column:1/-1;">Automatico</button>
-          <button class="action-btn" id="modeLightBtn" type="button">Chiaro</button>
-          <button class="action-btn" id="modeDarkBtn" type="button">Scuro</button>
-        </div>
-
-        <div class="accent-grid">
-          <button class="accent-choice active" data-accent-choice="malva" type="button"><span class="dot" style="background:#b88fa8;"></span>Malva</button>
-          <button class="accent-choice" data-accent-choice="menta" type="button"><span class="dot" style="background:#86b39b;"></span>Menta</button>
-          <button class="accent-choice" data-accent-choice="lavanda" type="button"><span class="dot" style="background:#9e94c2;"></span>Lavanda</button>
-          <button class="accent-choice" data-accent-choice="pesca" type="button"><span class="dot" style="background:#cf9a82;"></span>Pesca</button>
-          <button class="accent-choice" data-accent-choice="rosa" type="button"><span class="dot" style="background:#cc91a6;"></span>Rosa</button>
-          <button class="accent-choice" data-accent-choice="azzurro" type="button"><span class="dot" style="background:#8aa9c2;"></span>Azzurro</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">Account</h2>
-        <div class="setting-line">
-          <span class="muted" id="accountEmailLbl">Non connesso</span>
-          <button class="action-btn" id="authBtn" type="button">Accedi</button>
-        </div>
-        <h2 class="panel-title sub">Condivisione</h2>
-
-        <div class="btn-row">
-          <button class="action-btn" id="modePrivateBtn" type="button">Privato</button>
-          <button class="action-btn primary" id="modeSharedBtn" type="button">Condiviso</button>
-        </div>
-
-        <div id="sharedRoomBox" style="margin-top:10px;"></div>
-
-        <div class="btn-row">
-          <button class="action-btn" id="createRoomBtn" type="button">+ Nuova stanza</button>
-          <button class="action-btn" id="joinRoomBtn" type="button">Entra con invito</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">Collezioni</h2>
-        <div class="setting-line" style="margin-top:6px;">
-          <span>Nascondi i film delle collezioni</span>
-          <button class="switch" id="onlySagasBtn" type="button" role="switch" aria-checked="false" aria-label="Nascondi i film delle collezioni"><i></i></button>
-        </div>
-        <p class="muted" style="margin:4px 0 0;">In elenco restano solo le collezioni.</p>
-        <button class="action-btn" id="sugColBtn" type="button" style="margin-top:14px; width:100%;">Suggerisci collezioni</button>
-        <p class="muted" id="sugColState" style="margin-top:8px;" hidden></p>
-        <h2 class="panel-title sub">Etichette</h2>
-        <div id="labelList"></div>
-        <p class="muted" style="margin:8px 0 0;">Le assegni dalla scheda di un titolo disponibile. Tocca il pallino per cambiare colore.</p>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">Catalogo TMDB</h2>
-        <div class="btn-row" id="tmdbKeyRow" style="margin-top:10px;">
-          <input class="input-dark" id="tmdbKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Chiave API" aria-label="Chiave API TMDB" style="flex:1; min-width:0;" />
-          <button class="action-btn primary" id="tmdbKeySave" type="button" style="width:auto;">Salva</button>
-        </div>
-        <div class="setting-line" id="tmdbKeyUsed" hidden>
-          <span>Chiave in uso</span>
-          <button class="action-btn danger" id="tmdbKeyRemove" type="button" style="width:auto; margin-top:0;">Rimuovi</button>
-        </div>
-        <p class="muted" id="tmdbKeyState" style="margin-top:8px;"></p>
-        <button class="action-btn" id="tmdbBulkBtn" type="button" style="margin-top:6px; width:100%;">Aggiorna metadati</button>
-        <p class="muted" id="tmdbBulkState" style="margin-top:8px;"></p>
-        <div class="tmdb-credit"><svg class="tmdb-logo" viewBox="0 0 190.24 81.52" role="img" aria-label="TMDB"><defs><linearGradient id="tmdbGrad" y1="40.76" x2="190.24" y2="40.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><path fill="url(#tmdbGrad)" d="M105.67,36.06h66.9A17.67,17.67,0,0,0,190.24,18.4h0A17.67,17.67,0,0,0,172.57.73h-66.9A17.67,17.67,0,0,0,88,18.4h0A17.67,17.67,0,0,0,105.67,36.06Zm-88,45h76.9A17.67,17.67,0,0,0,112.24,63.4h0A17.67,17.67,0,0,0,94.57,45.73H17.67A17.67,17.67,0,0,0,0,63.4H0A17.67,17.67,0,0,0,17.67,81.06ZM10.41,35.42h7.8V6.92h10.1V0H.31v6.9h10.1Zm28.1,0h7.8V8.25h.1l9,27.15h6l9.3-27.15h.1V35.4h7.8V0H66.76l-8.2,23.1h-.1L50.31,0H38.51ZM152.43,55.67a15.07,15.07,0,0,0-4.52-5.52,18.57,18.57,0,0,0-6.68-3.08,33.54,33.54,0,0,0-8.07-1h-11.7v35.4h12.75a24.58,24.58,0,0,0,7.55-1.15A19.34,19.34,0,0,0,148.11,77a16.27,16.27,0,0,0,4.37-5.5,16.91,16.91,0,0,0,1.63-7.58A18.5,18.5,0,0,0,152.43,55.67ZM145,68.6A8.8,8.8,0,0,1,142.36,72a10.7,10.7,0,0,1-4,1.82,21.57,21.57,0,0,1-5,.55h-4.05v-21h4.6a17,17,0,0,1,4.67.63,11.66,11.66,0,0,1,3.88,1.87A9.14,9.14,0,0,1,145,59a9.87,9.87,0,0,1,1,4.52A11.89,11.89,0,0,1,145,68.6Zm44.63-.13a8,8,0,0,0-1.58-2.62A8.38,8.38,0,0,0,185.63,64a10.31,10.31,0,0,0-3.17-1v-.1a9.22,9.22,0,0,0,4.42-2.82,7.43,7.43,0,0,0,1.68-5,8.42,8.42,0,0,0-1.15-4.65,8.09,8.09,0,0,0-3-2.72,12.56,12.56,0,0,0-4.18-1.3,32.84,32.84,0,0,0-4.62-.33h-13.2v35.4h14.5a22.41,22.41,0,0,0,4.72-.5,13.53,13.53,0,0,0,4.28-1.65,9.42,9.42,0,0,0,3.1-3,8.52,8.52,0,0,0,1.2-4.68A9.39,9.39,0,0,0,189.66,68.47ZM170.21,52.72h5.3a10,10,0,0,1,1.85.18,6.18,6.18,0,0,1,1.7.57,3.39,3.39,0,0,1,1.22,1.13,3.22,3.22,0,0,1,.48,1.82,3.63,3.63,0,0,1-.43,1.8,3.4,3.4,0,0,1-1.12,1.2,4.92,4.92,0,0,1-1.58.65,7.51,7.51,0,0,1-1.77.2h-5.65Zm11.72,20a3.9,3.9,0,0,1-1.22,1.3,4.64,4.64,0,0,1-1.68.7,8.18,8.18,0,0,1-1.82.2h-7v-8h5.9a15.35,15.35,0,0,1,2,.15,8.47,8.47,0,0,1,2.05.55,4,4,0,0,1,1.57,1.18,3.11,3.11,0,0,1,.63,2A3.71,3.71,0,0,1,181.93,72.72Z"/></svg><p class="muted">Questa app usa TMDB e le API di TMDB ma non è approvata, certificata o altrimenti autorizzata da TMDB.</p></div>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title">Dati</h2>
-        <div class="btn-row">
-          <button class="action-btn" id="importJsonBtn" type="button">Importa JSON</button>
-          <button class="action-btn" id="exportJsonBtn" type="button">Esporta JSON</button>
-        </div>
-        <button class="action-btn" id="dupBtn" type="button" style="width:100%; margin-top:14px; margin-bottom:8px;">Cerca duplicati</button>
-        <button class="action-btn danger" id="deleteAllBtn" type="button">Svuota lista</button>
-        <div class="muted" id="ownerHint" style="margin-top:8px;"></div>
-      </div>
-    </section>
   </div>
 
   <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
@@ -1928,6 +1837,97 @@
   </div>
 
   <!-- Elenco di dettaglio aperto da un numero delle statistiche -->
+  <div class="stat-detail prof-page" id="profPage" role="dialog" aria-modal="true" aria-label="Profilo" hidden>
+    <div class="stat-detail-head">
+      <button class="edit-btn" id="profBack" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
+      <h2>Profilo</h2>
+    </div>
+    <section id="viewSettings">
+      <div class="panel prof-me">
+        <span class="av av-big" data-av></span>
+        <div class="prof-who"><b id="profName">Non connesso</b><span id="accountEmailLbl"></span><span class="prof-sync"><i id="profDot"></i><span id="profSync"></span></span></div>
+        <button class="action-btn" id="authBtn" type="button">Accedi</button>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Condivisione</h2>
+
+        <div class="btn-row">
+          <button class="action-btn" id="modePrivateBtn" type="button">Privato</button>
+          <button class="action-btn primary" id="modeSharedBtn" type="button">Condiviso</button>
+        </div>
+
+        <div id="sharedRoomBox" style="margin-top:10px;"></div>
+
+        <div class="btn-row">
+          <button class="action-btn" id="createRoomBtn" type="button">+ Nuova stanza</button>
+          <button class="action-btn" id="joinRoomBtn" type="button">Entra con invito</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Aspetto</h2>
+        
+
+        <div class="mode-row" style="margin-top:10px;">
+          <button class="action-btn" id="modeAutoBtn" type="button" style="grid-column:1/-1;">Automatico</button>
+          <button class="action-btn" id="modeLightBtn" type="button">Chiaro</button>
+          <button class="action-btn" id="modeDarkBtn" type="button">Scuro</button>
+        </div>
+
+        <div class="accent-grid">
+          <button class="accent-choice active" data-accent-choice="malva" type="button"><span class="dot" style="background:#b88fa8;"></span>Malva</button>
+          <button class="accent-choice" data-accent-choice="menta" type="button"><span class="dot" style="background:#86b39b;"></span>Menta</button>
+          <button class="accent-choice" data-accent-choice="lavanda" type="button"><span class="dot" style="background:#9e94c2;"></span>Lavanda</button>
+          <button class="accent-choice" data-accent-choice="pesca" type="button"><span class="dot" style="background:#cf9a82;"></span>Pesca</button>
+          <button class="accent-choice" data-accent-choice="rosa" type="button"><span class="dot" style="background:#cc91a6;"></span>Rosa</button>
+          <button class="accent-choice" data-accent-choice="azzurro" type="button"><span class="dot" style="background:#8aa9c2;"></span>Azzurro</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Collezioni</h2>
+        <div class="setting-line" style="margin-top:6px;">
+          <span>Nascondi i film delle collezioni</span>
+          <button class="switch" id="onlySagasBtn" type="button" role="switch" aria-checked="false" aria-label="Nascondi i film delle collezioni"><i></i></button>
+        </div>
+        <p class="muted" style="margin:4px 0 0;">In elenco restano solo le collezioni.</p>
+        <button class="action-btn" id="sugColBtn" type="button" style="margin-top:14px; width:100%;">Suggerisci collezioni</button>
+        <p class="muted" id="sugColState" style="margin-top:8px;" hidden></p>
+        <h2 class="panel-title sub">Etichette</h2>
+        <div id="labelList"></div>
+        <p class="muted" style="margin:8px 0 0;">Le assegni dalla scheda di un titolo disponibile. Tocca il pallino per cambiare colore.</p>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Catalogo TMDB</h2>
+        <div class="btn-row" id="tmdbKeyRow" style="margin-top:10px;">
+          <input class="input-dark" id="tmdbKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Chiave API" aria-label="Chiave API TMDB" style="flex:1; min-width:0;" />
+          <button class="action-btn primary" id="tmdbKeySave" type="button" style="width:auto;">Salva</button>
+        </div>
+        <div class="setting-line" id="tmdbKeyUsed" hidden>
+          <span>Chiave in uso</span>
+          <button class="action-btn danger" id="tmdbKeyRemove" type="button" style="width:auto; margin-top:0;">Rimuovi</button>
+        </div>
+        <p class="muted" id="tmdbKeyState" style="margin-top:8px;"></p>
+        <button class="action-btn" id="tmdbBulkBtn" type="button" style="margin-top:6px; width:100%;">Aggiorna metadati</button>
+        <p class="muted" id="tmdbBulkState" style="margin-top:8px;"></p>
+        <div class="tmdb-credit"><svg class="tmdb-logo" viewBox="0 0 190.24 81.52" role="img" aria-label="TMDB"><defs><linearGradient id="tmdbGrad" y1="40.76" x2="190.24" y2="40.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><path fill="url(#tmdbGrad)" d="M105.67,36.06h66.9A17.67,17.67,0,0,0,190.24,18.4h0A17.67,17.67,0,0,0,172.57.73h-66.9A17.67,17.67,0,0,0,88,18.4h0A17.67,17.67,0,0,0,105.67,36.06Zm-88,45h76.9A17.67,17.67,0,0,0,112.24,63.4h0A17.67,17.67,0,0,0,94.57,45.73H17.67A17.67,17.67,0,0,0,0,63.4H0A17.67,17.67,0,0,0,17.67,81.06ZM10.41,35.42h7.8V6.92h10.1V0H.31v6.9h10.1Zm28.1,0h7.8V8.25h.1l9,27.15h6l9.3-27.15h.1V35.4h7.8V0H66.76l-8.2,23.1h-.1L50.31,0H38.51ZM152.43,55.67a15.07,15.07,0,0,0-4.52-5.52,18.57,18.57,0,0,0-6.68-3.08,33.54,33.54,0,0,0-8.07-1h-11.7v35.4h12.75a24.58,24.58,0,0,0,7.55-1.15A19.34,19.34,0,0,0,148.11,77a16.27,16.27,0,0,0,4.37-5.5,16.91,16.91,0,0,0,1.63-7.58A18.5,18.5,0,0,0,152.43,55.67ZM145,68.6A8.8,8.8,0,0,1,142.36,72a10.7,10.7,0,0,1-4,1.82,21.57,21.57,0,0,1-5,.55h-4.05v-21h4.6a17,17,0,0,1,4.67.63,11.66,11.66,0,0,1,3.88,1.87A9.14,9.14,0,0,1,145,59a9.87,9.87,0,0,1,1,4.52A11.89,11.89,0,0,1,145,68.6Zm44.63-.13a8,8,0,0,0-1.58-2.62A8.38,8.38,0,0,0,185.63,64a10.31,10.31,0,0,0-3.17-1v-.1a9.22,9.22,0,0,0,4.42-2.82,7.43,7.43,0,0,0,1.68-5,8.42,8.42,0,0,0-1.15-4.65,8.09,8.09,0,0,0-3-2.72,12.56,12.56,0,0,0-4.18-1.3,32.84,32.84,0,0,0-4.62-.33h-13.2v35.4h14.5a22.41,22.41,0,0,0,4.72-.5,13.53,13.53,0,0,0,4.28-1.65,9.42,9.42,0,0,0,3.1-3,8.52,8.52,0,0,0,1.2-4.68A9.39,9.39,0,0,0,189.66,68.47ZM170.21,52.72h5.3a10,10,0,0,1,1.85.18,6.18,6.18,0,0,1,1.7.57,3.39,3.39,0,0,1,1.22,1.13,3.22,3.22,0,0,1,.48,1.82,3.63,3.63,0,0,1-.43,1.8,3.4,3.4,0,0,1-1.12,1.2,4.92,4.92,0,0,1-1.58.65,7.51,7.51,0,0,1-1.77.2h-5.65Zm11.72,20a3.9,3.9,0,0,1-1.22,1.3,4.64,4.64,0,0,1-1.68.7,8.18,8.18,0,0,1-1.82.2h-7v-8h5.9a15.35,15.35,0,0,1,2,.15,8.47,8.47,0,0,1,2.05.55,4,4,0,0,1,1.57,1.18,3.11,3.11,0,0,1,.63,2A3.71,3.71,0,0,1,181.93,72.72Z"/></svg><p class="muted">Questa app usa TMDB e le API di TMDB ma non è approvata, certificata o altrimenti autorizzata da TMDB.</p></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Dati</h2>
+        <div class="btn-row">
+          <button class="action-btn" id="importJsonBtn" type="button">Importa JSON</button>
+          <button class="action-btn" id="exportJsonBtn" type="button">Esporta JSON</button>
+        </div>
+        <button class="action-btn" id="dupBtn" type="button" style="width:100%; margin-top:14px; margin-bottom:8px;">Cerca duplicati</button>
+        <button class="action-btn danger" id="deleteAllBtn" type="button">Svuota lista</button>
+        <div class="muted" id="ownerHint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+  </div>
+
   <div class="stat-detail" id="statDetail" hidden>
     <div class="stat-detail-head">
       <button class="edit-btn" id="statDetailBack" type="button" aria-label="Indietro"><svg class="ico" style="width:22px; height:22px;" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></button>
@@ -1973,7 +1973,6 @@
       </select>
     </div>
   </div>
-  <button class="fab" id="fabAdd" type="button" aria-label="Aggiungi un titolo"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
 
   <!-- Bottom Navigation flottante a pillola -->
   <div class="floating-nav-wrap">
@@ -2011,13 +2010,7 @@
         </svg>
         <span>Statistiche</span>
       </button>
-      <button class="tab-btn" data-tab="settings" type="button">
-        <svg class="ico ico-nav" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span>Impostazioni</span>
-      </button>
+      <button class="fab" id="fabAdd" type="button" aria-label="Aggiungi un titolo"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
     </nav>
   </div>
 
@@ -2157,8 +2150,20 @@
     const syncSub = document.getElementById("syncSub");
     // pallino accanto al titolo: verde sincronizzato, ambra senza rete, rosso errore, grigio non connesso; toccandolo dice lo stato
     let syncState = "off", syncText = "Non connesso";
-    function setSync(state, text) { if (state) { syncState = state; syncText = text; } const net = navigator.onLine; syncSub.dataset.state = net ? syncState : "wait"; syncSub.setAttribute("aria-label", net ? syncText : "Sei offline"); }
-    syncSub.addEventListener("click", () => showToast(syncSub.getAttribute("aria-label")));
+    let profOpen = false;
+    // foto dell'account Google; senza foto l'iniziale, senza accesso la sagoma
+    function paintProf() {
+      const u = currentUser, name = u ? (u.displayName || u.email || "Utente") : "";
+      document.querySelectorAll("[data-av]").forEach(el => {
+        const url = u && /^https:\/\//.test(u.photoURL || "") ? u.photoURL : "", key = url || name; if (el.dataset.key === key && el.firstChild) return; el.dataset.key = key;
+        const plain = () => { if (name) el.textContent = name.trim()[0].toUpperCase(); else el.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"></circle><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"></path></svg>'; };
+        if (url) { const im = new Image(); im.alt = ""; im.referrerPolicy = "no-referrer"; im.onerror = plain; im.src = url; el.replaceChildren(im); } else plain();
+      });
+      document.getElementById("profName").textContent = u ? (u.displayName || "Il tuo account") : "Non connesso";
+      document.getElementById("profSync").textContent = u ? (navigator.onLine ? syncText : "Sei offline") : "Accedi per sincronizzare";
+      document.getElementById("profDot").dataset.state = syncSub.dataset.state;
+    }
+    function setSync(state, text) { if (state) { syncState = state; syncText = text; } const net = navigator.onLine; syncSub.dataset.state = net ? syncState : "wait"; document.getElementById("profBtn").setAttribute("aria-label", `Profilo e impostazioni. ${net ? syncText : "Sei offline"}`); try { paintProf(); } catch {} }
     addEventListener("online", () => setSync()); addEventListener("offline", () => setSync());
     const authBtn = document.getElementById("authBtn");
     const accountEmailLbl = document.getElementById("accountEmailLbl");
@@ -2701,10 +2706,11 @@
     function restoreView() {
       if (viewRestored || !items.length) return; viewRestored = true;
       try {
-        const sv = sessionStorage.getItem("lf-stat"), sh = sessionStorage.getItem("lf-sheet");
+        const sv = sessionStorage.getItem("lf-stat"), sh = sessionStorage.getItem("lf-sheet"), pf = sessionStorage.getItem("lf-prof");
+        if (pf) openProf();
         if (sv && typeof openStatDetail === "function") openStatDetail(JSON.parse(sv));
         if (sh && items.some(x => x.id === sh)) window.openEdit(sh);
-        if (sv || sh) document.getAnimations().forEach(a => { try { a.finish(); } catch {} });
+        if (sv || sh || pf) document.getAnimations().forEach(a => { try { a.finish(); } catch {} });
       } catch {}
       document.documentElement.classList.remove("restoring");
     }
@@ -2762,7 +2768,7 @@
 
       if (spaceMode === "shared" && !activeSharedId) {
         queueList.lastKey = availList.lastKey = null;
-        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Crea o unisciti a una stanza da <strong>Impostazioni</strong></div>`;
+        queueList.innerHTML = `<div class="panel muted" style="text-align:center;">Crea o unisciti a una stanza dal <strong>Profilo</strong>, in alto a destra</div>`;
         availList.innerHTML = queueList.innerHTML;
         updateStats();
         return;
@@ -3535,7 +3541,7 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
     const vtClear = () => { vtEls.forEach(e => { e.style.viewTransitionName = ""; }); vtEls = []; };
     const thumbOf = el => { const im = el && el.querySelector("img"); return im && im.complete && im.naturalWidth && im.offsetWidth ? im : null; };
     const coverSeen = () => { const b = document.getElementById("backdrop"); return !b.hidden && editModal.querySelector(".modal-card").scrollTop < 240; };
-    const nameSrc = (el, img) => { vtName(el, "vtcard"); if (img) { const t = thumbOf(el); document.documentElement.style.setProperty("--vp", getComputedStyle(t.parentElement).borderRadius); vtName(t, "vtposter"); } if (el.closest(".cards")) { vtName(document.querySelector(".floating-nav-wrap"), "vtnav"); vtName(document.getElementById("fabAdd"), "vtfab"); } };
+    const nameSrc = (el, img) => { vtName(el, "vtcard"); if (img) { const t = thumbOf(el); document.documentElement.style.setProperty("--vp", getComputedStyle(t.parentElement).borderRadius); vtName(t, "vtposter"); } };
     const nameSheet = img => { vtName(editModal, "vtcard"); if (img && coverSeen()) vtName(document.getElementById("backdrop"), "vtposter"); vtName(editModal.querySelector(".modal-head"), "vthead"); if (editModal.querySelector(".modal-card").scrollTop < 120) vtName(editModal.querySelector(".hero"), "vthero"); };
     // change() cambia la schermata; se restituisce false il punto d'arrivo non è visibile e resta una semplice dissolvenza
     function morph(kind, before, change) {
@@ -4024,7 +4030,7 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
     const kbOver = on => { if ("virtualKeyboard" in navigator) navigator.virtualKeyboard.overlaysContent = on; };
     const fabAdd = document.getElementById("fabAdd");
     fabAdd.addEventListener("pointerdown", () => { kbOver(true); setTimeout(() => { if (!addOpen) kbOver(false); }, 1200); }); // già al tocco, prima che la tastiera parta
-    fabAdd.addEventListener("click", () => { kbOver(true); openAdd(); titleInputEl.focus(); });
+    fabAdd.addEventListener("click", () => { const r = fabAdd.getBoundingClientRect(); addSheet.style.setProperty("--from-fab", `${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px`); kbOver(true); openAdd(); titleInputEl.focus(); });
     // tastiera e pagina vanno insieme: se si chiude la tastiera (anche con «indietro») si chiude la pagina; quello che hai scritto resta per quando la riapri
     { let up = false, tm = 0;
       const kb = h => { clearTimeout(tm); if (!addOpen) { up = false; return; } if (h > 120) { up = true; return; } if (up) tm = setTimeout(() => { up = false; if (addOpen && !pm && !document.querySelector(".dlg-bg")) closeAdd(); }, 90); };
@@ -4092,15 +4098,14 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
     const views = {
       queue: document.getElementById("viewQueue"),
       available: document.getElementById("viewAvailable"),
-      stats: document.getElementById("viewStats"),
-      settings: document.getElementById("viewSettings")
+      stats: document.getElementById("viewStats")
     };
     document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
         try { sessionStorage.setItem("lf-tab", tab); } catch {}
         // il menu in alto riguarda solo la Home
-        document.getElementById("homeMoreBtn").hidden = document.getElementById("fabAdd").hidden = tab !== "queue"; if (tab !== "queue") document.getElementById("actBtn").hidden = true; document.getElementById("homeMenu").hidden = true; setTimeout(() => { paintAct(); window.paintSnowCap && window.paintSnowCap(); }, 0);
+        document.getElementById("homeMoreBtn").hidden = tab !== "queue"; if (tab !== "queue") document.getElementById("actBtn").hidden = true; document.getElementById("homeMenu").hidden = true; setTimeout(() => { paintAct(); window.paintSnowCap && window.paintSnowCap(); }, 0);
         // «indietro» progressivo: una scheda diversa dalla home occupa un passo di cronologia
         if (!popping && history.state?.guard) history.replaceState({ guard: true, tab: tab !== "queue" }, "");
         else if (!popping) {
@@ -4109,14 +4114,31 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
         }
         document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        if (tab === "settings" && currentUser) loadSpaces();
-        if (tab === "settings") paintTmdbState();
         Object.entries(views).forEach(([k, el]) => {
           el.style.display = k === tab ? "block" : "none";
         });
         window.scrollTo(0, 0);
       });
     });
+
+    // profilo e impostazioni: pagina intera aperta dalla foto in alto
+    const profPage = document.getElementById("profPage");
+    function openProf() {
+      if (profOpen) return; profOpen = true; clearTimeout(profPage._t); profPage.classList.remove("closing"); profPage.hidden = false; profPage.scrollTop = 0; document.body.style.overflow = "hidden";
+      try { sessionStorage.setItem("lf-prof", "1"); } catch {}
+      if (currentUser) loadSpaces(); paintTmdbState(); paintProf();
+      if (!history.state?.prof) history.pushState({ ...(history.state || {}), prof: true }, "");
+    }
+    function closeProf(fromHistory) {
+      if (!profOpen) return; if (!fromHistory && history.state?.prof) { history.back(); return; }
+      profOpen = false; document.body.style.overflow = ""; try { sessionStorage.removeItem("lf-prof"); } catch {}
+      if (profPage.contains(document.activeElement)) document.activeElement.blur();
+      profPage.classList.add("closing"); profPage._t = setTimeout(() => { profPage.hidden = true; profPage.classList.remove("closing"); }, 200);
+      setTimeout(() => window.paintSnowCap && window.paintSnowCap(), 0);
+    }
+    document.getElementById("profBtn").addEventListener("click", openProf);
+    document.getElementById("profBack").addEventListener("click", () => closeProf());
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && profOpen && !document.querySelector(".dlg-bg, .pm")) closeProf(); });
 
     // dopo un ricaricamento (tirando giù) si torna alla scheda in cui eri
     try {
@@ -4150,7 +4172,8 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
     window.addEventListener("popstate", () => {
       const st = history.state || {};
       if (addOpen && !st.add) { closeAdd(true); return; }
-      if (st.sheet || st.statdetail) return;
+      if (profOpen && !st.prof) { closeProf(true); return; }
+      if (st.sheet || st.statdetail || st.prof) return;
       // con il cursore nella ricerca, «indietro» toglie solo il cursore
       const ae = document.activeElement;
       if (!st.find && ae && ae.matches && ae.matches("#searchQueueInput, #searchAvailInput, #titleInput")) { ae.blur(); return; }
@@ -4410,7 +4433,7 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
     });
     document.getElementById("selMeta").addEventListener("click", async () => {
       const colRef = getItemsRef(); if (!colRef || !currentUser) return;
-      if (!tmdbKey()) return await uiAlert("Inserisci prima la chiave TMDB nelle Impostazioni.");
+      if (!tmdbKey()) return await uiAlert("Inserisci prima la chiave TMDB nel Profilo.");
       if (!navigator.onLine) return await uiAlert("Sei offline: riprova più tardi.");
       const picked = items.filter(x => selected.has(x.id)); if (!picked.length) return;
       endSel(); showToast("Recupero i metadati…");
@@ -4512,7 +4535,7 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
       savePrefs();
       await loadSpaces();
       subscribeItems();
-      await uiAlert("Stanza creata! Copia l'invito dalle Impostazioni.");
+      await uiAlert("Stanza creata! Copia l'invito dal Profilo.");
     });
     document.getElementById("joinRoomBtn").addEventListener("click", async () => {
       if (!currentUser) return;
@@ -4709,9 +4732,9 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
         subscribeItems();
       } else {
         if (unsubscribeItems) unsubscribeItems();
-        items = []; bootCache = false; try { localStorage.removeItem("lf-cache"); ["lf-shot", "lf-sheet", "lf-stat"].forEach(k => sessionStorage.removeItem(k)); } catch {} document.documentElement.classList.remove("restoring");
+        items = []; bootCache = false; try { localStorage.removeItem("lf-cache"); ["lf-shot", "lf-sheet", "lf-stat", "lf-prof"].forEach(k => sessionStorage.removeItem(k)); } catch {} document.documentElement.classList.remove("restoring");
         authBtn.textContent = "Accedi";
-        accountEmailLbl.textContent = "Non connesso";
+        accountEmailLbl.textContent = "";
         setSync("off", "Non connesso");
         renderSpaceControls();
         updateOwnerUI();
@@ -4830,7 +4853,7 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
         };
       }
       // scorrimento laterale tra le schede principali: la scheda segue il dito e scorre insieme alla vicina
-      { const IDS = { queue: "viewQueue", available: "viewAvailable", stats: "viewStats", settings: "viewSettings" };
+      { const IDS = { queue: "viewQueue", available: "viewAvailable", stats: "viewStats" };
         let sc = null, sx = 0, sy = 0, ok = false, lock = 0, cur = null, nb = null, nbBtn = null, dir = 0, W0 = 0, t0 = 0, lastDx = 0, busy = false;
         const hb = () => [document.getElementById("actBtn"), document.getElementById("homeMoreBtn")];
         // i tasti in alto (campanella e tre puntini) appartengono alla Lista: seguono la sua scheda
@@ -4840,7 +4863,7 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
         const clean = () => { hb().forEach(b => { b.style.transition = "none"; b.style.transform = ""; b.style.opacity = ""; setTimeout(() => { b.style.transition = ""; }, 60); }); document.documentElement.style.overflowX = ""; [cur, nb].forEach(el => { if (el) { el.style.transform = ""; } }); if (nb) { nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; } if (cur && cur.parentElement) cur.parentElement.style.overflowX = ""; cur = nb = nbBtn = null; lock = 0; dir = 0; };
         document.addEventListener("touchstart", e => {
           ok = false; if (busy || e.touches.length !== 1) return;
-          if (document.querySelector(".modal-bg.open, .dlg-bg, .pm, .add-page:not([hidden])") || !document.getElementById("statDetail").hidden) return;
+          if (document.querySelector(".modal-bg.open, .dlg-bg, .pm, .add-page:not([hidden])") || !document.getElementById("statDetail").hidden || profOpen) return;
           sc = null;
           for (let el = e.target; el && el !== document.body; el = el.parentElement) {
             if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) return;
@@ -4864,7 +4887,6 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
           if (want !== dir) {
             if (nb) { if (nb.id === "viewQueue") { showHome(false); shift(null); } nb.style.cssText = nb.dataset.keep || ""; delete nb.dataset.keep; nb.style.display = "none"; nb = null; nbBtn = null; }
             dir = want; nbBtn = tabs[i + want] || null;
-            if (nbBtn && nbBtn.dataset.tab === "settings") { try { paintTmdbState(); } catch {} } // contenuto già aggiornato prima dello scorrimento: nessun salto a fine corsa
             if (nbBtn) { nb = document.getElementById(IDS[nbBtn.dataset.tab]); if (nb) { nb.dataset.keep = nb.style.cssText; const p = cur.parentElement; p.style.overflowX = "clip"; if (getComputedStyle(p).position === "static") p.style.position = "relative"; nb.style.cssText += `;display:block;position:absolute;left:${cur.offsetLeft}px;width:${cur.offsetWidth}px;top:${cur.offsetTop + window.scrollY}px;margin:0;`; if (nb.id === "viewQueue") showHome(true); } }
           }
           lastDx = dx;
@@ -4912,7 +4934,7 @@ document.documentElement.style.setProperty("--vr", getComputedStyle(el).borderRa
       const dims = () => ({ W: innerWidth, H: innerHeight, D: Math.min(devicePixelRatio || 1, 2.625), n: Math.round(Math.min(48, Math.max(22, innerWidth / 8.5))) });
       const isDark = () => document.documentElement.dataset.mode === "dark";
       // ferma quando è coperta da una scheda o dalla pagina «Aggiungi», o con l'app in secondo piano
-      const active = () => !document.hidden && live() && !document.body.classList.contains("adding") && !editModal.classList.contains("open");
+      const active = () => !document.hidden && !profOpen && live() && !document.body.classList.contains("adding") && !editModal.classList.contains("open");
       window.paintSnowCap = function () {
         document.body.classList.toggle("snow-on", live());
         if (!boot()) return;
